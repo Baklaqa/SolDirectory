@@ -67,8 +67,9 @@ else
 fi
 
 echo
+sleep 2
 echo "Checks (each should show the expected type):"
-check() { printf '%-34s ' "$1"; curl -sk --resolve "$DOMAIN:443:127.0.0.1" -o /dev/null -w '%{http_code} %{content_type}\n' "https://$DOMAIN$1"; }
+check() { printf '%-34s ' "$1"; curl -s -o /dev/null -w '%{http_code} %{content_type}\n' "https://$DOMAIN$1"; }
 check /sitemap.xml            # 200 application/xml
 check /sitemap-pages.xml      # 200 application/xml
 check /ndis-providers         # 200 text/html (a real page, not the shell)
