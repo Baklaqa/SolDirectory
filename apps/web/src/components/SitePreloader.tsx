@@ -1,8 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'react';
 import './SitePreloader.css';
 
-const MINIMUM_VISIBLE_MS = 450;
-const MAXIMUM_VISIBLE_MS = 2200;
+const MINIMUM_VISIBLE_MS = 150;
 const EXIT_DURATION_MS = 280;
 
 export default function SitePreloader() {
@@ -12,30 +11,16 @@ export default function SitePreloader() {
     document.getElementById('initial-preloader')?.remove();
   }, []);
 
+  // The loader leaves as soon as the app has drawn the page. It does not wait for the window's load event: that waits for every
+  // photograph, which kept the page covered for seconds on a slow phone and counted against its speed score.
   useEffect(() => {
-    const startedAt = performance.now();
-    let exitStarted = false;
-    let exitTimer: ReturnType<typeof setTimeout> | undefined;
     let hiddenTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const beginExit = () => {
-      if (exitStarted) return;
-      exitStarted = true;
-      const remaining = Math.max(0, MINIMUM_VISIBLE_MS - (performance.now() - startedAt));
-      exitTimer = setTimeout(() => {
-        setPhase('leaving');
-        hiddenTimer = setTimeout(() => setPhase('hidden'), EXIT_DURATION_MS);
-      }, remaining);
-    };
-
-    if (document.readyState === 'complete') beginExit();
-    else window.addEventListener('load', beginExit, { once: true });
-
-    const fallbackTimer = setTimeout(beginExit, MAXIMUM_VISIBLE_MS);
+    const exitTimer = setTimeout(() => {
+      setPhase('leaving');
+      hiddenTimer = setTimeout(() => setPhase('hidden'), EXIT_DURATION_MS);
+    }, MINIMUM_VISIBLE_MS);
     return () => {
-      window.removeEventListener('load', beginExit);
-      clearTimeout(fallbackTimer);
-      if (exitTimer) clearTimeout(exitTimer);
+      clearTimeout(exitTimer);
       if (hiddenTimer) clearTimeout(hiddenTimer);
     };
   }, []);

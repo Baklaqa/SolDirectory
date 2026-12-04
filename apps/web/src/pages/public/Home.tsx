@@ -100,7 +100,7 @@ export default function Home() {
 
       <section id="top" className="hero-section" data-pointer>
         <div className="hero-photo-bg">
-          <PhotoSlot src="/images/banners/housing-2.jpg" alt="A support worker bringing a woman a cup of coffee at home, with her crutches and a wheelchair beside her" variant="care" />
+          <PhotoSlot src="/images/banners/housing-2.jpg" alt="A support worker bringing a woman a cup of coffee at home, with her crutches and a wheelchair beside her" variant="care" priority />
           <div className="hero-photo-overlay" />
         </div>
         <div className="hero-inner">
@@ -155,7 +155,7 @@ export default function Home() {
       <section id="about" className="about-section">
         <div className="about-photo-wrap" data-reveal data-pointer>
           <div className="about-photo">
-            <PhotoSlot src="/images/banners/condition-mobility.jpg" alt="An older man resting in the sun on his walker outside a house" variant="care" position="57% 50%" />
+            <PhotoSlot src="/images/banners/condition-mobility.jpg" alt="An older man resting in the sun on his walker outside a house" variant="care" position="57% 50%" lazy />
           </div>
           {/* The headline figure is the live count of organisations on the public NDIS register, labelled as that.
               The "accepting enquiries" count (real members) stays in the figures row below, under its own label. */}
@@ -215,7 +215,7 @@ export default function Home() {
 
       <section className="checks-section">
         <div className="checks-photo-bg">
-          <PhotoSlot src="/images/banners/housing.jpg" alt="A man using a wheelchair in a kitchen, with another person washing up behind him" variant="team" />
+          <PhotoSlot src="/images/banners/housing.jpg" alt="A man using a wheelchair in a kitchen, with another person washing up behind him" variant="team" lazy sizes="100vw" />
           <div className="checks-photo-overlay" />
         </div>
         <div className="checks-inner">
@@ -318,7 +318,7 @@ export default function Home() {
         </div>
         <div className="providers-photo-wrap" data-reveal data-pointer style={{ '--rv': 1 } as CSSProperties}>
           <div className="providers-photo">
-            <PhotoSlot src="/images/banners/older-people.jpg" alt="An older woman and a younger woman laughing together while gardening" variant="meeting" />
+            <PhotoSlot src="/images/banners/older-people.jpg" alt="An older woman and a younger woman laughing together while gardening" variant="meeting" lazy />
           </div>
           <div className="providers-steps-card">
             <span className="providers-steps-label">Listing, in three steps</span>

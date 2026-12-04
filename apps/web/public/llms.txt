@@ -1,0 +1,26 @@
+# SolDirectory
+
+> An Australian directory of NDIS and aged care providers, operated by Sol Business Consultant. People can search provider listings by support and location, or send one free request that is matched to providers serving their area.
+
+Register listings are built from public government registers and are not endorsements. SolDirectory is not part of the NDIS or the Australian Government.
+
+## Main pages
+
+- [Find a provider](https://directory.solbusinessconsultant.com.au/find-a-provider): search by support and location
+- [NDIS providers](https://directory.solbusinessconsultant.com.au/ndis-providers): listings from the public NDIS provider register, by state and suburb
+- [Aged care providers](https://directory.solbusinessconsultant.com.au/aged-care-providers): listings from the public aged care register
+- [Services](https://directory.solbusinessconsultant.com.au/services): types of support
+- [Guides](https://directory.solbusinessconsultant.com.au/guides): plain-language guides
+- [Funding](https://directory.solbusinessconsultant.com.au/funding): funding types explained
+- [Glossary](https://directory.solbusinessconsultant.com.au/glossary): terms used in NDIS and aged care
+
+## About the information
+
+- [Where listing data comes from](https://directory.solbusinessconsultant.com.au/data-sources)
+- [Listing and ranking policy](https://directory.solbusinessconsultant.com.au/listing-and-ranking-policy)
+- [About](https://directory.solbusinessconsultant.com.au/about)
+- [Contact](https://directory.solbusinessconsultant.com.au/contact)
+
+## Sitemap
+
+- [XML sitemap](https://directory.solbusinessconsultant.com.au/sitemap.xml)

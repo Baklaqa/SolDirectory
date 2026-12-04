@@ -88,7 +88,7 @@ export function PublicHeader() {
       <nav className="public-nav" aria-label="Main">
         <div className="public-nav-inner">
           <Link to="/" className="public-brand-link">
-            <img className="public-brand-logo" src="/images/sol-directory-logo-black-transparent-v2-640.png" alt="Sol Directory by Sol Business Consultant" />
+            <img className="public-brand-logo" width={640} height={97} src="/images/sol-directory-logo-black-transparent-v2-640.png" alt="Sol Directory by Sol Business Consultant" />
           </Link>
 
           <button type="button" onClick={getMatched} className="public-cta-btn public-cta-btn--bar">
@@ -138,7 +138,7 @@ export function PublicFooter() {
     <footer className="public-footer">
       <div className="public-footer-inner">
         <div className="public-footer-brand">
-          <img className="public-footer-logo" src="/images/sol-directory-logo-white-transparent-v2-640.png" alt="Sol Directory by Sol Business Consultant" />
+          <img className="public-footer-logo" width={640} height={97} src="/images/sol-directory-logo-white-transparent-v2-640.png" alt="Sol Directory by Sol Business Consultant" />
           <p className="public-footer-tagline">
             An independent directory and enquiry service for people seeking NDIS
             and aged care provider information in Australia.

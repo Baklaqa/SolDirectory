@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { bannerSrcSet } from '../../lib/bannerImg';
 import manifest from '../../data/bannerManifest.json';
 import { STATE_INFO } from '../../data/locationInfo';
 import { STATES } from '../../lib/registerMeta';
@@ -140,7 +141,17 @@ export default function LocationCarousel({ counts }: { counts: Record<string, nu
                 <div className="lc-card">
                   <span className="lc-img-wrap">
                     {/* Pictures far from the centre are not even requested until they come near. */}
-                    <img className="lc-img" src={abs <= REACH + 1 ? s.src : undefined} alt="" draggable={false} decoding="async" />
+                    <img
+                      className="lc-img"
+                      loading="lazy"
+                      sizes="(max-width: 700px) 80vw, 480px"
+                      srcSet={abs <= REACH + 1 ? bannerSrcSet(s.src) : undefined}
+                      src={abs <= REACH + 1 ? s.src : undefined}
+                      alt=""
+                      draggable={false}
+                      decoding="async"
+                      onError={(e) => { e.currentTarget.removeAttribute('srcset'); }}
+                    />
                   </span>
                   <span className="lc-shade" aria-hidden="true" />
                   <span className="lc-tag">{s.code}</span>

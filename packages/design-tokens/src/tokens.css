@@ -3,9 +3,8 @@
    Do not hand-edit values here without updating that source too —
    see /docs/tokens.json in this repo for the original. */
 
-@import url('https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap');
-/* ^ Self-host for production per the handoff's Assets note — swap
-     this @import for @fontsource/barlow before shipping. */
+/* The Barlow font is linked from apps/web/index.html (an @import here made the browser fetch this file before it could even ask for
+   the font). Self-hosting it, per the handoff's Assets note, is still to do. */
 
 :root {
   /* Color */

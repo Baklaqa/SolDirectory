@@ -59,7 +59,7 @@ export default function PageHero({ crumbs, eyebrow, title, description, stats, i
     <section className="svc-hero-section">
       <div className="svc-hero-card">
         <div className="svc-hero-photo">
-          <PhotoSlot src={image} alt={imageAlt} variant="care" />
+          <PhotoSlot src={image} alt={imageAlt} variant="care" priority />
         </div>
         <div className="svc-hero-overlay" />
         <div className={`svc-hero-grid${panel ? '' : ' svc-hero-grid--single'}`}>

@@ -35,7 +35,7 @@ const LEGAL_ROUTES = [
 const STATIC_PUBLIC_ROUTES = [
   '/', '/find-a-provider', '/services', '/locations', '/providers',
   '/independent-workers', '/ndis-providers',
-  '/aged-care-providers', '/support-coordinators', '/glossary', '/editorial-standards', '/about', '/contact', ...LEGAL_ROUTES, ...GUIDE_ROUTES, ...FUNDING_ROUTES, ...CONDITION_ROUTES, ...LANGUAGE_ROUTES,
+  '/aged-care-providers', '/support-coordinators', '/glossary', '/editorial-standards', '/photo-credits', '/about', '/contact', ...LEGAL_ROUTES, ...GUIDE_ROUTES, ...FUNDING_ROUTES, ...CONDITION_ROUTES, ...LANGUAGE_ROUTES,
 ];
 function editorialBlogRoutes(): string[] {
   const active = EDITORIAL_BLOG_POSTS.filter((post) => !post.expiresAt || new Date(post.expiresAt).getTime() > Date.now());

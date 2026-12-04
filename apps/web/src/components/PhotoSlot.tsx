@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { bannerSrcSet, HERO_SIZES } from '../lib/bannerImg';
 
 type Variant = 'care' | 'meeting' | 'team';
 
@@ -9,6 +10,12 @@ interface PhotoSlotProps {
   className?: string;
   /** CSS object-position, to keep the subject in frame when the slot is cropped (e.g. '58% 50%'). */
   position?: string;
+  /** The page's main picture above the fold: fetched first. */
+  priority?: boolean;
+  /** Below the fold: fetched only as the visitor gets near. */
+  lazy?: boolean;
+  /** How wide the picture is drawn, for choosing a copy (defaults to a half-width picture). */
+  sizes?: string;
 }
 
 /**
@@ -16,17 +23,25 @@ interface PhotoSlotProps {
  * apps/web/IMAGE_RIGHTS.md). If the file cannot load, it shows a finished-looking
  * illustration instead of an empty box. Never point it at a photo with no recorded source.
  */
-export default function PhotoSlot({ src, alt, variant = 'care', className = '', position }: PhotoSlotProps) {
+export default function PhotoSlot({ src, alt, variant = 'care', className = '', position, priority, lazy, sizes }: PhotoSlotProps) {
   const [failed, setFailed] = useState(false);
+  // If a smaller copy is missing, the original is used before giving up.
+  const [original, setOriginal] = useState(false);
+  const srcSet = original ? undefined : bannerSrcSet(src);
 
   if (!failed) {
     return (
       <img
+        // Set before src, so the browser never starts on the large original.
+        {...(priority ? ({ fetchpriority: 'high' } as object) : {})}
+        loading={lazy ? 'lazy' : undefined}
+        sizes={srcSet ? sizes ?? (priority ? HERO_SIZES : '(max-width: 900px) 100vw, 50vw') : undefined}
+        srcSet={srcSet}
         src={src}
         alt={alt}
         className={className}
         style={{ objectFit: 'cover', objectPosition: position, width: '100%', height: '100%' }}
-        onError={() => setFailed(true)}
+        onError={() => (srcSet ? setOriginal(true) : setFailed(true))}
       />
     );
   }

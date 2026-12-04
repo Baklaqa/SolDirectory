@@ -60,5 +60,8 @@ apps/api/uploads/
 # Contact lists exported for email campaigns (business contact details: never commit)
 apps/api/exports/
 
+# Smaller copies of the banner photos, made on every web build (scripts/build-banner-variants.mjs)
+apps/web/public/images/banners/w/
+
 # IndexNow: what has already been sent
 apps/api/.indexnow-state.json

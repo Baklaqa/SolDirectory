@@ -34,15 +34,15 @@ for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script
   hashes.push(`'sha256-${crypto.createHash('sha256').update(body).digest('base64')}'`);
 }
 
-const policy = [
+const directives = [
   "default-src 'self'",
   // analytics.ahrefs.com: Ahrefs Web Analytics (see index.html).
   `script-src 'self' ${hashes.join(' ')} https://analytics.ahrefs.com`.trim(),
   // React sets style attributes all over the app, and the preloader has an inline <style>.
-  "style-src 'self' 'unsafe-inline'",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Listing logos come from each business's own website, so images may come from any https host.
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data:",
+  "font-src 'self' data: https://fonts.gstatic.com",
   // The map and address search use Mapbox. The API is on the same origin.
   "connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://analytics.ahrefs.com",
   "worker-src 'self' blob:",
@@ -52,8 +52,10 @@ const policy = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'self'",
-  'upgrade-insecure-requests',
-].join('; ');
+];
+// Browsers ignore this one in a report-only policy and log an error about it.
+if (process.env.CSP_ENFORCE === 'true') directives.push('upgrade-insecure-requests');
+const policy = directives.join('; ');
 
 const header = process.env.CSP_ENFORCE === 'true' ? 'Content-Security-Policy' : 'Content-Security-Policy-Report-Only';
 // The site uses the browser's speech synthesis (Read aloud) but no camera, microphone, location, payment or USB access.

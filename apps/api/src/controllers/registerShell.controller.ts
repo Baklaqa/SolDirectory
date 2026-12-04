@@ -543,6 +543,10 @@ function externalLinkRel(body: string, site: string): string {
   });
 }
 
+/** The home page's main photograph, asked for with the page itself instead of after the app has started (PageSpeed: LCP). The widths and
+ *  sizes must match apps/web/src/lib/bannerImg.ts, or the browser fetches the picture twice. */
+const HOME_HERO_PRELOAD = `<link rel="preload" as="image" fetchpriority="high" imagesizes="(max-width: 700px) 130vw, 100vw" imagesrcset="${[480, 800, 1200, 1600].map((w) => `/images/banners/w/housing-2-${w}.webp ${w}w`).join(', ')}" />`;
+
 function render(html: string, req: Request, page: Page, site: string): string {
   const shareImage = page.ogImage || `${site}${DEFAULT_SHARE_IMAGE}`;
   const usingDefaultImage = !page.ogImage;
@@ -551,6 +555,7 @@ function render(html: string, req: Request, page: Page, site: string): string {
   const shareSize = usingDefaultImage ? DEFAULT_SHARE_IMAGE_SIZE : /\/images\/blog\/[a-z0-9-]+\.jpg$/.test(shareImage) ? BLOG_COVER_SIZE : null;
   const head = [
     page.canonical ? `<link rel="canonical" href="${esc(site + page.canonical)}" />` : '',
+    page.canonical === '/' ? HOME_HERO_PRELOAD : '',
     page.canonical ? `<meta property="og:url" content="${esc(site + page.canonical)}" />` : '',
     `<meta property="og:type" content="${page.ogType ?? 'website'}" />`,
     `<meta property="og:site_name" content="SolDirectory" />`,
