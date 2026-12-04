@@ -1,3 +1,5 @@
+# Filtered copies of the lists (?category=...) are never indexed themselves (each is noindex or points to the unfiltered page), and there
+# are thousands of them, so crawlers are asked not to spend their visits there. Repeated in both groups below.
 User-agent: *
 Allow: /
 Disallow: /api/
@@ -11,6 +13,8 @@ Disallow: /plans
 Disallow: /providers/
 Disallow: /signup
 Disallow: /track/
+Disallow: /*?category=
+Disallow: /*&category=
 
 # AI search crawlers (they build the indexes behind ChatGPT search, Claude search and Perplexity answers). They are welcome on the public
 # pages. A crawler that has its own group ignores the "*" group above, so the private-area rules are repeated here on purpose: do not
@@ -30,5 +34,7 @@ Disallow: /plans
 Disallow: /providers/
 Disallow: /signup
 Disallow: /track/
+Disallow: /*?category=
+Disallow: /*&category=
 
 Sitemap: https://directory.solbusinessconsultant.com.au/sitemap.xml
