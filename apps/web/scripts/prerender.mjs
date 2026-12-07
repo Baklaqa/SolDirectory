@@ -111,8 +111,8 @@ pages.push({
   title: 'SolDirectory — Find NDIS and aged care providers',
   description: 'Find disability and aged care providers who have capacity, matched to your suburb, funding and support needs. Free for families, participants and coordinators.',
   jsonLd: [
-    { '@type': 'WebSite', name: 'SolDirectory', url: `${site}/` },
-    { '@type': 'Organization', name: 'SolDirectory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png` },
+    { '@type': 'WebSite', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/` },
+    { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: { '@type': 'Organization', name: 'Sol Business Consultant', url: 'https://solbusinessconsultant.com.au/' } },
   ],
   body:
     '<h1>Find NDIS &amp; aged care providers near you</h1>' +

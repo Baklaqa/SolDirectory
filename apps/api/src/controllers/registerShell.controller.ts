@@ -1084,8 +1084,8 @@ function publicMarketingPage(site: string, key: 'home' | 'find' | 'services' | '
       description: 'Search NDIS and aged care provider profiles by support and location, compare public-register listings, or submit one free provider enquiry.',
       canonical: '/',
       jsonLd: [
-        { id: 'organization', data: { '@type': 'Organization', name: 'SolDirectory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png` } },
-        { id: 'website', data: { '@type': 'WebSite', name: 'SolDirectory', url: `${site}/`, inLanguage: 'en-AU' } },
+        { id: 'organization', data: { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: { '@type': 'Organization', name: 'Sol Business Consultant', url: 'https://solbusinessconsultant.com.au/' } } },
+        { id: 'website', data: { '@type': 'WebSite', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, inLanguage: 'en-AU' } },
         { id: 'home-page', data: { '@type': 'WebPage', name: 'SolDirectory provider directory', url: `${site}/`, inLanguage: 'en-AU', isPartOf: { '@type': 'WebSite', name: 'SolDirectory', url: `${site}/` } } },
       ],
       body: `<h1>Find NDIS and aged care providers near you</h1>` +
