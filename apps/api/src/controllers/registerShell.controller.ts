@@ -97,6 +97,13 @@ const fmt = (n: number) => n.toLocaleString('en-AU');
 const trimTo = (s: string, n: number) => (s.length <= n ? s : `${s.slice(0, n - 1).replace(/\s+\S*$/, '')}…`);
 // 46 characters for the page part plus " | SolDirectory" keeps a title within 60.
 const seoTitle = (text: string) => `${trimTo(text, 46)} | SolDirectory`;
+// An approved (automation) title is used only when it fits whole and names the place. Cut to 46 characters it lost the place (about a
+// third of suburb pages shared "NDIS Commission register of registered…"), so those pages use the plain title people search for.
+const usableApprovedTitle = (approved: { content: { seoTitle: string } } | null | undefined, place: string): string | null => {
+  const t = approved?.content.seoTitle?.trim();
+  if (!t || t.length > 46 || !t.toLowerCase().includes(place.toLowerCase())) return null;
+  return t;
+};
 
 function siteUrl(req: Request): string {
   if (process.env.SITE_URL) return process.env.SITE_URL.replace(/\/$/, '');
@@ -303,7 +310,7 @@ async function listPage(site: string, kindPath: KindPath, stateSlug: string, sub
   return {
     status: 200,
     // "Australian Capital Territory" would push the title past what search results show, so the title says the ACT.
-    title: approved ? `${trimTo(approved.content.seoTitle, 46)} | SolDirectory` : `${kind.label} providers in ${areaName === 'Australian Capital Territory' ? 'the ACT' : areaName}${page > 1 ? ` (page ${page})` : ''} | SolDirectory`,
+    title: usableApprovedTitle(approved, areaName) ? `${usableApprovedTitle(approved, areaName)} | SolDirectory` : `${kind.label} providers in ${areaName === 'Australian Capital Territory' ? 'the ACT' : areaName}${page > 1 ? ` (page ${page})` : ''} | SolDirectory`,
     description: approved ? metaDescription(approved.content.metaDescription, 160) : metaDescription(`${fmt(total)} ${kind.plain} ${total === 1 ? 'provider is' : 'providers are'} listed on the ${kind.register} for ${areaName}. See the supports listed and service areas, then get matched for free.`, 158),
     canonical: page > 1 && !filtered ? `${base}?page=${page}` : base,
     noindex,
@@ -1837,7 +1844,7 @@ async function serviceLocationPage(site: string, serviceSlug: string, stateSlug:
   return {
     status: 200,
     // At most 60 characters in all: 46 for the page part plus " | SolDirectory".
-    title: approved ? `${trimTo(approved.content.seoTitle, 46)} | SolDirectory` : (() => {
+    title: usableApprovedTitle(approved, suburbName) ? `${usableApprovedTitle(approved, suburbName)} | SolDirectory` : (() => {
       const fullTitle = `${service} providers in ${suburbName}, ${code}`;
       const compactTitle = `${service} in ${suburbName}, ${code}`;
       return `${trimTo(fullTitle.length <= 46 ? fullTitle : compactTitle, 46)} | SolDirectory`;
