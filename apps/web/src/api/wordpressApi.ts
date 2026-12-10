@@ -498,6 +498,10 @@ export interface MegaMenuTab {
 }
 
 export async function getMegaMenuTabs(): Promise<MegaMenuTab[] | null> {
+  // The menu is read from WordPress only when VITE_CMS_MENU=true is set at build time. Without a running CMS (the SolDirectory WordPress
+  // is not on the server since the 21 Nov reinstall) every page view made a request that failed with a 502 and logged a console error;
+  // null makes MegaMenu keep its built-in copy, which is the same content.
+  if ((import.meta as any).env?.VITE_CMS_MENU !== 'true') return null;
   const result = await wpFetch<{ tabs: MegaMenuTab[] }>('/wp-json/soldirectory/v1/mega-menu', 'mega-menu-tabs');
   // null (not []） distinguishes "couldn't reach WordPress" from "WP
   // reached, but genuinely has zero active tabs configured" — the
