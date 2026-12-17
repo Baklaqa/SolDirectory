@@ -24,7 +24,7 @@
 export const LEGAL_PRACTICES = {
   australiaOnly: false,
   adminTwoFactor: false,
-  googleAnalytics: false,
+  googleAnalytics: true,
 };
 
 export const LEGAL_PACK = [
@@ -105,7 +105,7 @@ export const LEGAL_PACK = [
     "n": 2,
     "title": "Privacy policy",
     "meets": "Privacy Act 1988 (Cth) and all 13 Australian Privacy Principles, including APP 1.4 (policy content), APP 1.7 to 1.9 (automated decisions, in force from 10 December 2026), the Notifiable Data Breaches scheme, and the Spam Act 2003 (Cth) for electronic marketing.",
-    "updated": "16 October 2026",
+    "updated": "17 December 2026",
     "sections": [
       {
         "heading": "",
@@ -508,7 +508,7 @@ export const LEGAL_PACK = [
     "n": 3,
     "title": "Cookie notice",
     "meets": "APP 3, APP 5 and APP 6 as they apply to information collected through cookies and similar technologies.",
-    "updated": "15 October 2026",
+    "updated": "17 December 2026",
     "sections": [
       {
         "heading": "",
