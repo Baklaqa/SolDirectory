@@ -17,10 +17,14 @@
  *    The code calls Mapbox (address search) and Twilio (SMS), so this is false unless those are replaced or confirmed.
  *  - adminTwoFactor: administrators must use two-factor sign-in. Built (authenticator app, /security). It is only
  *    required of administrators once ADMIN_REQUIRE_2FA=true is set on the server; set this true after that.
+ *  - googleAnalytics: the site loads Google Analytics 4 (VITE_GA_MEASUREMENT_ID is set in apps/web/.env.production). Set this true in
+ *    the same change, so the privacy and cookie pages say so. australiaOnly must stay false while this is true, because Google may
+ *    process analytics data outside Australia.
  */
 export const LEGAL_PRACTICES = {
   australiaOnly: false,
   adminTwoFactor: false,
+  googleAnalytics: false,
 };
 
 export const LEGAL_PACK = [
@@ -298,6 +302,11 @@ export const LEGAL_PACK = [
           },
           {
             "t": "p",
+            "text": "**Website analytics.**  If you accept analytics cookies, we use Google Analytics, provided by Google. It receives page visits, device and browser details and your approximate location, and Google may handle that information outside Australia. We have switched off its advertising features. You can withdraw your consent at any time through Cookie settings in the footer.",
+            "only": "googleAnalytics"
+          },
+          {
+            "t": "p",
             "text": "Card payments are collected directly by our payment processor, Stripe, under Stripe’s own privacy policy. We don’t store card details."
           },
           {
@@ -536,6 +545,11 @@ export const LEGAL_PACK = [
                 "Yes, through the cookie banner or your browser"
               ]
             ]
+          },
+          {
+            "t": "p",
+            "text": "**Google Analytics.**  If you accept Analytics in the cookie banner, we use Google Analytics 4 to count visits to each page. It sets cookies in your browser (named _ga, and _ga_ followed by letters and numbers) and sends page visits, device and browser details and your approximate location to Google, which may handle them outside Australia. We have switched off its advertising features and Google signals, and we don’t count visits to sign-in pages, dashboards, the request tracker or the admin area. You can change your mind at any time through Cookie settings in the footer. We then stop it and delete its cookies.",
+            "only": "googleAnalytics"
           },
           {
             "t": "p",

@@ -36,15 +36,15 @@ for (const m of html.matchAll(/<script(?![^>]*\bsrc=)([^>]*)>([\s\S]*?)<\/script
 
 const directives = [
   "default-src 'self'",
-  // analytics.ahrefs.com: Ahrefs Web Analytics (see index.html).
-  `script-src 'self' ${hashes.join(' ')} https://analytics.ahrefs.com`.trim(),
+  // analytics.ahrefs.com: Ahrefs Web Analytics (see index.html). www.googletagmanager.com: Google Analytics, loaded only after a visitor accepts analytics (src/lib/analytics.ts).
+  `script-src 'self' ${hashes.join(' ')} https://analytics.ahrefs.com https://www.googletagmanager.com`.trim(),
   // React sets style attributes all over the app, and the preloader has an inline <style>.
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   // Listing logos come from each business's own website, so images may come from any https host.
   "img-src 'self' data: blob: https:",
   "font-src 'self' data: https://fonts.gstatic.com",
   // The map and address search use Mapbox. The API is on the same origin.
-  "connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://analytics.ahrefs.com",
+  "connect-src 'self' https://api.mapbox.com https://events.mapbox.com https://*.tiles.mapbox.com https://analytics.ahrefs.com https://www.googletagmanager.com https://*.google-analytics.com https://*.analytics.google.com",
   "worker-src 'self' blob:",
   "child-src 'self' blob:",
   "frame-src 'none'",

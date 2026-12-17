@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { CONSENT_OPEN_EVENT, setConsent, useConsent } from '../lib/consent';
+import { ANALYTICS_ENABLED } from '../lib/analytics';
 import './CookieConsent.css';
 
 /**
@@ -13,12 +14,13 @@ export default function CookieConsent() {
   const [forcedOpen, setForcedOpen] = useState(false);
   const [customise, setCustomise] = useState(false);
   const [saveProgress, setSaveProgress] = useState(false);
+  const [analytics, setAnalytics] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
 
   const visible = consent === null || forcedOpen;
 
   useEffect(() => {
-    const open = () => { setSaveProgress(!!consent?.saveProgress); setCustomise(true); setForcedOpen(true); };
+    const open = () => { setSaveProgress(!!consent?.saveProgress); setAnalytics(!!consent?.analytics); setCustomise(true); setForcedOpen(true); };
     window.addEventListener(CONSENT_OPEN_EVENT, open);
     return () => window.removeEventListener(CONSENT_OPEN_EVENT, open);
   }, [consent]);
@@ -48,8 +50,8 @@ export default function CookieConsent() {
 
   if (!visible) return null;
 
-  function choose(save: boolean) {
-    setConsent({ saveProgress: save });
+  function choose(choices: { saveProgress: boolean; analytics: boolean }) {
+    setConsent(choices);
     setForcedOpen(false);
     setCustomise(false);
   }
@@ -66,7 +68,7 @@ export default function CookieConsent() {
 
       <p id="cc-text" className="cc-text">
         We use a small amount of your browser’s storage to keep you signed in and, if you let us, to remember where you got to in a
-        request so you can finish it later. We do not use advertising cookies.{' '}
+        request so you can finish it later.{ANALYTICS_ENABLED ? ' If you let us, we also use Google Analytics to count visits to each page.' : ''} We do not use advertising cookies.{' '}
         <Link to="/privacy">Read our privacy policy</Link>.
       </p>
 
@@ -90,6 +92,20 @@ export default function CookieConsent() {
             <input type="checkbox" role="switch" checked={saveProgress} onChange={(e) => setSaveProgress(e.target.checked)} aria-label="Saved progress" />
             <span className="cc-switch" aria-hidden="true" />
           </label>
+          {ANALYTICS_ENABLED && (
+            <label className="cc-option cc-option-toggle">
+              <div>
+                <strong>Analytics</strong>
+                <span>
+                  Google Analytics counts visits to each page so we can see what is useful. It sets cookies in your browser and sends
+                  page visits, device and browser details and your approximate location to Google, which may handle them outside
+                  Australia. Its advertising features are switched off. Off until you say yes.
+                </span>
+              </div>
+              <input type="checkbox" role="switch" checked={analytics} onChange={(e) => setAnalytics(e.target.checked)} aria-label="Analytics" />
+              <span className="cc-switch" aria-hidden="true" />
+            </label>
+          )}
           <p className="cc-fine">Maps: when you open a map, your browser loads map tiles from Mapbox.</p>
         </div>
       )}
@@ -97,14 +113,14 @@ export default function CookieConsent() {
       <div className="cc-actions">
         {customise ? (
           <>
-            <button type="button" className="cc-btn cc-btn-primary" onClick={() => choose(saveProgress)}>Save my choices</button>
+            <button type="button" className="cc-btn cc-btn-primary" onClick={() => choose({ saveProgress, analytics: ANALYTICS_ENABLED && analytics })}>Save my choices</button>
             <button type="button" className="cc-btn" onClick={() => { setCustomise(false); }}>Back</button>
           </>
         ) : (
           <>
-            <button type="button" className="cc-btn cc-btn-primary" onClick={() => choose(true)}>Accept all</button>
-            <button type="button" className="cc-btn" onClick={() => choose(false)}>Essential only</button>
-            <button type="button" className="cc-link" onClick={() => { setSaveProgress(!!consent?.saveProgress); setCustomise(true); }}>Customise</button>
+            <button type="button" className="cc-btn cc-btn-primary" onClick={() => choose({ saveProgress: true, analytics: ANALYTICS_ENABLED })}>Accept all</button>
+            <button type="button" className="cc-btn" onClick={() => choose({ saveProgress: false, analytics: false })}>Essential only</button>
+            <button type="button" className="cc-link" onClick={() => { setSaveProgress(!!consent?.saveProgress); setAnalytics(!!consent?.analytics); setCustomise(true); }}>Customise</button>
           </>
         )}
       </div>
