@@ -105,7 +105,7 @@ export const LEGAL_PACK = [
     "n": 2,
     "title": "Privacy policy",
     "meets": "Privacy Act 1988 (Cth) and all 13 Australian Privacy Principles, including APP 1.4 (policy content), APP 1.7 to 1.9 (automated decisions, in force from 10 December 2026), the Notifiable Data Breaches scheme, and the Spam Act 2003 (Cth) for electronic marketing.",
-    "updated": "17 December 2026",
+    "updated": "18 December 2026",
     "sections": [
       {
         "heading": "",
@@ -302,7 +302,7 @@ export const LEGAL_PACK = [
           },
           {
             "t": "p",
-            "text": "**Website analytics.**  If you accept analytics cookies, we use Google Analytics, provided by Google. It receives page visits, device and browser details and your approximate location, and Google may handle that information outside Australia. We have switched off its advertising features. You can withdraw your consent at any time through Cookie settings in the footer.",
+            "text": "**Website analytics.**  If you accept analytics cookies, we use Google Analytics and Google Tag Manager, both provided by Google. They receive page visits, device and browser details and your approximate location, and Google may handle that information outside Australia. We have switched off its advertising features. You can withdraw your consent at any time through Cookie settings in the footer.",
             "only": "googleAnalytics"
           },
           {
@@ -508,7 +508,7 @@ export const LEGAL_PACK = [
     "n": 3,
     "title": "Cookie notice",
     "meets": "APP 3, APP 5 and APP 6 as they apply to information collected through cookies and similar technologies.",
-    "updated": "17 December 2026",
+    "updated": "18 December 2026",
     "sections": [
       {
         "heading": "",
@@ -548,7 +548,7 @@ export const LEGAL_PACK = [
           },
           {
             "t": "p",
-            "text": "**Google Analytics.**  If you accept Analytics in the cookie banner, we use Google Analytics 4 to count visits to each page. It sets cookies in your browser (named _ga, and _ga_ followed by letters and numbers) and sends page visits, device and browser details and your approximate location to Google, which may handle them outside Australia. We have switched off its advertising features and Google signals, and we don’t count visits to sign-in pages, dashboards, the request tracker or the admin area. You can change your mind at any time through Cookie settings in the footer. We then stop it and delete its cookies.",
+            "text": "**Google Analytics.**  If you accept Analytics in the cookie banner, we use Google Analytics 4, loaded through Google Tag Manager, to count visits to each page. Both load only after you accept. Analytics sets cookies in your browser (named _ga, and _ga_ followed by letters and numbers) and sends page visits, device and browser details and your approximate location to Google, which may handle them outside Australia. We have switched off its advertising features and Google signals, and we don’t count visits to sign-in pages, dashboards, the request tracker or the admin area. You can change your mind at any time through Cookie settings in the footer. We then stop it and delete its cookies.",
             "only": "googleAnalytics"
           },
           {
