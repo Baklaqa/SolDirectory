@@ -46,7 +46,7 @@ export function ExportMenu({ period, periodLabel }: { period: string; periodLabe
   }
 
   return (
-    <div className="ax-menu ad-no-print" ref={ref}>
+    <div className="ax-menu adm-no-print" ref={ref}>
       <button type="button" className="ax-menu-btn" aria-haspopup="true" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 3v12" /><path d="m7 10 5 5 5-5" /><path d="M5 21h14" /></svg>
         Export
@@ -84,13 +84,13 @@ function Delta({ now, before }: { now: number; before: number }) {
 function HBars({ rows, empty, color = 'var(--color-primary, #1769E0)' }: { rows: { label: string; count: number }[]; empty: string; color?: string }) {
   const max = Math.max(1, ...rows.map((r) => r.count));
   const total = rows.reduce((n, r) => n + r.count, 0);
-  if (rows.length === 0) return <p className="ad-empty-note">{empty}</p>;
+  if (rows.length === 0) return <p className="adm-empty-note">{empty}</p>;
   return (
-    <div className="ad-bar-list">
+    <div className="adm-bar-list">
       {rows.map((r) => (
         <div key={r.label}>
-          <div className="ad-bar-row"><span>{r.label}</span><span className="ad-bar-count">{fmt(r.count)} <span className="ax-dim">({pct(r.count, total)}%)</span></span></div>
-          <div className="ad-bar-track"><div className="ad-bar-fill" style={{ width: `${(r.count / max) * 100}%`, background: color }} /></div>
+          <div className="adm-bar-row"><span>{r.label}</span><span className="adm-bar-count">{fmt(r.count)} <span className="ax-dim">({pct(r.count, total)}%)</span></span></div>
+          <div className="adm-bar-track"><div className="adm-bar-fill" style={{ width: `${(r.count / max) * 100}%`, background: color }} /></div>
         </div>
       ))}
     </div>
@@ -117,8 +117,8 @@ export default function AdminAnalytics({ period, periodLabel }: { period: string
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [period]);
 
-  if (error && !data) return <section className="ad-panel"><p className="ad-empty-note">{error}</p></section>;
-  if (!data) return <div className="ad-skel-block" />;
+  if (error && !data) return <section className="adm-panel"><p className="adm-empty-note">{error}</p></section>;
+  if (!data) return <div className="adm-skel-block" />;
 
   const { compare, monthly, breakdowns, plans, claims, directory } = data;
   const planTotal = (plans.starter ?? 0) + (plans.growth ?? 0) + (plans.pro ?? 0);
@@ -131,7 +131,7 @@ export default function AdminAnalytics({ period, periodLabel }: { period: string
       <div className="ax-heading-row">
         <div>
           <h2 className="ax-heading">Growth &amp; progress</h2>
-          <p className="ad-subheading">How SolDirectory has grown, where enquiries come from and how well they are handled.</p>
+          <p className="adm-subheading">How SolDirectory has grown, where enquiries come from and how well they are handled.</p>
         </div>
       </div>
 
@@ -157,66 +157,66 @@ export default function AdminAnalytics({ period, periodLabel }: { period: string
         <p className="ax-note">Choose a period other than “All time” to see how it compares with the one before.</p>
       )}
 
-      <div className="ad-two-col">
-        <section className="ad-panel ax-span-2">
-          <h3 className="ad-panel-title">Sign-ups by month, and total users <span className="ax-dim">(last 12 months)</span></h3>
+      <div className="adm-two-col">
+        <section className="adm-panel ax-span-2">
+          <h3 className="adm-panel-title">Sign-ups by month, and total users <span className="ax-dim">(last 12 months)</span></h3>
           <GrowthChart rows={monthly} />
         </section>
       </div>
 
-      <div className="ad-two-col">
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Enquiries per month <span className="ax-dim">· {fmt(monthlyEnquiries)} in 12 months</span></h3>
+      <div className="adm-two-col">
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Enquiries per month <span className="ax-dim">· {fmt(monthlyEnquiries)} in 12 months</span></h3>
           <LabelBarChart labels={monthLabels} values={monthly.map((m) => m.enquiries)} noun="enquiries" />
         </section>
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Emails sent per month</h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Emails sent per month</h3>
           <LabelBarChart labels={monthLabels} values={monthly.map((m) => m.emailsSent)} color="#1F9D63" noun="emails" />
         </section>
       </div>
 
-      <div className="ad-two-col">
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">What people ask for <span className="ax-dim">· {fmt(breakdowns.enquiriesInPeriod)} enquiries, {periodLabel.toLowerCase()}</span></h3>
+      <div className="adm-two-col">
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">What people ask for <span className="ax-dim">· {fmt(breakdowns.enquiriesInPeriod)} enquiries, {periodLabel.toLowerCase()}</span></h3>
           <HBars rows={breakdowns.byService} empty="No enquiries in this period." />
         </section>
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Where they are <span className="ax-dim">· by state</span></h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Where they are <span className="ax-dim">· by state</span></h3>
           <HBars rows={breakdowns.byState} empty="No enquiries in this period." color="#0B2D5C" />
         </section>
       </div>
 
-      <div className="ad-two-col">
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Busiest days <span className="ax-dim">· enquiries by weekday</span></h3>
+      <div className="adm-two-col">
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Busiest days <span className="ax-dim">· enquiries by weekday</span></h3>
           <LabelBarChart labels={breakdowns.byWeekday.map((d) => d.label)} values={breakdowns.byWeekday.map((d) => d.count)} color="#E0A021" noun="enquiries" />
         </section>
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">How support is funded</h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">How support is funded</h3>
           <HBars rows={breakdowns.byFunding} empty="No enquiries in this period." color="#2FA7A0" />
         </section>
       </div>
 
       {/* Progress cards */}
       <div className="ax-progress">
-        <section className="ad-panel ax-progress-card">
-          <h3 className="ad-panel-title">Response speed</h3>
+        <section className="adm-panel ax-progress-card">
+          <h3 className="adm-panel-title">Response speed</h3>
           <p className="ax-big">{minutesLabel(data.firstResponse.medianMinutes)}</p>
           <p className="ax-dim">Median time from an enquiry to a provider’s first reply{data.firstResponse.sample > 0 ? ` (${fmt(data.firstResponse.sample)} answered)` : ''}.</p>
           {data.waitingOverDay > 0 && <p className="ax-note ax-note-warn">{fmt(data.waitingOverDay)} enquir{data.waitingOverDay === 1 ? 'y has' : 'ies have'} waited over 24 hours.</p>}
         </section>
 
-        <section className="ad-panel ax-progress-card">
-          <h3 className="ad-panel-title">Directory claimed by owners</h3>
+        <section className="adm-panel ax-progress-card">
+          <h3 className="adm-panel-title">Directory claimed by owners</h3>
           <p className="ax-big">{fmt(directory.claimed)} <span className="ax-dim">of {fmt(directory.total)}</span></p>
-          <div className="ad-bar-track"><div className="ad-bar-fill" style={{ width: `${Math.max(directory.claimed ? 1.5 : 0, (directory.claimed / Math.max(1, directory.total)) * 100)}%` }} /></div>
+          <div className="adm-bar-track"><div className="adm-bar-fill" style={{ width: `${Math.max(directory.claimed ? 1.5 : 0, (directory.claimed / Math.max(1, directory.total)) * 100)}%` }} /></div>
           <p className="ax-dim">{claimTotal > 0 ? `${fmt(claims.new ?? 0)} new, ${fmt(claims.verified ?? 0)} verified and ${fmt(claims.rejected ?? 0)} declined claim requests.` : 'No claim requests yet.'}</p>
-          {(claims.new ?? 0) > 0 && <Link to="/admin/claims" className="ad-table-link">Review {fmt(claims.new ?? 0)} waiting →</Link>}
+          {(claims.new ?? 0) > 0 && <Link to="/admin/claims" className="adm-table-link">Review {fmt(claims.new ?? 0)} waiting →</Link>}
         </section>
 
-        <section className="ad-panel ax-progress-card">
-          <h3 className="ad-panel-title">Provider plans</h3>
-          {planTotal === 0 ? <p className="ad-empty-note">No providers yet.</p> : (
+        <section className="adm-panel ax-progress-card">
+          <h3 className="adm-panel-title">Provider plans</h3>
+          {planTotal === 0 ? <p className="adm-empty-note">No providers yet.</p> : (
             <>
               <div className="ax-stack" role="img" aria-label={`Listed ${plans.starter ?? 0}, Connect ${plans.growth ?? 0}, Connect Plus ${plans.pro ?? 0}`}>
                 {(plans.starter ?? 0) > 0 && <span style={{ width: `${pct(plans.starter ?? 0, planTotal)}%`, background: '#C4CEDD' }} />}
@@ -228,7 +228,7 @@ export default function AdminAnalytics({ period, periodLabel }: { period: string
                 <li><i style={{ background: '#1769E0' }} /> Connect <b>{fmt(plans.growth ?? 0)}</b></li>
                 <li><i style={{ background: '#0B2D5C' }} /> Connect Plus <b>{fmt(plans.pro ?? 0)}</b></li>
               </ul>
-              <Link to="/admin/plans" className="ad-table-link">Manage plans →</Link>
+              <Link to="/admin/plans" className="adm-table-link">Manage plans →</Link>
             </>
           )}
         </section>

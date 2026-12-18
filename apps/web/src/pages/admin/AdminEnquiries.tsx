@@ -96,11 +96,11 @@ export default function AdminEnquiries() {
   const refresh = () => { setPage(1); setTick((n) => n + 1); };
 
   return (
-    <div className="ad-page">
-      <div className="ad-header-row">
+    <div className="adm-page">
+      <div className="adm-header-row">
         <div>
-          <h1 className="ad-heading">Enquiries</h1>
-          <p className="ad-subheading">Every request from the public, who received it and how far it got. Share any of them with a member provider.</p>
+          <h1 className="adm-heading">Enquiries</h1>
+          <p className="adm-subheading">Every request from the public, who received it and how far it got. Share any of them with a member provider.</p>
         </div>
         <form className="ae-search" onSubmit={(e) => { e.preventDefault(); setSubmitted(query.trim()); }} role="search">
           <input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search name, email, suburb, provider…" aria-label="Search enquiries" />
@@ -121,7 +121,7 @@ export default function AdminEnquiries() {
         {items.map((l) => {
           const progress = l.unlocksUsed > 0 || l.matches.some((m) => m.status === 'contacted') ? 'taken' : l.matches.some((m) => m.status === 'viewed') ? 'opened' : l.matches.length > 0 ? 'waiting' : 'none';
           return (
-            <li key={l.id} className="ad-panel ae-item">
+            <li key={l.id} className="adm-panel ae-item">
               <button type="button" className="ae-row" aria-expanded={open === l.id} onClick={() => setOpen(open === l.id ? null : l.id)}>
                 <span className="ae-main">
                   <strong>{l.requestedProvider ? `Asked for ${l.requestedProvider}` : l.need}</strong>
@@ -158,7 +158,7 @@ export default function AdminEnquiries() {
                     </div>
                     <div>
                       <h4>Who has it</h4>
-                      {l.matches.length === 0 ? <p className="ad-empty-note">Nobody yet.{l.requestedProvider ? ` ${l.requestedProvider} is not a member, so follow up directly if you can.` : ''}</p> : (
+                      {l.matches.length === 0 ? <p className="adm-empty-note">Nobody yet.{l.requestedProvider ? ` ${l.requestedProvider} is not a member, so follow up directly if you can.` : ''}</p> : (
                         <ul className="ae-matches">
                           {l.matches.map((m) => (
                             <li key={m.providerId}>
@@ -179,7 +179,7 @@ export default function AdminEnquiries() {
         })}
       </ul>
 
-      {!loading && items.length === 0 && !error && <p className="ad-empty-note">No enquiries match.</p>}
+      {!loading && items.length === 0 && !error && <p className="adm-empty-note">No enquiries match.</p>}
       {hasMore && <div className="ae-more"><button type="button" className="ao-btn" disabled={loading} onClick={() => setPage((p) => p + 1)}>{loading ? 'Loading…' : 'Show more'}</button></div>}
     </div>
   );

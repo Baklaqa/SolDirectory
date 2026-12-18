@@ -22,7 +22,7 @@
 /* Progress cards */
 .ax-progress { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
 .ax-progress-card { display: flex; flex-direction: column; gap: 10px; }
-.ax-progress-card .ad-panel-title { margin-bottom: 4px; }
+.ax-progress-card .adm-panel-title { margin-bottom: 4px; }
 .ax-big { margin: 0; font-size: 34px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; }
 .ax-progress-card p { margin: 0; }
 .ax-stack { display: flex; height: 12px; border-radius: 100px; overflow: hidden; background: #EEF1F6; }
@@ -53,12 +53,12 @@
 
 /* Print / save as PDF: the whole dashboard on paper, without navigation, buttons or the page footer */
 @media print {
-  .app-header, .public-footer, .ad-no-print, .ad-search-wrap, .ad-period-select, .skip-link, .acc-fab, [class*="accessib"] { display: none !important; }
+  .app-header, .public-footer, .adm-no-print, .adm-search-wrap, .adm-period-select, .skip-link, .acc-fab, [class*="accessib"] { display: none !important; }
   body, .app-main { background: #fff !important; }
   .app-main { padding: 0 !important; max-width: none !important; }
-  .ad-page { gap: 16px; }
-  .ad-panel, .ax-compare-card, .ad-stat-card { break-inside: avoid; box-shadow: none !important; }
-  .ad-two-col { grid-template-columns: 1fr 1fr; }
-  .ad-stat-card { animation: none !important; }
+  .adm-page { gap: 16px; }
+  .adm-panel, .ax-compare-card, .adm-stat-card { break-inside: avoid; box-shadow: none !important; }
+  .adm-two-col { grid-template-columns: 1fr 1fr; }
+  .adm-stat-card { animation: none !important; }
   canvas { max-width: 100% !important; }
 }

@@ -53,7 +53,7 @@ function Item({ item, wordpress, onChanged }: { item: ContentUpdate; wordpress: 
   const priorityClass = item.priority >= 70 ? 'ac-pri-high' : item.priority >= 45 ? 'ac-pri-mid' : 'ac-pri-low';
 
   return (
-    <li className="ad-panel ac-item">
+    <li className="adm-panel ac-item">
       <button type="button" className="ac-row" aria-expanded={open} onClick={() => setOpen(!open)}>
         <span className={`ac-pri ${priorityClass}`} title="How worth writing about this looks (0 to 100)">{item.priority}</span>
         <span className="ac-main">
@@ -78,7 +78,7 @@ function Item({ item, wordpress, onChanged }: { item: ContentUpdate; wordpress: 
               <h3>What the official page covers</h3>
               {item.headings.length > 0 ? (
                 <ul className="ac-list">{item.headings.map((h) => <li key={h}>{h}</li>)}</ul>
-              ) : <p className="ad-empty-note">No section headings. About {item.wordCount} words.</p>}
+              ) : <p className="adm-empty-note">No section headings. About {item.wordCount} words.</p>}
               {item.topics.length > 0 && (
                 <p className="ac-topics">{item.topics.map((t) => <span key={t} className="ao-pill ao-pill-never_run">{TOPIC_LABEL[t] ?? t}</span>)}</p>
               )}
@@ -207,11 +207,11 @@ export default function AdminContent() {
   const count = (t: Tab) => (t === 'recheck' ? overview?.needsRecheck : overview?.counts[t]);
 
   return (
-    <div className="ad-page">
-      <div className="ad-header-row">
+    <div className="adm-page">
+      <div className="adm-header-row">
         <div>
-          <h1 className="ad-heading">Content radar</h1>
-          <p className="ad-subheading">Official NDIS news and policy changes, prepared as blog briefs. Nothing is published until a person has written it and it passes the checks.</p>
+          <h1 className="adm-heading">Content radar</h1>
+          <p className="adm-subheading">Official NDIS news and policy changes, prepared as blog briefs. Nothing is published until a person has written it and it passes the checks.</p>
         </div>
         <button type="button" className="ao-btn ac-primary" disabled={scanning} onClick={scan}>{scanning ? 'Checking the sources…' : 'Check official sources now'}</button>
       </div>
@@ -221,20 +221,20 @@ export default function AdminContent() {
 
       {overview && (
         <div className="ac-status">
-          <div className="ad-panel ac-stat">
+          <div className="adm-panel ac-stat">
             <span className={`ao-dot ${overview.wordpressConnected ? 'ao-dot-ok' : 'ao-dot-off'}`} />
             <div>
               <strong>{overview.wordpressConnected ? 'WordPress connected' : 'WordPress not connected'}</strong>
               <small>{overview.wordpressConnected ? 'Drafts and scheduling go to your blog.' : 'Set WORDPRESS_URL, WORDPRESS_APP_USER and WORDPRESS_APP_PASSWORD on the server.'}</small>
             </div>
           </div>
-          <div className="ad-panel ac-stat">
+          <div className="adm-panel ac-stat">
             <div>
               <strong>{overview.lastRun ? `Last automatic check ${timeAgo(overview.lastRun.at)}` : 'No automatic check yet'}</strong>
               <small>{overview.lastRun ? overview.lastRun.summary || overview.lastRun.status : 'The cron job runs every 6 hours once it is added to the server.'}</small>
             </div>
           </div>
-          <div className="ad-panel ac-stat">
+          <div className="adm-panel ac-stat">
             <div>
               <strong>Next publishing slot: {overview.nextSlot ? when(overview.nextSlot) : '—'}</strong>
               <small>{overview.settings.publishHour}:00 Sydney time, at most {overview.settings.maxPerDay} a day</small>
@@ -255,13 +255,13 @@ export default function AdminContent() {
         {items.map((it) => <Item key={it.id} item={it} wordpress={overview?.wordpressConnected ?? false} onChanged={refresh} />)}
       </ul>
       {!loading && items.length === 0 && !error && (
-        <p className="ad-empty-note">{tab === 'new' ? 'Nothing waiting. New items from the official sources appear here.' : 'Nothing in this stage.'}</p>
+        <p className="adm-empty-note">{tab === 'new' ? 'Nothing waiting. New items from the official sources appear here.' : 'Nothing in this stage.'}</p>
       )}
-      {loading && items.length === 0 && <p className="ad-empty-note">Loading…</p>}
+      {loading && items.length === 0 && <p className="adm-empty-note">Loading…</p>}
       {hasMore && <div className="ae-more"><button type="button" className="ao-btn" disabled={loading} onClick={() => setPage((p) => p + 1)}>{loading ? 'Loading…' : `Show more (${total - items.length} left)`}</button></div>}
 
-      <div className="ad-panel ac-howto">
-        <h2 className="ad-panel-title">How this stays safe</h2>
+      <div className="adm-panel ac-howto">
+        <h2 className="adm-panel-title">How this stays safe</h2>
         <ul>
           <li><strong>It reads facts, not articles.</strong> Only titles, dates, section headings and a change fingerprint are kept. The NDIA licenses its website CC BY-NC and asks that it is not used for commercial traffic, so posts must be written in your own words and cite the official page.</li>
           <li><strong>Drafts are private.</strong> Each brief is a WordPress draft with an outline and suggested internal links. It cannot be published while the brief box or any [[EDITOR…]] marker is in it, if it is thin, uncited, or has no excerpt.</li>

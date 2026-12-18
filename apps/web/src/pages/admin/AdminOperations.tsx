@@ -20,8 +20,8 @@ function uptime(seconds: number): string {
 function Coverage({ label, n, total }: { label: string; n: number; total: number }) {
   return (
     <div>
-      <div className="ad-bar-row"><span>{label}</span><span className="ad-bar-count">{n.toLocaleString()} <span className="ao-dim">({pct(n, total)}%)</span></span></div>
-      <div className="ad-bar-track"><div className="ad-bar-fill" style={{ width: `${pct(n, total)}%` }} /></div>
+      <div className="adm-bar-row"><span>{label}</span><span className="adm-bar-count">{n.toLocaleString()} <span className="ao-dim">({pct(n, total)}%)</span></span></div>
+      <div className="adm-bar-track"><div className="adm-bar-fill" style={{ width: `${pct(n, total)}%` }} /></div>
     </div>
   );
 }
@@ -51,8 +51,8 @@ export default function AdminOperations() {
     navigator.clipboard?.writeText(line).then(() => { setCopied(name); setTimeout(() => setCopied(''), 2000); }).catch(() => {});
   }
 
-  if (error && !data) return <div className="ad-page"><section className="ad-panel"><p className="ad-empty-note">{error}</p></section></div>;
-  if (!data) return <div className="ad-page"><div className="ad-skel-block" /></div>;
+  if (error && !data) return <div className="adm-page"><section className="adm-panel"><p className="adm-empty-note">{error}</p></section></div>;
+  if (!data) return <div className="adm-page"><div className="adm-skel-block" /></div>;
 
   const { system, jobs, enquiries, email, automation, directory, alerts } = data;
   const pipe = enquiries.pipeline;
@@ -71,11 +71,11 @@ export default function AdminOperations() {
   ];
 
   return (
-    <div className="ad-page ao-wrap">
+    <div className="adm-page ao-wrap">
       <div className="ao-toolbar">
         <div>
-          <h1 className="ad-heading">Operations</h1>
-          <p className="ad-subheading">System health, scheduled jobs and automatic emails — refreshes every 30 seconds.</p>
+          <h1 className="adm-heading">Operations</h1>
+          <p className="adm-subheading">System health, scheduled jobs and automatic emails — refreshes every 30 seconds.</p>
         </div>
         <div className="ao-toolbar-right">
           <span className="ao-dim">Updated {timeAgo(data.generatedAt)} · server up {uptime(system.uptimeSeconds)}</span>
@@ -86,7 +86,7 @@ export default function AdminOperations() {
       {testMsg && <p className={`ao-note ${testMsg.ok ? 'ao-note-ok' : 'ao-note-bad'}`} role="status">{testMsg.text}</p>}
 
       {/* Alerts */}
-      <section className={`ad-panel ao-alerts ${critical > 0 ? 'ao-alerts-critical' : ''}`}>
+      <section className={`adm-panel ao-alerts ${critical > 0 ? 'ao-alerts-critical' : ''}`}>
         {alerts.length === 0 ? (
           <p className="ao-allgood"><span className="ao-dot ao-dot-ok" /> Everything is running normally. Nothing needs your attention.</p>
         ) : (
@@ -96,7 +96,7 @@ export default function AdminOperations() {
               {alerts.map((a, i) => (
                 <li key={i} className={`ao-alert ao-alert-${a.severity}`}>
                   <span className="ao-alert-text">{a.message}</span>
-                  {a.link && <Link to={a.link} className="ad-attention-action">{a.linkLabel ?? 'Open'}</Link>}
+                  {a.link && <Link to={a.link} className="adm-attention-action">{a.linkLabel ?? 'Open'}</Link>}
                 </li>
               ))}
             </ul>
@@ -114,13 +114,13 @@ export default function AdminOperations() {
         ))}
       </div>
 
-      <div className="ad-two-col">
+      <div className="adm-two-col">
         {/* Enquiries */}
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Enquiries — last 14 days</h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Enquiries — last 14 days</h3>
           <DailyBarChart dates={enquiries.daily.map((d) => d.date)} series={[{ label: 'Enquiries', values: enquiries.daily.map((d) => d.count), color: '#1769E0' }]} noun="enquiries" />
           <p className="ao-subtitle ao-gap">Last 30 days: what happened to them</p>
-          <div className="ad-bar-list">
+          <div className="adm-bar-list">
             {[
               { label: 'Submitted', n: pipe.submitted },
               { label: 'Matched to providers', n: pipe.matched },
@@ -128,8 +128,8 @@ export default function AdminOperations() {
               { label: 'Answered by a provider', n: pipe.responded },
             ].map((r) => (
               <div key={r.label}>
-                <div className="ad-bar-row"><span>{r.label}</span><span className="ad-bar-count">{r.n} <span className="ao-dim">({pct(r.n, pipe.submitted)}%)</span></span></div>
-                <div className="ad-bar-track"><div className="ad-bar-fill" style={{ width: `${pct(r.n, pipe.submitted)}%` }} /></div>
+                <div className="adm-bar-row"><span>{r.label}</span><span className="adm-bar-count">{r.n} <span className="ao-dim">({pct(r.n, pipe.submitted)}%)</span></span></div>
+                <div className="adm-bar-track"><div className="adm-bar-fill" style={{ width: `${pct(r.n, pipe.submitted)}%` }} /></div>
               </div>
             ))}
           </div>
@@ -137,8 +137,8 @@ export default function AdminOperations() {
         </section>
 
         {/* Email */}
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Email delivery — last 14 days</h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Email delivery — last 14 days</h3>
           <DailyBarChart
             dates={email.daily.map((d) => d.date)}
             series={[
@@ -147,10 +147,10 @@ export default function AdminOperations() {
             ]}
             noun="emails"
           />
-          <div className="ad-mini-stat-grid ao-gap">
-            <div><span className="ad-mini-value">{email.last24h.sent}</span><span className="ad-mini-label">Sent, last 24h</span></div>
-            <div><span className="ad-mini-value">{email.last7d.sent}</span><span className="ad-mini-label">Sent, last 7 days</span></div>
-            <div><span className={`ad-mini-value ${email.last7d.failed > 0 ? 'ao-bad' : ''}`}>{email.last7d.failed}</span><span className="ad-mini-label">Failed, last 7 days</span></div>
+          <div className="adm-mini-stat-grid ao-gap">
+            <div><span className="adm-mini-value">{email.last24h.sent}</span><span className="adm-mini-label">Sent, last 24h</span></div>
+            <div><span className="adm-mini-value">{email.last7d.sent}</span><span className="adm-mini-label">Sent, last 7 days</span></div>
+            <div><span className={`adm-mini-value ${email.last7d.failed > 0 ? 'ao-bad' : ''}`}>{email.last7d.failed}</span><span className="adm-mini-label">Failed, last 7 days</span></div>
           </div>
           {email.recentFailures.length > 0 && (
             <ul className="ao-fail-list">
@@ -163,9 +163,9 @@ export default function AdminOperations() {
       </div>
 
       {/* Scheduled jobs */}
-      <section className="ad-panel">
-        <h3 className="ad-panel-title">Scheduled jobs (cron)</h3>
-        <p className="ad-panel-sub ao-gap-sm">Each job reports back here every time it runs. If a job is overdue or never run, its line is missing from the server's crontab — copy it with the button.</p>
+      <section className="adm-panel">
+        <h3 className="adm-panel-title">Scheduled jobs (cron)</h3>
+        <p className="adm-panel-sub ao-gap-sm">Each job reports back here every time it runs. If a job is overdue or never run, its line is missing from the server's crontab — copy it with the button.</p>
         <div className="ao-jobs">
           {jobs.map((j) => (
             <div key={j.name} className="ao-job">
@@ -196,10 +196,10 @@ export default function AdminOperations() {
         </div>
       </section>
 
-      <div className="ad-two-col">
+      <div className="adm-two-col">
         {/* Automations */}
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Automatic emails — last 7 days</h3>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Automatic emails — last 7 days</h3>
           <div className="ao-auto">
             {[
               { n: automation.last7d.searcherViewed, label: 'Told a searcher a provider looked at their request' },
@@ -215,32 +215,32 @@ export default function AdminOperations() {
         </section>
 
         {/* Directory */}
-        <section className="ad-panel">
-          <h3 className="ad-panel-title">Directory health</h3>
-          <div className="ad-mini-stat-grid ao-gap-sm">
-            <div><span className="ad-mini-value">{directory.total.toLocaleString()}</span><span className="ad-mini-label">Listings</span></div>
-            <div><span className="ad-mini-value">{directory.notifiable.toLocaleString()}</span><span className="ad-mini-label">Can be emailed</span></div>
-            <div><span className="ad-mini-value">{directory.claims.claimed.toLocaleString()}</span><span className="ad-mini-label">Claimed by owners</span></div>
+        <section className="adm-panel">
+          <h3 className="adm-panel-title">Directory health</h3>
+          <div className="adm-mini-stat-grid ao-gap-sm">
+            <div><span className="adm-mini-value">{directory.total.toLocaleString()}</span><span className="adm-mini-label">Listings</span></div>
+            <div><span className="adm-mini-value">{directory.notifiable.toLocaleString()}</span><span className="adm-mini-label">Can be emailed</span></div>
+            <div><span className="adm-mini-value">{directory.claims.claimed.toLocaleString()}</span><span className="adm-mini-label">Claimed by owners</span></div>
           </div>
-          <div className="ad-bar-list">
+          <div className="adm-bar-list">
             <Coverage label="Have a website" n={directory.withWebsite} total={directory.total} />
             <Coverage label="Have a phone" n={directory.withPhone} total={directory.total} />
             <Coverage label="Have an email" n={directory.withEmail} total={directory.total} />
             <Coverage label="Email matches own website" n={directory.verifiedEmails} total={directory.total} />
             <Coverage label="Languages recorded" n={directory.withLanguages} total={directory.total} />
           </div>
-          {directory.pendingClaims > 0 && <p className="ao-note"><Link to="/admin/claims" className="ad-table-link">{directory.pendingClaims} claim{directory.pendingClaims === 1 ? '' : 's'} waiting for review →</Link></p>}
+          {directory.pendingClaims > 0 && <p className="ao-note"><Link to="/admin/claims" className="adm-table-link">{directory.pendingClaims} claim{directory.pendingClaims === 1 ? '' : 's'} waiting for review →</Link></p>}
         </section>
       </div>
 
       {/* Latest enquiries */}
-      <section className="ad-panel">
-        <h3 className="ad-panel-title">Latest enquiries</h3>
-        {enquiries.recent.length === 0 ? <p className="ad-empty-note">No enquiries yet.</p> : (
-          <div className="ad-table">
-            <div className="ad-table-row ad-table-head ao-enq-row"><span>Reference</span><span>Looking for</span><span>Where</span><span>Providers matched</span><span>Progress</span><span>Received</span></div>
+      <section className="adm-panel">
+        <h3 className="adm-panel-title">Latest enquiries</h3>
+        {enquiries.recent.length === 0 ? <p className="adm-empty-note">No enquiries yet.</p> : (
+          <div className="adm-table">
+            <div className="adm-table-row adm-table-head ao-enq-row"><span>Reference</span><span>Looking for</span><span>Where</span><span>Providers matched</span><span>Progress</span><span>Received</span></div>
             {enquiries.recent.map((e) => (
-              <div key={e.id} className="ad-table-row ao-enq-row">
+              <div key={e.id} className="adm-table-row ao-enq-row">
                 <span className="ao-mono">{e.ref}</span>
                 <span>{e.need}</span>
                 <span>{e.location}</span>
