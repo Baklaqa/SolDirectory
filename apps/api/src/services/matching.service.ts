@@ -24,6 +24,11 @@ export interface MatchBreakdown {
     location: { score: number; matched: boolean };
     availability: { score: number; status: string };
   };
+  /** The published conditions ("How requests are matched" in the listing and ranking policy). A brief is sent only if all are true. */
+  eligibility: { service: boolean; funding: boolean; registration: boolean; area: boolean; open: boolean };
+  eligible: boolean;
+  /** Distance from the request to where the provider is based, or null when either point is unknown. */
+  distanceKm: number | null;
 }
 
 export function describeMatchReason(result: MatchBreakdown): string {
@@ -84,19 +89,40 @@ function distanceKm(a: [number, number], b: [number, number]): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
-function scoreLocation(lead: LeadDoc, provider: ProviderDoc): { score: number; matched: boolean } {
+/** A real point, or null. A provider that was never placed on the map is stored as [0, 0]. */
+function realPoint(value: unknown): [number, number] | null {
+  return Array.isArray(value) && value.length === 2 && (value[0] !== 0 || value[1] !== 0) ? (value as [number, number]) : null;
+}
+
+function kmBetween(lead: LeadDoc, provider: ProviderDoc): number | null {
+  const a = realPoint(lead.location?.coordinates);
+  const b = realPoint(provider.location?.coordinates);
+  return a && b ? distanceKm(a, b) : null;
+}
+
+// Beyond this, a suburb with the same name is taken to be a different place (used only when the provider's state for it is unknown).
+const SAME_NAME_LIMIT_KM = 300;
+
+function listsSuburb(lead: LeadDoc, provider: ProviderDoc): boolean {
   const suburb = lead.suburb?.trim().toLowerCase();
-  const matched = !!suburb && (provider.serviceSuburbs ?? []).some((s) => s.trim().toLowerCase() === suburb);
-  if (matched) return { score: 100, matched: true };
+  if (!suburb || !(provider.serviceSuburbs ?? []).some((s) => s.trim().toLowerCase() === suburb)) return false;
+  const state = lead.state?.trim().toUpperCase();
+  if (!state) return true;
+  const known = (provider.serviceSuburbStates ?? []).filter((s) => s.suburb?.trim().toLowerCase() === suburb);
+  if (known.length > 0) return known.some((s) => s.state === state);
+  const km = kmBetween(lead, provider);
+  return km === null || km <= SAME_NAME_LIMIT_KM;
+}
+
+function scoreLocation(lead: LeadDoc, provider: ProviderDoc): { score: number; matched: boolean } {
+  if (listsSuburb(lead, provider)) return { score: 100, matched: true };
 
   // Partial credit if within travel radius but not a listed suburb —
   // still real signal, just weaker than an exact suburb match. Distance
   // is measured between the lead's geocoded point and the provider's
   // real coordinates; lead.distanceKm (a field nothing in the app ever
   // populated) is kept only as a fallback.
-  const leadPoint = lead.location?.coordinates as [number, number] | undefined;
-  const providerPoint = provider.location?.coordinates as [number, number] | undefined;
-  const km = leadPoint?.length === 2 && providerPoint?.length === 2 ? distanceKm(leadPoint, providerPoint) : lead.distanceKm;
+  const km = kmBetween(lead, provider) ?? lead.distanceKm;
   if (provider.travelRadiusKm && km != null && km <= provider.travelRadiusKm) {
     return { score: 60, matched: false };
   }
@@ -108,20 +134,37 @@ function scoreAvailability(provider: ProviderDoc): { score: number; status: stri
   return { score: map[provider.intakeStatus] ?? 0, status: provider.intakeStatus };
 }
 
-// A match is only worth notifying/showing a provider about above this
-// score...
-export const MATCH_THRESHOLD = 40;
+const NDIS_FUNDING = ['Plan-managed', 'Self-managed', 'NDIA-managed'];
+const OTHER_FUNDING = ['Aged Care', 'Privately funded', 'DVA / Veterans'];
+/** The choices a provider can tick, and the values the family's answer is compared with. */
+export const FUNDING_CHOICES = [...NDIS_FUNDING, ...OTHER_FUNDING];
 
-/**
- * ...AND only if the provider can actually reach the family. Location is
- * only 10% of the weighted score, so on score alone a Bankstown provider
- * scored ~90 for a Melbourne enquiry (right service, right funding, open
- * to referrals) and got notified. Location is therefore a gate, not just
- * a weight: the suburb must be one they list, or the family must be
- * inside their travel radius.
- */
-export function isGenuineMatch(result: { score: number; breakdown: { location: { score: number } } }): boolean {
-  return result.score >= MATCH_THRESHOLD && result.breakdown.location.score > 0;
+function acceptsFunding(lead: LeadDoc, provider: ProviderDoc): boolean {
+  const accepted = provider.acceptedFunding ?? [];
+  const wanted = lead.funding || (OTHER_FUNDING.includes(lead.fundingType) ? lead.fundingType : null);
+  if (wanted) {
+    if (accepted.length > 0) return accepted.includes(wanted);
+    // Profiles completed before funding was asked: the supports they list are NDIS supports, so NDIS requests still reach them.
+    return NDIS_FUNDING.includes(wanted) && (provider.registrationGroups ?? []).length > 0;
+  }
+  // NDIS with the plan management not known: any NDIS arrangement will do. "Still applying" and "Not sure" rule nobody out.
+  return lead.fundingType !== 'NDIS' || accepted.length === 0 || accepted.some((f) => NDIS_FUNDING.includes(f));
+}
+
+function checkEligibility(lead: LeadDoc, provider: ProviderDoc, locationScore: number): MatchBreakdown['eligibility'] {
+  const need = (lead.need ?? '').trim().toLowerCase();
+  return {
+    service: !need || need === SERVICE_NOT_SURE || (provider.registrationGroups ?? []).some((g) => g.toLowerCase() === need),
+    funding: acceptsFunding(lead, provider),
+    registration: lead.funding !== 'NDIA-managed' || provider.attestation?.registrationStatus === 'registered',
+    area: locationScore > 0,
+    open: provider.intakeStatus !== 'Closed' && provider.listingPaused !== true,
+  };
+}
+
+/** Every published condition must be true. The score only describes how close a match is; it never lets a provider through. */
+export function isGenuineMatch(result: { eligible: boolean }): boolean {
+  return result.eligible;
 }
 
 /**
@@ -146,9 +189,14 @@ export function scoreMatch(lead: LeadDoc, provider: ProviderDoc): MatchBreakdown
     availability.score * MATCH_WEIGHTS.availability
   );
 
+  const eligibility = checkEligibility(lead, provider, location.score);
+
   return {
     providerId: String(provider._id),
     score,
+    eligibility,
+    eligible: Object.values(eligibility).every(Boolean),
+    distanceKm: kmBetween(lead, provider),
     breakdown: {
       funding,
       service,

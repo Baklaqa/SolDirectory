@@ -2,7 +2,8 @@ import type { Request, Response } from 'express';
 import Lead from '../models/Lead.js';
 import Provider from '../models/Provider.js';
 import { geocodeAddress } from '../services/geocoding.service.js';
-import { describeMatchReason, scoreMatch, isGenuineMatch } from '../services/matching.service.js';
+import { describeMatchReason, scoreMatch } from '../services/matching.service.js';
+import { chooseProviders } from '../services/matchSelection.js';
 import { EmailService } from '../services/email.service.js';
 import { SmsService } from '../services/sms.service.js';
 import Notification from '../models/Notification.js';
@@ -342,11 +343,7 @@ export async function submitMatchRequest(req: Request, res: Response) {
     matchedProviders = member ? [{ provider: member, result: scoreMatch(lead as any, member as any) }] : [];
   } else {
     const providers = await Provider.find({ accountStatus: 'active', listingPaused: { $ne: true } }).lean();
-    matchedProviders = providers
-      .map((p: any) => ({ provider: p, result: scoreMatch(lead as any, p as any) }))
-      .filter(({ result }) => isGenuineMatch(result))
-      .sort((a, b) => b.result.score - a.result.score)
-      .slice(0, MAX_NOTIFIED_PER_LEAD);
+    matchedProviders = await chooseProviders<any>(lead as any, providers, MAX_NOTIFIED_PER_LEAD);
   }
 
   const requestNumber = String(lead._id).slice(-8).toUpperCase();

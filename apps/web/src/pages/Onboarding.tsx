@@ -21,6 +21,7 @@ interface ProviderData {
   legalEntityName?: string; abn?: string; tradingName?: string;
   registrationGroups?: string[]; serviceSuburbs?: string[]; travelRadiusKm?: number;
   weeklyCapacityHours?: number; rosterSize?: number; afterHoursCover?: string;
+  acceptedFunding?: string[]; baseSuburb?: string; baseState?: string;
   incidentPolicyEscalation?: string; plan?: string;
 }
 
@@ -38,6 +39,15 @@ interface AttestationData {
 }
 const formatSize = (bytes: number) => (bytes >= 1024 * 1024 ? `${(bytes / 1024 / 1024).toFixed(1)} MB` : `${Math.max(1, Math.round(bytes / 1024))} KB`);
 const STEP_KEYS = STEPS.map((s) => s.key);
+// The values match what a family answers on the request form (matching.service.ts).
+const FUNDING_CHOICES = [
+  { value: 'Plan-managed', label: 'NDIS plan-managed' },
+  { value: 'Self-managed', label: 'NDIS self-managed' },
+  { value: 'NDIA-managed', label: 'NDIS NDIA-managed' },
+  { value: 'Aged Care', label: 'Aged care' },
+  { value: 'Privately funded', label: 'Privately funded' },
+  { value: 'DVA / Veterans', label: 'DVA / Veterans' },
+];
 
 async function fetchOnboarding(): Promise<{
   steps: { key: string; complete: boolean }[]; provider: ProviderData;
@@ -98,6 +108,10 @@ export default function Onboarding() {
   const [tradingName, setTradingName] = useState('');
   const [registrationGroups, setRegistrationGroups] = useState<string[]>([]);
   const [serviceSuburbs, setServiceSuburbs] = useState<string[]>([]);
+  const [acceptedFunding, setAcceptedFunding] = useState<string[]>([]);
+  const [baseSuburb, setBaseSuburb] = useState('');
+  const baseState = useRef('');
+  const baseChanged = useRef(false); // an address already on file is only replaced when this field is actually used
   const suburbStates = useRef<Record<string, string>>({});
   const [travelRadiusKm, setTravelRadiusKm] = useState(20);
   const [weeklyCapacityHours, setWeeklyCapacityHours] = useState(40);
@@ -129,6 +143,9 @@ export default function Onboarding() {
         setTradingName(p.tradingName ?? '');
         setRegistrationGroups(p.registrationGroups ?? []);
         setServiceSuburbs(p.serviceSuburbs ?? []);
+        setAcceptedFunding(p.acceptedFunding ?? []);
+        setBaseSuburb(p.baseSuburb ?? '');
+        baseState.current = p.baseState ?? '';
         if (p.travelRadiusKm) setTravelRadiusKm(p.travelRadiusKm);
         if (p.weeklyCapacityHours) setWeeklyCapacityHours(p.weeklyCapacityHours);
         if (p.rosterSize) setRosterSize(p.rosterSize);
@@ -205,9 +222,9 @@ export default function Onboarding() {
 
   function buildStepData(): Record<string, unknown> {
     switch (step.key) {
-      case 'org': return { legalEntityName, abn, tradingName };
-      case 'insurance': return { registrationGroups };
-      case 'areas': return { serviceSuburbs, travelRadiusKm, weeklyCapacityHours, firstSuburbState: suburbStates.current[serviceSuburbs[0]] };
+      case 'org': return { legalEntityName, abn, tradingName, ...(baseChanged.current ? { businessAddress: { suburb: baseSuburb, state: baseState.current } } : {}) };
+      case 'insurance': return { registrationGroups, acceptedFunding };
+      case 'areas': return { serviceSuburbs, travelRadiusKm, weeklyCapacityHours, suburbStates: suburbStates.current };
       case 'team': return { rosterSize, afterHoursCover };
       case 'policy': return { incidentPolicyEscalation };
       case 'declaration': return { registrationStatus, insuranceHeld, insuranceExpiry, workerScreening, codeOfConduct, truthful };
@@ -366,6 +383,11 @@ export default function Onboarding() {
                       <p className="ob-field-helper">If different from your legal name</p>
                       <input id="ob-trading-name" className="ob-input" value={tradingName} onChange={(e) => setTradingName(e.target.value)} />
                     </div>
+                    <div className="ob-field ob-field-full">
+                      <span className="ob-field-label">Suburb you are based in (optional)</span>
+                      <p className="ob-field-helper">Shown on your profile, and used to work out who is closest to a request.</p>
+                      <ServiceAreaPicker selected={baseSuburb ? [baseSuburb] : []} onChange={(list) => { baseChanged.current = true; setBaseSuburb(list[list.length - 1] ?? ''); }} onPickState={(_, state) => { baseState.current = state; }} />
+                    </div>
                   </div>
                 </>
               )}
@@ -380,6 +402,15 @@ export default function Onboarding() {
                       </button>
                     ))}
                   </div>
+                  <p className="ob-step-intro" style={{ marginTop: 22 }}>How can people pay for your support? You are only sent requests with a funding type you tick.</p>
+                  <div className="ob-chip-group">
+                    {FUNDING_CHOICES.map((f) => (
+                      <button key={f.value} type="button" aria-pressed={acceptedFunding.includes(f.value)} className={`ob-chip ${acceptedFunding.includes(f.value) ? 'ob-chip-selected' : ''}`} onClick={() => toggleInArray(acceptedFunding, f.value, setAcceptedFunding)}>
+                        {f.label}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="ob-field-helper">NDIA-managed requests are only sent to providers registered with the NDIS Commission.</p>
                 </>
               )}
 

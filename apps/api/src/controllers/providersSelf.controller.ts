@@ -27,6 +27,7 @@ function shape(p: any) {
   if (!p.slug) issues.push('Add your business name in onboarding to get a public page.');
   if (p.listingPaused) issues.push('You are not receiving new requests because your weekly capacity check wasn’t confirmed. Your profile stays live, without the “Taking new people” label. Use the link in the latest capacity email to start receiving requests again.');
   if (p.slug && groups.length === 0) issues.push('Add the supports you offer in onboarding — a page with none isn’t shown to search engines.');
+  if ((p.acceptedFunding ?? []).length === 0) issues.push('Tick the funding types you accept in setup. Until you do, you are only sent NDIS requests.');
   return {
     name: p.tradingName || p.legalEntityName || '',
     slug: p.slug ?? null,

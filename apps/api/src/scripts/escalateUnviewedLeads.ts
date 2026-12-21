@@ -5,7 +5,8 @@ import LeadMatch from '../models/LeadMatch.js';
 import Notification from '../models/Notification.js';
 import Provider from '../models/Provider.js';
 import { EmailService } from '../services/email.service.js';
-import { describeMatchReason, isGenuineMatch, scoreMatch } from '../services/matching.service.js';
+import { describeMatchReason } from '../services/matching.service.js';
+import { chooseProviders } from '../services/matchSelection.js';
 import { SmsService } from '../services/sms.service.js';
 
 const DELAY_MINUTES = Math.max(15, Number(process.env.LEAD_ESCALATION_DELAY_MINUTES) || 120);
@@ -58,12 +59,11 @@ async function main(): Promise<string> {
 
     const excludedProviderIds = new Set(existingMatches.map((match) => String(match.providerId)));
     const providers = await Provider.find({ accountStatus: 'active', listingPaused: { $ne: true } }).lean();
-    const candidates = providers
-      .filter((provider) => !excludedProviderIds.has(String(provider._id)))
-      .map((provider: any) => ({ provider, result: scoreMatch(lead as any, provider) }))
-      .filter(({ result }) => isGenuineMatch(result))
-      .sort((left, right) => right.result.score - left.result.score)
-      .slice(0, Math.min(PROVIDERS_PER_RUN, MAX_TOTAL_PROVIDERS - existingMatches.length));
+    const candidates = await chooseProviders<any>(
+      lead as any,
+      providers.filter((provider) => !excludedProviderIds.has(String(provider._id))),
+      Math.min(PROVIDERS_PER_RUN, MAX_TOTAL_PROVIDERS - existingMatches.length),
+    );
 
     let leadNotificationCount = 0;
     for (const { provider, result } of candidates) {

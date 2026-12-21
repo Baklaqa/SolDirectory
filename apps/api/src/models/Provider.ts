@@ -45,6 +45,8 @@ export interface ProviderDoc extends Document {
   ageGroups: string[];
   intakeEmail: string;
   serviceSuburbs: string[];
+  /** The state each picked service suburb is in, because many suburb names exist in more than one state. */
+  serviceSuburbStates?: { suburb: string; state: string }[];
   // The provider's own physical/business address — distinct from
   // serviceSuburbs above, which is the list of areas they SERVE, not
   // where they're actually based. Spec-requested structured shape
@@ -186,6 +188,7 @@ const providerSchema = new Schema<ProviderDoc>(
     ageGroups: [String],
     intakeEmail: String,
     serviceSuburbs: [String],
+    serviceSuburbStates: [new Schema({ suburb: String, state: String }, { _id: false })],
     businessAddress: {
       address: String,
       suburb: String,

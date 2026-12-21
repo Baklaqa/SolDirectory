@@ -1,3 +1,4 @@
+import { FUNDING_CHOICES } from '../services/matching.service.js';
 import type { Response } from 'express';
 import type { AuthedRequest } from '../middleware/auth.middleware.js';
 import Provider from '../models/Provider.js';
@@ -54,6 +55,8 @@ function tooManyUploads(userId: string): boolean {
  * One signed-in request: the API checks the file and stores it, so there is no second step against a storage service for the provider
  * to get stuck on. Replaces any earlier document of the same kind.
  */
+const AU_STATE = /^(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)$/;
+
 export async function uploadDocument(req: AuthedRequest, res: Response) {
   const provider = await getActiveProviderForUser(req.user!.id);
   if (!provider) return res.status(403).json({ error: 'No provider profile for this account' });
@@ -157,6 +160,9 @@ export async function getOnboarding(req: AuthedRequest, res: Response) {
       abn: provider.abn,
       tradingName: provider.tradingName,
       registrationGroups: provider.registrationGroups,
+      acceptedFunding: provider.acceptedFunding,
+      baseSuburb: provider.businessAddress?.suburb ?? '',
+      baseState: provider.businessAddress?.state ?? '',
       serviceSuburbs: provider.serviceSuburbs,
       travelRadiusKm: provider.travelRadiusKm,
       weeklyCapacityHours: provider.weeklyCapacityHours,
@@ -191,6 +197,13 @@ export async function saveStep(req: AuthedRequest, res: Response) {
       return res.status(400).json({
         error: `That ABN has ${digits.length} digits. Enter all eleven so we can match your entity on the Commission register.`,
       });
+    }
+  }
+  // Requests are only sent to providers whose listed supports and funding fit, so both must be answered.
+  if (stepKey === 'insurance') {
+    if (!Array.isArray(data?.registrationGroups) || data.registrationGroups.length === 0) return res.status(400).json({ error: 'Choose at least one support you offer.' });
+    if (!Array.isArray(data.acceptedFunding) || !data.acceptedFunding.some((f: unknown) => FUNDING_CHOICES.includes(f as string))) {
+      return res.status(400).json({ error: 'Choose at least one way people can fund your support.' });
     }
   }
   if (stepKey === 'policy') {
@@ -232,7 +245,9 @@ export async function saveStep(req: AuthedRequest, res: Response) {
     // separately so it's independently queryable (e.g. "providers in
     // NSW") rather than needing to parse a single free-text string.
     const addr = data.businessAddress as Record<string, string> | undefined;
-    if (addr && typeof addr === 'object') {
+    if (addr && typeof addr === 'object' && !addr.suburb && !addr.address && !addr.postcode) {
+      provider.businessAddress = undefined;
+    } else if (addr && typeof addr === 'object') {
       provider.businessAddress = {
         address: addr.address ? String(addr.address) : undefined,
         suburb: addr.suburb ? String(addr.suburb) : undefined,
@@ -264,9 +279,17 @@ export async function saveStep(req: AuthedRequest, res: Response) {
   }
   if (stepKey === 'insurance' && Array.isArray(data.registrationGroups)) {
     provider.registrationGroups = data.registrationGroups as string[];
+    if (Array.isArray(data.acceptedFunding)) provider.acceptedFunding = FUNDING_CHOICES.filter((f) => (data.acceptedFunding as unknown[]).includes(f));
   }
   if (stepKey === 'areas') {
     if (Array.isArray(data.serviceSuburbs)) provider.serviceSuburbs = data.serviceSuburbs as string[];
+    // The state of each suburb: newly picked ones come with the request, earlier ones are already stored.
+    const picked = (data.suburbStates && typeof data.suburbStates === 'object' ? data.suburbStates : {}) as Record<string, unknown>;
+    const stored = new Map((provider.serviceSuburbStates ?? []).map((s) => [s.suburb, s.state]));
+    provider.serviceSuburbStates = (provider.serviceSuburbs ?? []).flatMap((suburb) => {
+      const state = String(picked[suburb] ?? stored.get(suburb) ?? '');
+      return AU_STATE.test(state) ? [{ suburb, state }] : [];
+    });
     if (data.travelRadiusKm !== undefined) provider.travelRadiusKm = Number(data.travelRadiusKm);
     if (data.weeklyCapacityHours !== undefined) provider.weeklyCapacityHours = Number(data.weeklyCapacityHours);
 
@@ -276,11 +299,14 @@ export async function saveStep(req: AuthedRequest, res: Response) {
     // geocode with a less precise suburb-only one. Failure here must
     // never block saving the step — geocodeAddress already returns
     // null rather than throwing.
-    if (!provider.location?.coordinates?.length) {
+    // A provider that has never been placed is stored as [0, 0]. Without a business address the first suburb decides, every time it is saved.
+    const [lng, lat] = provider.location?.coordinates ?? [0, 0];
+    if (!provider.businessAddress?.suburb || (!lng && !lat)) {
       const firstSuburb = provider.serviceSuburbs?.[0];
       if (firstSuburb) {
         // Many suburb names exist in more than one state, so the state picked with the suburb is used when there is one.
-        const state = /^(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)$/.test(String(data.firstSuburbState)) ? `, ${data.firstSuburbState}` : '';
+        const known = provider.serviceSuburbStates?.find((s) => s.suburb === firstSuburb)?.state;
+        const state = known ? `, ${known}` : '';
         const geo = await geocodeAddress(`${firstSuburb}${state}, Australia`);
         if (geo) provider.location = { type: 'Point', coordinates: [geo.lng, geo.lat] };
       }

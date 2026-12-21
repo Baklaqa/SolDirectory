@@ -5,6 +5,7 @@ import { searchPlaces, lookupPostcode, formatPlace, placeSearchEnabled, type Pla
 import { serviceContextFromPath } from '../lib/serviceContext';
 import { hasConsent, openConsentSettings, useConsent } from '../lib/consent';
 import { legalDocBySlug } from '@soldirectory/topic-content';
+import { listActiveServices } from '../api/serviceCatalogue';
 import './MatchingWizard.css';
 
 /**
@@ -201,6 +202,13 @@ export default function MatchingWizard() {
     } catch { /* private browsing / storage full — resuming just won't work, not fatal */ }
   }, [isOpen, form, draftId, stepIndex, phase]);
 
+  // The supports providers list, offered as the optional "Support needed" answer.
+  const [serviceNames, setServiceNames] = useState<string[]>([]);
+  useEffect(() => {
+    if (!isOpen || serviceNames.length > 0) return;
+    listActiveServices('provider').then((res) => setServiceNames(res.items.map((s) => s.name).sort())).catch(() => {});
+  }, [isOpen, serviceNames.length]);
+
   async function saveDraftToServer(currentForm: MatchFormData) {
     // Unfinished answers only leave this device if the person agreed to saved progress.
     if (!hasConsent('saveProgress')) return;
@@ -212,7 +220,7 @@ export default function MatchingWizard() {
         body: JSON.stringify({
           draftId,
           ...currentForm,
-          service: currentForm.service.trim() || SERVICE_NOT_SURE,
+          service: (currentForm.funding !== 'Aged Care' && currentForm.service.trim()) || SERVICE_NOT_SURE,
           serviceContext: serviceContextFromPath(window.location.pathname),
           preferredProvider,
         }),
@@ -376,7 +384,7 @@ export default function MatchingWizard() {
         body: JSON.stringify({
           draftId,
           ...form,
-          service: form.service.trim() || SERVICE_NOT_SURE,
+          service: (form.funding !== 'Aged Care' && form.service.trim()) || SERVICE_NOT_SURE,
           serviceContext: serviceContextFromPath(window.location.pathname),
           preferredProvider,
           consent: {
@@ -460,6 +468,7 @@ export default function MatchingWizard() {
                 <div key={currentStepId} className={`mw-step-body mw-anim-${direction}`}>
                   <WizardStep
                     stepId={currentStepId}
+                    services={form.funding === 'Aged Care' ? [] : serviceNames}
                     form={form}
                     set={set}
                     patch={patch}
@@ -498,6 +507,9 @@ export default function MatchingWizard() {
                   <ReviewRow label="Funding" value={labelFor(FUNDING_OPTIONS, form.funding)} onEdit={() => editField('funding')} />
                   {form.funding === 'NDIS' && (
                     <ReviewRow label="Plan management" value={labelFor(PLAN_OPTIONS, form.planManagement)} onEdit={() => editField('planManagement')} />
+                  )}
+                  {form.service && form.funding !== 'Aged Care' && (
+                    <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('preferences')} />
                   )}
                   <ReviewRow
                     label="Preferences"
@@ -802,8 +814,9 @@ function CollectionNotice({ forSomeoneElse, consent, setConsent }: {
 }
 
 function WizardStep({
-  stepId, form, set, patch, headingRef, error, consent, setConsent,
+  stepId, form, set, patch, headingRef, error, consent, setConsent, services,
 }: {
+  services: string[];
   stepId: StepId;
   form: MatchFormData;
   set: <K extends keyof MatchFormData>(key: K, value: string) => void;
@@ -820,6 +833,15 @@ function WizardStep({
       <>
         <Heading headingRef={headingRef}>Any preferences?</Heading>
         <p className="mw-supporting">Optional. These help providers see whether they can be a good fit.</p>
+        {services.length > 0 && (
+          <>
+            <label htmlFor="mw-service" className="mw-field-label">Support needed</label>
+            <select id="mw-service" className="mw-input" value={form.service} onChange={(e) => set('service', e.target.value)}>
+              <option value="">Not sure yet</option>
+              {services.map((s) => <option key={s} value={s}>{s}</option>)}
+            </select>
+          </>
+        )}
         <label htmlFor="mw-hours" className="mw-field-label">Hours of support a week</label>
         <select id="mw-hours" className="mw-input" value={form.hoursPerWeek} onChange={(e) => set('hoursPerWeek', e.target.value)}>
           <option value="">Not sure</option>

@@ -37,6 +37,7 @@
     "test:request-summaries": "tsx src/scripts/testRequestSummaries.ts",
     "test:coordinator-page": "tsx src/scripts/testCoordinatorPage.ts",
     "test:lead-unlock": "tsx src/scripts/testLeadUnlockFlow.ts",
+    "test:matching": "tsx src/scripts/testMatching.ts",
     "test:provider-onboarding": "tsx src/scripts/testProviderOnboarding.ts",
     "test:document-security": "tsx src/scripts/testDocumentSecurity.ts",
     "test:lead-notices": "tsx src/scripts/testLeadNotices.ts",
