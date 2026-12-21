@@ -42,7 +42,7 @@
 
 /* Shared content system for the Services and Locations navigation hubs. */
 .directory-content-page { display: grid; gap: clamp(56px, 7vw, 88px); }
-.directory-intro { max-width: 760px; }
+.directory-intro { max-width: none; }
 .directory-section-label { display: block; margin-bottom: 10px; color: #0F4FA8; font-size: 12px; font-weight: 700; text-transform: uppercase; }
 .directory-intro h2,
 .directory-section-heading h2,

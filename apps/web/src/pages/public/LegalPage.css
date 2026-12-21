@@ -1,4 +1,5 @@
-.legal-page { max-width: 760px; margin: 0 auto; padding: 40px 20px 88px; }
+/* Same width and side padding as the header, banner and footer. */
+.legal-page { max-width: var(--layout-content-max-width); margin: 0 auto; padding: 32px clamp(20px, 5vw, 56px) 88px; }
 .legal-breadcrumb { font-size: 13px; color: var(--color-text-muted, #5A6B84); margin-bottom: 20px; }
 .legal-breadcrumb a { color: var(--color-primary, #1769E0); }
 .legal-page h1 { font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.02em; margin: 0 0 10px; color: var(--color-text, #10233F); }
@@ -23,6 +24,12 @@
 .legal-section h2 { margin: 0 0 10px; font-size: 19px; color: var(--color-text, #10233F); }
 .legal-section p { margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--color-text, #10233F); }
 .legal-section a { color: var(--color-primary, #1769E0); text-decoration: underline; }
+/* Wide screens: the heading sits beside its text, so a section fills the page without very long lines. */
+@media (min-width: 1000px) {
+  .legal-section { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(0, 2.6fr); column-gap: clamp(32px, 4vw, 64px); align-content: start; }
+  .legal-section > * { grid-column: 2; min-width: 0; }
+  .legal-section > h2 { grid-column: 1; grid-row: 1 / span 40; align-self: start; margin: 0; }
+}
 .guide-list { margin: 0; padding-left: 20px; }
 .guide-list li { margin: 0 0 12px; font-size: 15px; line-height: 1.7; color: var(--color-text, #10233F); }
 .legal-other { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--color-border, #E8EEF7); font-size: 14px; }
@@ -39,13 +46,13 @@
 .guide-hub-header::after { content: ''; position: absolute; inset: 0; z-index: -1; }
 .guide-hub-header::before { background: url('/images/banners/w/guides-1200.webp') center 42% / cover; }
 .guide-hub-header::after { background: linear-gradient(90deg, rgba(5, 27, 58, 0.96), rgba(8, 39, 79, 0.86) 58%, rgba(8, 39, 79, 0.62)); }
-.guide-hub-header-inner { max-width: 1180px; margin: 0 auto; padding: clamp(52px, 7vw, 90px) clamp(20px, 5vw, 56px); }
+.guide-hub-header-inner { max-width: var(--layout-content-max-width); margin: 0 auto; padding: clamp(52px, 7vw, 90px) clamp(20px, 5vw, 56px); }
 .guide-hub-eyebrow { display: block; margin-bottom: 14px; color: #C9DFFF; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .guide-hub-header h1 { max-width: 760px; margin: 0 0 18px; color: #fff; font-size: clamp(36px, 5vw, 60px); line-height: 1.06; letter-spacing: 0; }
 .guide-hub-header p { max-width: 700px; margin: 0; color: rgba(255, 255, 255, 0.9); font-size: clamp(17px, 2vw, 20px); line-height: 1.65; }
 
-.guide-hub-page { max-width: 1180px; margin: 0 auto; padding: clamp(28px, 4vw, 52px) clamp(20px, 5vw, 56px) clamp(64px, 8vw, 108px); }
-.guide-hub-intro { max-width: 760px; margin: 0 0 30px; }
+.guide-hub-page { max-width: var(--layout-content-max-width); margin: 0 auto; padding: clamp(28px, 4vw, 52px) clamp(20px, 5vw, 56px) clamp(64px, 8vw, 108px); }
+.guide-hub-intro { margin: 0 0 30px; }
 .guide-hub-intro > span { color: #1769E0; font-size: 12px; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; }
 .guide-hub-intro h2,
 .guide-hub-checks h2,
