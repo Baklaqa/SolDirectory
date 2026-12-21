@@ -7,7 +7,7 @@ import ProviderMap from '../../../components/ProviderMap';
 import { getApprovedPageCopy, getAreaLocal, getRegisterHub, searchRegister, type ApprovedPageCopy, type RegisterHub, type RegisterListItem, type RegisterSearchResult } from '../../../api/registerApi';
 import { MIN_INDEXABLE, absoluteUrl, registerPath, stateBySlug, type RegisterKind } from '../../../lib/registerMeta';
 import { applySeoTags, setJsonLd } from '../../../lib/seo';
-import { isIndexableSuburb, metaDescription, registerAreaDetail, registerAreaFaqs, type AreaLocalData } from '@soldirectory/topic-content';
+import { isIndexableSuburb, metaDescription, registerAreaDetail, registerAreaFaqs, type AreaLocalData, usableApprovedTitle } from '@soldirectory/topic-content';
 import RegisterCard from './RegisterCard';
 import LocationWorkers from './LocationWorkers';
 import { Breadcrumbs, GetMatchedCta, VerifyNote, formatCount, titleCase, trimTo } from './RegisterParts';
@@ -169,7 +169,8 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
     // A failed request keeps the tags the page was served with.
     if (!state || loading || failed) return;
     // Keep in step with the server-rendered title (registerShell.controller.ts).
-    const title = approved ? `${approved.seoTitle.length <= 46 ? approved.seoTitle : `${approved.seoTitle.slice(0, 45).replace(/\s+\S*$/, '')}…`} | SolDirectory` : `${kind.label} providers in ${areaName === 'Australian Capital Territory' ? 'the ACT' : areaName}${page > 1 ? ` (page ${page})` : ''} | SolDirectory`;
+    const approvedTitle = usableApprovedTitle(approved?.seoTitle, areaName);
+    const title = approvedTitle ? `${approvedTitle} | SolDirectory` : `${kind.label} providers in ${areaName === 'Australian Capital Territory' ? 'the ACT' : areaName}${page > 1 ? ` (page ${page})` : ''} | SolDirectory`;
     applySeoTags({
       title,
       description: approved ? metaDescription(approved.metaDescription, 160) : metaDescription(

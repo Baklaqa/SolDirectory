@@ -41,3 +41,13 @@ export function serviceSuburbDescription(service, suburb, stateCode, total) {
   const who = total === 1 ? '1 registered provider lists' : `${Number(total).toLocaleString('en-AU')} registered providers list`;
   return `${who} ${what} in ${suburb}, ${stateCode}. See their supports and areas, then get matched free. No account needed.`;
 }
+
+/**
+ * An approved (automation) title is used only when it fits whole and names the place. Cut to 46 characters it lost the place (about a
+ * third of suburb pages shared "NDIS Commission register of registered…"), so those pages use the plain title people search for.
+ */
+export function usableApprovedTitle(seoTitle, place) {
+  const t = (seoTitle ?? '').trim();
+  if (!t || t.length > 46 || !t.toLowerCase().includes(place.toLowerCase())) return null;
+  return t;
+}

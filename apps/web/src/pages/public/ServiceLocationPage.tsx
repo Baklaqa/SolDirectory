@@ -1,5 +1,5 @@
 import { bannerFor } from '../../data/bannerImages';
-import { isIndexableSuburb, metaDescription, serviceSuburbDescription, serviceSuburbHeading, serviceSuburbTitle, serviceLocalDetail, serviceLocalSections, serviceLocalSnapshot, type ServiceLocalData } from '@soldirectory/topic-content';
+import { isIndexableSuburb, metaDescription, serviceSuburbDescription, serviceSuburbHeading, serviceSuburbTitle, usableApprovedTitle, serviceLocalDetail, serviceLocalSections, serviceLocalSnapshot, type ServiceLocalData } from '@soldirectory/topic-content';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
@@ -76,7 +76,6 @@ const SERVICE_GROUPS = [
 ] as const;
 
 /** Cuts a title to `max` characters at a word boundary, with an ellipsis. */
-const fitTitle = (text: string, max: number) => (text.length <= max ? text : `${text.slice(0, max - 1).replace(/\s+\S*$/, '')}…`);
 
 export default function ServiceLocationPage() {
   const navigate = useNavigate();
@@ -275,8 +274,8 @@ export default function ServiceLocationPage() {
     // Wait for the register total: whether the page is indexed depends on it.
     if (wpLoading || registerTotal === null) return;
     applySeoTags({
-      // 46 characters for the page part plus " | SolDirectory" keeps the whole title within 60.
-      title: approved ? `${fitTitle(approved.seoTitle, 46)} | SolDirectory` : wp?.seo.title || serviceSuburbTitle(serviceName, suburbName, stateAbbr, ndisTotal > 0),
+      // Same rule as the server page (registerShell.controller.ts), so the title does not change after loading.
+      title: usableApprovedTitle(approved?.seoTitle, suburbName) ? `${usableApprovedTitle(approved?.seoTitle, suburbName)} | SolDirectory` : wp?.seo.title || serviceSuburbTitle(serviceName, suburbName, stateAbbr, ndisTotal > 0),
       description: approved ? metaDescription(approved.metaDescription, 160) : metaDescription(wp?.seo.description || (registerTotal > 0 ? serviceSuburbDescription(serviceName, suburbName, stateAbbr, registerTotal) : introParagraph), 160),
       ogImage: wp?.seo.ogImage,
       canonicalUrl: `${window.location.origin}${stateSlug

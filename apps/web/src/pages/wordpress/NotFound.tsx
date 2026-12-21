@@ -1,7 +1,13 @@
+import { useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { applySeoTags } from '../../lib/seo';
 import './NotFound.css';
 
 export default function NotFound() {
+  // The server answers 200 for unknown addresses, so this screen tells search engines not to list it.
+  useEffect(() => {
+    applySeoTags({ title: 'Page not found | SolDirectory', description: 'This page could not be found.', noindex: true });
+  }, []);
   return (
     <main id="main-content" className="not-found-page">
       <div className="not-found-page__inner">

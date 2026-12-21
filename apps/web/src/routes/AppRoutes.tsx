@@ -332,6 +332,7 @@ export default function AppRoutes() {
         <Route path="/admin/worker-reviews" element={<RequireRole roles={['admin']}><AdminWorkerReviews /></RequireRole>} />
       </Route>
 
+      <Route path="/index.html" element={<Navigate to="/" replace />} />
       <Route path="*" element={<WordPressCatchAllPage />} />
     </Routes>
     </Suspense>
