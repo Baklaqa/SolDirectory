@@ -1,6 +1,7 @@
 import { bannerFor } from '../../data/bannerImages';
 import { useEffect, useState } from 'react';
-import { useParams, Link, useNavigate } from 'react-router-dom';
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom';
+import { coreServiceSlugFor } from '@soldirectory/topic-content';
 import { getCPTItem, type WPCPTItem } from '../../api/wordpressApi';
 import { listPublicProviders, type PublicProviderRow } from '../../api/providerResources';
 import { useMatchModal } from '../../context/MatchModalContext';
@@ -53,9 +54,13 @@ export default function WordPressCPTPage({ config }: { config: CPTRouteConfig })
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [notFound, setNotFound] = useState(false);
+  // Which slug the content service has finished answering for, so an old answer never decides where a new page goes.
+  const [settledSlug, setSettledSlug] = useState('');
 
   useEffect(() => {
     setLoading(true);
+    setError('');
+    setContent(null);
     setNotFound(false);
     getCPTItem(config.restBase, slug)
       .then((item) => {
@@ -87,7 +92,7 @@ export default function WordPressCPTPage({ config }: { config: CPTRouteConfig })
         }
       })
       .catch(() => setError('Unable to reach the content service.'))
-      .finally(() => setLoading(false));
+      .finally(() => { setLoading(false); setSettledSlug(slug); });
   }, [config, slug]);
 
   // Structured data for search engines: breadcrumbs, plus the FAQ when the page has one.
@@ -112,10 +117,16 @@ export default function WordPressCPTPage({ config }: { config: CPTRouteConfig })
     return () => { setJsonLd('cpt-breadcrumbs', null); setJsonLd('cpt-faq', null); };
   }, [content, config.pathPrefix]);
 
-  if (!loading && !error && notFound) {
-    if (config.pathPrefix === 'services') return <CoreServiceGuidePage slug={slug} />;
-    return (<><PublicHeader /><NotFound /><PublicFooter /></>);
+  // Service pages must never be blank because the content service is empty or down. The core services show the site's own guide
+  // (replaced by the content service's page if it has one); other service names go to the closest guide.
+  if (config.pathPrefix === 'services') {
+    const core = coreServiceSlugFor(slug);
+    if (core === slug && content?.slug !== slug) return <CoreServiceGuidePage slug={slug} />;
+    if (core !== slug && settledSlug === slug && (error || notFound)) return <Navigate to={core ? `/services/${core}` : '/services'} replace />;
   }
+  if (!loading && !error && notFound) return (<><PublicHeader /><NotFound /><PublicFooter /></>);
+  // Say so, rather than show a header and a footer with nothing between them.
+  if (!loading && error && !content) return (<><PublicHeader /><WordPressTemplate loading={false} error={error} content={null} /><PublicFooter /></>);
 
   const meta = content?.meta ?? {};
 

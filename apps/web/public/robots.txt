@@ -21,6 +21,8 @@ Disallow: /signup
 Disallow: /track/
 Disallow: /*?category=
 Disallow: /*&category=
+Disallow: /find-a-provider?service=
+Disallow: /find-a-provider?suburb=
 
 # AI search crawlers (they build the indexes behind ChatGPT search, Claude search and Perplexity answers). They are welcome on the public
 # pages. A crawler that has its own group ignores the "*" group above, so the private-area rules are repeated here on purpose: do not
@@ -46,5 +48,7 @@ Disallow: /signup
 Disallow: /track/
 Disallow: /*?category=
 Disallow: /*&category=
+Disallow: /find-a-provider?service=
+Disallow: /find-a-provider?suburb=
 
 Sitemap: https://directory.solbusinessconsultant.com.au/sitemap.xml

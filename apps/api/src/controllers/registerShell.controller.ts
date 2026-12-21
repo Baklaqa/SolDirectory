@@ -37,7 +37,7 @@ import {
   WORKER_HERO_CHECKS,
   serviceSuburbDescription,
   serviceSuburbHeading,
-  serviceSuburbTitle,usableApprovedTitle,
+  serviceSuburbTitle,usableApprovedTitle, coreServiceSlugFor,
   WORKER_PAGE_DESCRIPTION,
   WORKER_PAGE_TITLE,
   WORKER_PAGE_UPDATED,
@@ -1252,37 +1252,40 @@ const jsonArr = (v: unknown): any[] => {
   try { const d = JSON.parse(v); return Array.isArray(d) ? d : []; } catch { return []; }
 };
 
+/** The site's own guide for a core service, or null when this is not one. */
+function coreGuidePage(site: string, slug: string): Page | null {
+  const name = REAL_SERVICES.find((service) => slugifyService(service) === slug);
+  const editorial = name ? serviceEditorialFor(name) : undefined;
+  if (!name || !editorial) return null;
+  const path = `/services/${slug}`;
+  return {
+    status: 200,
+    title: `${name} guide | SolDirectory`,
+    description: metaDescription(editorial.shortAnswer, 158),
+    canonical: path,
+    noindex: false,
+    jsonLd: [
+      breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name, path }]),
+      { id: 'service-guide', data: { '@type': 'Service', name, serviceType: name, url: `${site}${path}`, provider: { '@type': 'Organization', name: 'SolDirectory', url: `${site}/` } } },
+    ],
+    body:
+      `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / ${esc(name)}</nav>` +
+      `<h1>${esc(name)}</h1><p>${esc(editorial.shortAnswer)}</p>` +
+      `<h2>Understanding ${esc(name.toLowerCase())}</h2>${editorial.overview.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}` +
+      `<h2>What support may include</h2><ul>${editorial.includes.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
+      `<h2>Plan the support</h2><ul>${editorial.planning.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
+      `<h2>Questions to ask providers</h2><ul>${editorial.providerQuestions.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
+      `<h2>Funding considerations</h2>${editorial.funding.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}` +
+      `<h2>Safeguards and records</h2><ul>${editorial.safeguards.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
+      `<h2>Official information</h2><ul>${editorial.sources.map((source) => li(source.href, source.label)).join('')}</ul>` +
+      `<p><a href="/find-a-provider?service=${encodeURIComponent(name)}">Find ${esc(name.toLowerCase())} providers</a> or <a href="/services">browse all service guides</a>.</p>`,
+  };
+}
+
 async function servicePage(site: string, slug: string): Promise<Page> {
   if (!SLUG_RE.test(slug)) return notFound();
   const item = await fetchWpItem('services', slug);
-  if (!item) {
-    const name = REAL_SERVICES.find((service) => slugifyService(service) === slug);
-    const editorial = name ? serviceEditorialFor(name) : undefined;
-    if (!name || !editorial) return { ...notFound(), title: 'Service not found | SolDirectory', body: '<h1>Page not found</h1><p><a href="/services">Browse services</a></p>' };
-    const path = `/services/${slug}`;
-    return {
-      status: 200,
-      title: `${name} guide | SolDirectory`,
-      description: metaDescription(editorial.shortAnswer, 158),
-      canonical: path,
-      noindex: false,
-      jsonLd: [
-        breadcrumbLd(site, [{ name: 'Home', path: '/' }, { name: 'Services', path: '/services' }, { name, path }]),
-        { id: 'service-guide', data: { '@type': 'Service', name, serviceType: name, url: `${site}${path}`, provider: { '@type': 'Organization', name: 'SolDirectory', url: `${site}/` } } },
-      ],
-      body:
-        `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/services">Services</a> / ${esc(name)}</nav>` +
-        `<h1>${esc(name)}</h1><p>${esc(editorial.shortAnswer)}</p>` +
-        `<h2>Understanding ${esc(name.toLowerCase())}</h2>${editorial.overview.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}` +
-        `<h2>What support may include</h2><ul>${editorial.includes.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
-        `<h2>Plan the support</h2><ul>${editorial.planning.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
-        `<h2>Questions to ask providers</h2><ul>${editorial.providerQuestions.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
-        `<h2>Funding considerations</h2>${editorial.funding.map((paragraph) => `<p>${esc(paragraph)}</p>`).join('')}` +
-        `<h2>Safeguards and records</h2><ul>${editorial.safeguards.map((item) => `<li>${esc(item)}</li>`).join('')}</ul>` +
-        `<h2>Official information</h2><ul>${editorial.sources.map((source) => li(source.href, source.label)).join('')}</ul>` +
-        `<p><a href="/find-a-provider?service=${encodeURIComponent(name)}">Find ${esc(name.toLowerCase())} providers</a> or <a href="/services">browse all service guides</a>.</p>`,
-    };
-  }
+  if (!item) return coreGuidePage(site, slug) ?? { ...notFound(), title: 'Service not found | SolDirectory', body: '<h1>Page not found</h1><p><a href="/services">Browse services</a></p>' };
 
   const meta = item.meta ?? {};
   const s = (k: string) => (typeof meta[k] === 'string' ? plain(meta[k]) : '');
@@ -1956,13 +1959,20 @@ export async function registerShell(req: Request, res: Response) {
   } else if (root === 'independent-workers' && parts.length === 1) {
     page = await workersPage(site);
   } else if (root === 'services' && parts.length === 2) {
+    // With no page in the content service, or with it unreachable, a core service uses the site's own guide and any other service
+    // name goes to the closest one (temporarily: the content service may hold a page for it again later).
+    let found: Page | null;
     try {
-      page = await servicePage(site, parts[1]);
+      found = await servicePage(site, parts[1]);
     } catch (e) {
-      // WordPress is down or broken: don't answer 404 (the page may well exist) - nginx then serves the plain app.
-      if (e instanceof WordPressUnavailable) return res.status(502).send('Content service unavailable');
-      throw e;
+      if (!(e instanceof WordPressUnavailable)) throw e;
+      found = coreGuidePage(site, parts[1]);
     }
+    if ((!found || found.status === 404) && SLUG_RE.test(parts[1])) {
+      const core = coreServiceSlugFor(parts[1]);
+      return res.redirect(302, `${site}${core ? `/services/${core}` : '/services'}`);
+    }
+    page = found ?? notFound();
   } else if (root === 'services' && parts.length === 4) {
     page = await serviceLocationPage(site, parts[1], parts[2], parts[3]);
   } else if (root === 'services' && parts.length === 3) {

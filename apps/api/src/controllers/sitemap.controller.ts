@@ -115,6 +115,9 @@ async function buildPageUrls(): Promise<UrlEntry[]> {
   // The finder page is noindex while nobody is published (registerShell's workerFinderPage), so it only belongs in the sitemap once someone is.
   if (workers.length) paths.push('/independent-workers/find');
 
+  // The site's own guides to the core services exist whether or not the content service does.
+  for (const service of REAL_SERVICES) paths.push(`/services/${slugifyService(service)}`);
+
   // Real WordPress content, best-effort — a WordPress outage
   // shouldn't take the whole sitemap down, it just means those URLs
   // are temporarily missing from it until the next regeneration.
@@ -127,7 +130,7 @@ async function buildPageUrls(): Promise<UrlEntry[]> {
     ]);
     // WordPress ships a placeholder "Sample Page"; it's never real content.
     pages.filter((slug) => slug !== 'sample-page').forEach((slug) => paths.push(`/${slug}`));
-    services.forEach((slug) => paths.push(`/services/${slug}`));
+    services.filter((slug) => !paths.includes(`/services/${slug}`)).forEach((slug) => paths.push(`/services/${slug}`));
     locations.forEach((slug) => paths.push(`/locations/${slug}`));
     const publishedPosts = posts.filter((slug) => slug !== 'hello-world');
     if (publishedPosts.length) {
