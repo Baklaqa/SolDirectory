@@ -65,6 +65,8 @@ app.use(securityHeaders);
 
 app.use(cors({ origin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173' }));
 // Stripe signs the raw request body, so its webhook is mounted BEFORE express.json() parses it.
+// Crawlers fetch this data to draw the public pages (see robots.txt); the data itself must never be listed as a search result.
+app.use('/api', (_req, res, next) => { res.set('X-Robots-Tag', 'noindex'); next(); });
 app.use('/api/stripe', stripeRoutes);
 app.use(express.json());
 

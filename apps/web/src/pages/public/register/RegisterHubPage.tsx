@@ -79,6 +79,8 @@ export default function RegisterHubPage({ kind }: { kind: RegisterKind }) {
     ? 'NDIS providers: find NDIS service providers | SolDirectory'
     : 'Aged care providers: find care near you | SolDirectory';
   useEffect(() => {
+    // A request that failed says nothing about the page: keep the tags it was served with (never add noindex because data did not load).
+    if (failed) return;
     const total = hub ? formatCount(hub.total) : null;
     applySeoTags({
       title,
@@ -87,7 +89,6 @@ export default function RegisterHubPage({ kind }: { kind: RegisterKind }) {
         158
       ),
       canonicalUrl: absoluteUrl(registerPath(kind)),
-      noindex: failed,
     });
     setJsonLd('register-breadcrumbs', {
       '@type': 'BreadcrumbList',

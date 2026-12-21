@@ -50,7 +50,8 @@ export default function ProviderPublicPage() {
   }, [slug]);
 
   useEffect(() => {
-    if (status === 'loading') return;
+    // A failed request is not a missing profile: keep the served tags. Only a real 404 ('missing') is noindex.
+    if (status === 'loading' || status === 'error') return;
     if (!p) {
       applySeoTags({ title: 'Provider not found | SolDirectory', description: 'This provider could not be found.', noindex: true });
       return;

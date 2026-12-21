@@ -1,8 +1,14 @@
+# Public pages are built in the browser from data under /api/, so crawlers must be able to fetch it: blocking all of /api/ made every such
+# page look empty to Google, and it was marked noindex. The API sends "X-Robots-Tag: noindex", so the data itself is never a search result.
 # Filtered copies of the lists (?category=...) are never indexed themselves (each is noindex or points to the unfiltered page), and there
 # are thousands of them, so crawlers are asked not to spend their visits there. Repeated in both groups below.
 User-agent: *
 Allow: /
-Disallow: /api/
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /api/email/
+Allow: /api/*?category=
+Allow: /api/*&category=
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /leads
@@ -23,7 +29,11 @@ User-agent: OAI-SearchBot
 User-agent: Claude-SearchBot
 User-agent: PerplexityBot
 Allow: /
-Disallow: /api/
+Disallow: /api/admin/
+Disallow: /api/auth/
+Disallow: /api/email/
+Allow: /api/*?category=
+Allow: /api/*&category=
 Disallow: /admin/
 Disallow: /dashboard
 Disallow: /leads

@@ -123,7 +123,8 @@ export default function ProviderListingPage({ mode }: { mode: Mode }) {
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   useEffect(() => {
-    if (row === undefined) return;
+    // A failed request keeps the tags the page was served with.
+    if (row === undefined || error) return;
     if (!row) {
       applySeoTags({ title: 'Page not found | SolDirectory', description: 'This page could not be found.', noindex: true });
       return;
@@ -169,7 +170,7 @@ export default function ProviderListingPage({ mode }: { mode: Mode }) {
       setJsonLd('condition-page', null);
       setJsonLd('condition-faq', null);
     };
-  }, [row, loading, total, page, heading, base, mode, conditionMeta]);
+  }, [row, loading, error, total, page, heading, base, mode, conditionMeta]);
 
   useEffect(() => { window.scrollTo(0, 0); }, [slug]);
 

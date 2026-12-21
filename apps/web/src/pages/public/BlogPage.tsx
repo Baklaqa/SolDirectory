@@ -270,7 +270,7 @@ export default function BlogPage() {
       title: 'NDIS updates, plan changes and provider news | SolDirectory',
       description: 'Plain-English NDIS updates, plan and budget changes, pricing explainers and provider news for participants, families and providers across Australia.',
       canonicalUrl: `${SITE_ORIGIN()}/blog`,
-      noindex: posts.length === 0 && !submittedQuery && categoryId === null,
+      noindex: !loading && !error && posts.length === 0 && !submittedQuery && categoryId === null,
     });
     setJsonLd('blog-archive', {
       '@type': 'Blog',

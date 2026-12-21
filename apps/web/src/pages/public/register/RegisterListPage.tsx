@@ -163,10 +163,11 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
   // A page is worth indexing only if it's a real, unfiltered list. Suburb
   // pages also need a few genuine listings — below that it's a near-empty
   // page that exists only to carry a keyword.
-  const noindex = !state || failed || (data !== null && (total === 0 || filtered || (!!suburbSlug && (total < MIN_INDEXABLE || (!approved && !isIndexableSuburb(state.code, suburbName, total, undefined, !!areaLocal?.census))))));
+  const noindex = !state || (data !== null && (total === 0 || filtered || (!!suburbSlug && (total < MIN_INDEXABLE || (!approved && !isIndexableSuburb(state.code, suburbName, total, undefined, !!areaLocal?.census))))));
 
   useEffect(() => {
-    if (!state || loading) return;
+    // A failed request keeps the tags the page was served with.
+    if (!state || loading || failed) return;
     // Keep in step with the server-rendered title (registerShell.controller.ts).
     const title = approved ? `${approved.seoTitle.length <= 46 ? approved.seoTitle : `${approved.seoTitle.slice(0, 45).replace(/\s+\S*$/, '')}…`} | SolDirectory` : `${kind.label} providers in ${areaName === 'Australian Capital Territory' ? 'the ACT' : areaName}${page > 1 ? ` (page ${page})` : ''} | SolDirectory`;
     applySeoTags({
@@ -208,7 +209,7 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
       mainEntity: pageFaqs.map((f) => ({ '@type': 'Question', name: f.question, acceptedAnswer: { '@type': 'Answer', text: f.answer } })),
     } : null);
     return () => { setJsonLd('register-breadcrumbs', null); setJsonLd('register-area', null); setJsonLd('register-faq', null); };
-  }, [state, loading, kind, areaName, page, total, filtered, noindex, basePath, stateSlug, suburbSlug, suburbName, data, areaLocal, approved]);
+  }, [state, loading, failed, kind, areaName, page, total, filtered, noindex, basePath, stateSlug, suburbSlug, suburbName, data, areaLocal, approved]);
 
   if (!state) {
     return (

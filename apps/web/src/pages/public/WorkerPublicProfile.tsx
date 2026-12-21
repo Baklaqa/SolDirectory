@@ -37,7 +37,8 @@ export default function WorkerPublicProfile() {
   const where = w ? [w.suburb, w.state].filter(Boolean).join(', ') : '';
 
   useEffect(() => {
-    if (status === 'loading') return;
+    // A failed request is not a missing profile: keep the served tags. Only a real 404 ('missing') is noindex.
+    if (status === 'loading' || status === 'error') return;
     if (!w) {
       applySeoTags({ title: 'Worker not found | SolDirectory', description: 'This profile could not be found.', noindex: true });
       return;

@@ -45,7 +45,8 @@ export default function RegisterProviderPage({ kind, slug }: { kind: RegisterKin
   const path = registerPath(kind, slug);
 
   useEffect(() => {
-    if (status === 'loading') return;
+    // 'error' is a request that failed, not a missing listing: keep the tags the page was served with. A real 404 is 'missing'.
+    if (status === 'loading' || status === 'error') return;
     if (!listing) {
       applySeoTags({ title: `Provider not found | SolDirectory`, description: 'This listing could not be found.', noindex: true });
       return;

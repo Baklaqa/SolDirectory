@@ -31,7 +31,8 @@ export default function LanguageRegisterProviders({ language, onLoaded }: Props)
         setCounts(next);
         onLoaded?.(rows.reduce((sum, [, c]) => sum + c.total, 0));
       })
-      .catch(() => { if (alive) onLoaded?.(0); });
+      // A failed request is not "no listings": the count stays unknown, so the page is not marked noindex.
+      .catch(() => {});
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);

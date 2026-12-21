@@ -40,7 +40,8 @@ export default function RegisterNearby({ serviceName, suburbSlug, suburbName, st
       if (!alive) return;
       const ok = rows.filter((r): r is { type: RegisterType; data: RegisterSearchResult } => r !== null);
       setResults(ok);
-      onTotal?.(ok.reduce((n, r) => n + r.data.total, 0), ok.find((r) => r.type === 'ndis')?.data.total ?? 0);
+      // The count decides whether the page is indexed, so it is only reported when every request worked: a failure is not "no listings".
+      if (ok.length === rows.length) onTotal?.(ok.reduce((n, r) => n + r.data.total, 0), ok.find((r) => r.type === 'ndis')?.data.total ?? 0);
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
