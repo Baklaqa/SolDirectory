@@ -15,6 +15,7 @@ export { LANGUAGE_SPECIFICS } from './languageSpecifics.js';
 export { LEGAL_PACK, LEGAL_PRACTICES, resolveLegalDoc, legalDocBySlug } from './legalPack.js';
 export { INDEX_PHASE, PHASE_2_MIN_LISTINGS, INDEX_REGISTER_PROFILES, EXTRA_INDEX_SUBURBS, isPriorityIndexSuburb, isIndexableSuburb } from './indexingPolicy.js';
 export { LANGUAGE_RESOURCES, LANGUAGE_RESOURCES_CHECKED, languageResourceAgencies } from './languageResources.js';
+export { serviceSuburbTitle, serviceSuburbHeading, serviceSuburbDescription } from './searchTitles.js';
 export { LINK_TERMS, MAX_LINKS_PER_ARTICLE, newLinkState, linkParagraph, linkScopeFor, faqHtml } from './blogLinks.js';
 export { DIRECTORY_PAGE_TITLE, DIRECTORY_PAGE_HEADING, DIRECTORY_PAGE_DESCRIPTION, DIRECTORY_PAGE_UPDATED, DIRECTORY_PAGE_SUBTITLE, DIRECTORY_SUPPORTS, DIRECTORY_GUIDANCE, WORKER_PAGE_TITLE, WORKER_PAGE_DESCRIPTION, WORKER_PAGE_UPDATED, WORKER_HERO_CHECKS, PROVIDER_PAGE_UPDATED, PROVIDER_PAGE_DESCRIPTION, INDEPENDENT_WORKER_FAQS, PROVIDER_FAQS, WORKER_PAGE_GUIDES, PROVIDER_PAGE_GUIDES, WORKER_SETUP_STEPS, PROVIDER_LISTING_CHECKS, DIRECTORY_STEPS, DIRECTORY_FAQS, STATE_CENTRES, LOCATION_FAQS, PROVIDER_UNDERSTAND, PROVIDER_REACH, PROVIDER_STEPS, PROVIDER_PATHS, PROVIDER_SAFEGUARDS, WORKER_PROFILE_DETAILS, WORKER_HOW_IT_WORKS, WORKER_SAFEGUARDS, PROVIDER_PLANS } from './pageContent.js';
 
@@ -287,7 +288,7 @@ export function serviceLocalSections(service, suburbName, stateName, local, inde
   const nearby = items.length
     ? {
         heading: `${service} near ${suburbName}`,
-        intro: `These ${stateName} suburbs are the closest to ${suburbName} with register listings for ${lower}. Distances are in a straight line between suburb centres.`,
+        intro: `These ${stateName} suburbs are the closest to ${suburbName} with five or more register listings for ${lower}. Distances are in a straight line between suburb centres.`,
         items,
       }
     : null;

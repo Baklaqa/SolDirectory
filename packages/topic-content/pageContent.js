@@ -56,7 +56,7 @@ export const INDEPENDENT_WORKER_FAQS = [
 ];
 
 /** /find-a-provider: the title, heading, description and reading guidance, for the page and its crawler HTML. */
-export const DIRECTORY_PAGE_TITLE = 'Find NDIS and aged care providers | SolDirectory';
+export const DIRECTORY_PAGE_TITLE = 'NDIS provider finder: providers near you | SolDirectory';
 export const DIRECTORY_PAGE_HEADING = 'Find NDIS and aged care providers';
 export const DIRECTORY_PAGE_DESCRIPTION = 'Search provider profiles and public-register listings by support, suburb or business name, then compare availability, credentials and service terms for free.';
 export const DIRECTORY_PAGE_UPDATED = '2026-10-14';
@@ -100,8 +100,8 @@ export const DIRECTORY_GUIDANCE = {
 };
 
 /** /independent-workers: one title, description and set of hero points for the page and its crawler HTML. */
-export const WORKER_PAGE_TITLE = 'Independent support workers | SolDirectory';
-export const WORKER_PAGE_DESCRIPTION = 'Create an independent worker profile with services, experience, location and availability so eligible organisations can assess suitable opportunities.';
+export const WORKER_PAGE_TITLE = 'ABN and independent support workers | SolDirectory';
+export const WORKER_PAGE_DESCRIPTION = 'Independent or ABN support worker? Create a profile with your services, experience, location and availability so organisations can assess you for work.';
 export const WORKER_PAGE_UPDATED = '2026-10-13';
 export const WORKER_HERO_CHECKS = [
   'One profile for your services and availability',

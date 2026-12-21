@@ -77,7 +77,7 @@ export default function Home() {
   // no social links) are simply left out, not padded with placeholders.
   useEffect(() => {
     applySeoTags({
-      title: 'SolDirectory | Find NDIS and aged care providers',
+      title: 'SolDirectory | NDIS & aged care provider directory',
       description: 'Search NDIS and aged care provider profiles by support and location, compare public-register listings, or submit one free provider enquiry.',
       canonicalUrl: `${window.location.origin}/`,
       ogImage: `${window.location.origin}/images/share-default.jpg`,

@@ -1,5 +1,5 @@
 import { bannerFor } from '../../data/bannerImages';
-import { isIndexableSuburb, metaDescription, serviceLocalDetail, serviceLocalSections, serviceLocalSnapshot, type ServiceLocalData } from '@soldirectory/topic-content';
+import { isIndexableSuburb, metaDescription, serviceSuburbDescription, serviceSuburbHeading, serviceSuburbTitle, serviceLocalDetail, serviceLocalSections, serviceLocalSnapshot, type ServiceLocalData } from '@soldirectory/topic-content';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import DOMPurify from 'dompurify';
@@ -119,6 +119,7 @@ export default function ServiceLocationPage() {
   // MIN_INDEXABLE_SERVICE_LOCATION the page stays reachable but is kept out of search results, the same rule the
   // server-rendered HTML applies (registerShell.controller.ts).
   const [registerTotal, setRegisterTotal] = useState<number | null>(null);
+  const [ndisTotal, setNdisTotal] = useState(0);
   // Every support listed in this suburb, and other suburbs with this support, from the register (real counts).
   const [areaSupports, setAreaSupports] = useState<{ category: string; count: number }[]>([]);
   const [otherSuburbs, setOtherSuburbs] = useState<{ slug: string; suburb: string; count: number }[]>([]);
@@ -273,12 +274,10 @@ export default function ServiceLocationPage() {
   useEffect(() => {
     // Wait for the register total: whether the page is indexed depends on it.
     if (wpLoading || registerTotal === null) return;
-    const fullTitle = `${serviceName} providers in ${suburbName}, ${stateAbbr}`;
-    const compactTitle = `${serviceName} in ${suburbName}, ${stateAbbr}`;
     applySeoTags({
       // 46 characters for the page part plus " | SolDirectory" keeps the whole title within 60.
-      title: approved ? `${fitTitle(approved.seoTitle, 46)} | SolDirectory` : wp?.seo.title || `${fitTitle(fullTitle.length <= 46 ? fullTitle : compactTitle, 46)} | SolDirectory`,
-      description: approved ? metaDescription(approved.metaDescription, 160) : metaDescription(wp?.seo.description || introParagraph, 160),
+      title: approved ? `${fitTitle(approved.seoTitle, 46)} | SolDirectory` : wp?.seo.title || serviceSuburbTitle(serviceName, suburbName, stateAbbr, ndisTotal > 0),
+      description: approved ? metaDescription(approved.metaDescription, 160) : metaDescription(wp?.seo.description || (registerTotal > 0 ? serviceSuburbDescription(serviceName, suburbName, stateAbbr, registerTotal) : introParagraph), 160),
       ogImage: wp?.seo.ogImage,
       canonicalUrl: `${window.location.origin}${stateSlug
         ? `/services/${serviceSlug}/${stateSlug}/${suburbSlug}`
@@ -307,7 +306,7 @@ export default function ServiceLocationPage() {
       setJsonLd('service-location-faq', null);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wpLoading, registerTotal, wp, serviceName, suburbName, stateAbbr, stateName, introParagraph, stateSlug, serviceSlug, suburbSlug, faqItems, localData, approved]);
+  }, [wpLoading, registerTotal, ndisTotal, wp, serviceName, suburbName, stateAbbr, stateName, introParagraph, stateSlug, serviceSlug, suburbSlug, faqItems, localData, approved]);
 
   const heroProviderLabel = providersLoading
     ? `Checking providers serving ${suburbName}`
@@ -341,7 +340,7 @@ export default function ServiceLocationPage() {
         image={bannerFor({ text: serviceName, section: 'locations', state: stateAbbr })}
         imageAlt=""
         eyebrow={<>{serviceName} · {stateName}</>}
-        title={`${serviceName} providers in ${suburbName}, ${stateName}`}
+        title={serviceSuburbHeading(serviceName, suburbName, stateName, ndisTotal > 0)}
         description={`Compare provider profiles and public-register listings for ${serviceLower} in ${suburbName}, then send one request to providers serving your area.`}
         stats={<span><strong>{heroProviderLabel}</strong></span>}
         panel={{
@@ -459,7 +458,7 @@ export default function ServiceLocationPage() {
               </section>
             )}
 
-            <RegisterNearby serviceName={serviceName} suburbSlug={suburbSlug} suburbName={suburbName} stateAbbr={stateAbbr} onTotal={setRegisterTotal} />
+            <RegisterNearby serviceName={serviceName} suburbSlug={suburbSlug} suburbName={suburbName} stateAbbr={stateAbbr} onTotal={(total, ndis) => { setRegisterTotal(total); setNdisTotal(ndis); }} />
 
             <LocationWorkers stateCode={stateAbbr} stateName={stateName} suburbName={suburbName} serviceName={serviceName} />
 
@@ -467,7 +466,7 @@ export default function ServiceLocationPage() {
               <div className="svc-match-header">Get matched directly</div>
               <div className="svc-match-body">
                 <h3>Not finding the right match?</h3>
-                <p>Tell us what you need and we will connect you with {serviceLower} providers in {suburbName}. No wait list.</p>
+                <p>Tell us what you need and we will send your request to {serviceLower} providers who cover {suburbName}.</p>
                 {/* This used to be an inline "email or phone" box whose
                     Send button only flipped a local flag to "Thanks —
                     we'll be in touch" — nothing was ever sent, so a real

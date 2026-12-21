@@ -464,7 +464,8 @@ export async function computeServiceLocal(service: string, state: string, suburb
         .map((s) => ({ slug: s.slug, suburb: s.suburb, count: s.count, km: kmBetween(here, pos.get(s.slug)!) }))
         .sort((a, b) => a.km - b.km || b.count - a.count)
     : [];
-  const nearby = others.filter((s) => s.km <= NEARBY_MAX_KM).slice(0, 6);
+  // Only suburbs whose own page is indexed: a link to a noindex page spends the crawler's visit on nothing.
+  const nearby = others.filter((s) => s.km <= NEARBY_MAX_KM && s.count >= MIN_INDEXABLE_SERVICE_LOCATION).slice(0, 6);
   const nearestTown = others.find((s) => s.km <= TOWN_MAX_KM && s.count >= MIN_INDEXABLE_SERVICE_LOCATION && isPriorityIndexSuburb(state, s.suburb)) ?? null;
 
   const langRows = await RegisterListing.aggregate([

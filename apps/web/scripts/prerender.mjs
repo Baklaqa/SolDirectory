@@ -108,7 +108,7 @@ const pages = [];
 pages.push({
   file: 'home.html',
   path: '/',
-  title: 'SolDirectory — Find NDIS and aged care providers',
+  title: 'SolDirectory | NDIS & aged care provider directory',
   description: 'Find disability and aged care providers who have capacity, matched to your suburb, funding and support needs. Free for families, participants and coordinators.',
   jsonLd: [
     { '@type': 'WebSite', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/` },
@@ -174,7 +174,7 @@ pages.push({
 
 pages.push({
   path: '/independent-workers',
-  title: 'Independent Support Workers | SolDirectory',
+  title: 'ABN and independent support workers | SolDirectory',
   description: 'Create an independent worker profile with your services, experience, location and availability so eligible organisations can find and contact you.',
   crumbs: [{ name: 'Home', path: '/' }, { name: 'Independent workers', path: '/independent-workers' }],
   jsonLd: [faqLd(INDEPENDENT_WORKER_FAQS)],

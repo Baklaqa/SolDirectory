@@ -35,6 +35,9 @@ import {
   PROVIDER_PAGE_UPDATED,
   STATE_CENTRES,
   WORKER_HERO_CHECKS,
+  serviceSuburbDescription,
+  serviceSuburbHeading,
+  serviceSuburbTitle,
   WORKER_PAGE_DESCRIPTION,
   WORKER_PAGE_TITLE,
   WORKER_PAGE_UPDATED,
@@ -203,8 +206,8 @@ async function hubPage(site: string, kindPath: KindPath): Promise<Page> {
   return {
     status: 200,
     title: kind.type === 'ndis'
-      ? 'NDIS provider register Australia | SolDirectory'
-      : 'Aged care provider register Australia | SolDirectory',
+      ? 'NDIS providers: find NDIS service providers | SolDirectory'
+      : 'Aged care providers: find care near you | SolDirectory',
     description: metaDescription(`Browse ${fmt(hub.total)} ${kind.plain} providers listed on the public register, by state and suburb. See the supports listed, then get matched for free.`, 158),
     canonical: base,
     noindex: hub.total === 0,
@@ -221,7 +224,7 @@ async function hubPage(site: string, kindPath: KindPath): Promise<Page> {
       },
     ],
     body:
-      `<h1>${esc(kind.label)} providers in Australia</h1>` +
+      `<h1>${esc(kind.type === 'ndis' ? 'NDIS service providers' : 'Aged care providers')} in Australia</h1>` +
       `<p>Browse providers listed on the ${esc(kind.register)}, by state and suburb. See the supports each one lists and where it operates, then get matched with providers who have confirmed they can start.</p>` +
       `<p>${fmt(hub.total)} ${esc(kind.plain)} providers are listed on the ${esc(kind.register)}. Browse by state or suburb.</p>` +
       `<h2>Browse ${esc(kind.plain)} providers by state</h2><ul>${STATE_CODES.filter((c) => hub.states[c]).map((c) => li(`${base}/${c.toLowerCase()}`, `${kind.label} providers in ${STATE_NAMES[c]}`, `(${fmt(hub.states[c])})`)).join('')}</ul>` +
@@ -1087,7 +1090,7 @@ function supportCoordinatorsPage(site: string): Page {
 function publicMarketingPage(site: string, key: 'home' | 'find' | 'services' | 'locations' | 'providers'): Page {
   const pages: Record<typeof key, Omit<Page, 'status' | 'noindex'>> = {
     home: {
-      title: 'SolDirectory | Find NDIS and aged care providers',
+      title: 'SolDirectory | NDIS & aged care provider directory',
       description: 'Search NDIS and aged care provider profiles by support and location, compare public-register listings, or submit one free provider enquiry.',
       canonical: '/',
       jsonLd: [
@@ -1822,7 +1825,7 @@ async function serviceLocationPage(site: string, serviceSlug: string, stateSlug:
 
   const body =
     `<nav aria-label="Breadcrumb">${crumbs.map((c, i) => (i < crumbs.length - 1 ? `<a href="${esc(c.path)}">${esc(c.name)}</a>` : esc(c.name))).join(' / ')}</nav>` +
-    `<h1>${esc(service)} providers in ${esc(suburbName)}, ${esc(stateName)}</h1>` +
+    `<h1>${esc(serviceSuburbHeading(service, suburbName, stateName, ndisTotal > 0))}</h1>` +
     (approved ? approvedHtml(approved.content) : '') +
     `<p>This page lists ${esc(serviceLower)} providers and register listings covering ${esc(suburbName)}, ${esc(code)}` +
     `${registerTotal > 0 ? ` — ${fmt(registerTotal)} organisation${registerTotal === 1 ? '' : 's'} on the public NDIS and My Aged Care registers list ${esc(serviceLower)} among their supports for this area` : ''}` +
@@ -1844,12 +1847,8 @@ async function serviceLocationPage(site: string, serviceSlug: string, stateSlug:
   return {
     status: 200,
     // At most 60 characters in all: 46 for the page part plus " | SolDirectory".
-    title: usableApprovedTitle(approved, suburbName) ? `${usableApprovedTitle(approved, suburbName)} | SolDirectory` : (() => {
-      const fullTitle = `${service} providers in ${suburbName}, ${code}`;
-      const compactTitle = `${service} in ${suburbName}, ${code}`;
-      return `${trimTo(fullTitle.length <= 46 ? fullTitle : compactTitle, 46)} | SolDirectory`;
-    })(),
-    description: approved ? metaDescription(approved.content.metaDescription, 160) : metaDescription(description, 158),
+    title: usableApprovedTitle(approved, suburbName) ? `${usableApprovedTitle(approved, suburbName)} | SolDirectory` : serviceSuburbTitle(service, suburbName, code, ndisTotal > 0),
+    description: approved ? metaDescription(approved.content.metaDescription, 160) : metaDescription(registerTotal > 0 ? serviceSuburbDescription(service, suburbName, code, registerTotal) : description, 158),
     canonical: path,
     // Reachable and linked, but not indexed, until there are enough listings to add something to the suburb's own page.
     // Approved, scored copy makes a page indexable once it has the minimum number of listings, whatever the phase.

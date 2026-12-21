@@ -363,3 +363,7 @@ export interface CoordinatorPage {
   contact: { heading: string; text: string };
 }
 export const COORDINATOR_PAGE: CoordinatorPage;
+
+export function serviceSuburbTitle(service: string, suburb: string, stateCode: string, hasNdis: boolean): string;
+export function serviceSuburbHeading(service: string, suburb: string, stateName: string, hasNdis: boolean): string;
+export function serviceSuburbDescription(service: string, suburb: string, stateCode: string, total: number): string;

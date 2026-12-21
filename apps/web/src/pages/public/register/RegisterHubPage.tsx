@@ -76,8 +76,8 @@ export default function RegisterHubPage({ kind }: { kind: RegisterKind }) {
   }, [kind.type, query, page]);
 
   const title = kind.type === 'ndis'
-    ? 'NDIS provider register Australia | SolDirectory'
-    : 'Aged care provider register Australia | SolDirectory';
+    ? 'NDIS providers: find NDIS service providers | SolDirectory'
+    : 'Aged care providers: find care near you | SolDirectory';
   useEffect(() => {
     const total = hub ? formatCount(hub.total) : null;
     applySeoTags({
@@ -118,7 +118,7 @@ export default function RegisterHubPage({ kind }: { kind: RegisterKind }) {
       <div className="directory-page-header">
         <div className="directory-page-header-inner">
           <span className="eyebrow eyebrow-light"><span className="eyebrow-rule" />Provider register</span>
-          <h1 className="section-heading section-heading-light">{kind.label} providers in Australia</h1>
+          <h1 className="section-heading section-heading-light">{kind.type === 'ndis' ? 'NDIS service providers' : 'Aged care providers'} in Australia</h1>
           <p className="directory-page-subtitle">
             Browse providers listed on the {kind.register}, by state and suburb. See the supports each one lists and where it operates,
             then get matched with providers who have confirmed they can start.

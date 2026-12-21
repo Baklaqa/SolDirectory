@@ -9,7 +9,7 @@ import { formatCount } from './RegisterParts';
 interface Props {
   serviceName: string; suburbSlug: string; suburbName: string; stateAbbr: string;
   /** Called once the listings are known, with the listings across both registers — the page uses it to decide whether it is indexed. */
-  onTotal?: (total: number) => void;
+  onTotal?: (total: number, ndisTotal: number) => void;
 }
 
 /**
@@ -27,7 +27,7 @@ export default function RegisterNearby({ serviceName, suburbSlug, suburbName, st
   const [results, setResults] = useState<{ type: RegisterType; data: RegisterSearchResult }[] | null>(null);
 
   useEffect(() => {
-    if (!state) { onTotal?.(0); return; }
+    if (!state) { onTotal?.(0, 0); return; }
     let alive = true;
     setResults(null);
     Promise.all(
@@ -40,7 +40,7 @@ export default function RegisterNearby({ serviceName, suburbSlug, suburbName, st
       if (!alive) return;
       const ok = rows.filter((r): r is { type: RegisterType; data: RegisterSearchResult } => r !== null);
       setResults(ok);
-      onTotal?.(ok.reduce((n, r) => n + r.data.total, 0));
+      onTotal?.(ok.reduce((n, r) => n + r.data.total, 0), ok.find((r) => r.type === 'ndis')?.data.total ?? 0);
     });
     return () => { alive = false; };
     // eslint-disable-next-line react-hooks/exhaustive-deps

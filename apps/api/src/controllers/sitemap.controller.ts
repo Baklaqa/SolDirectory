@@ -44,6 +44,8 @@ function editorialBlogRoutes(): string[] {
 const REGISTER_PATH: Record<RegisterType, string> = { ndis: '/ndis-providers', aged_care: '/aged-care-providers' };
 const REGISTER_CHUNK = 10_000;
 const SERVICE_CHUNK = 10_000;
+/** When the service x suburb pages last really changed (titles, headings, descriptions). Move it when they next change. */
+const SERVICE_PAGES_CHANGED = new Date('2026-12-21T00:00:00Z');
 const CACHE_MS = 10 * 60 * 1000; // 10 minutes
 const REGISTER_CACHE_MS = 30 * 60 * 1000;
 const SERVICE_CACHE_MS = 30 * 60 * 1000;
@@ -202,7 +204,7 @@ async function buildServiceAreaUrls(): Promise<UrlEntry[]> {
     const serviceSlug = slugifyService(service);
     const suburbs = await computeServiceSuburbs(service);
     // Only the indexed tier: pages with a few listings stay reachable but are noindex (MIN_INDEXABLE_SERVICE_LOCATION).
-    for (const s of suburbs) if (s.count >= MIN_INDEXABLE_SERVICE_LOCATION && (approved.has(`/services/${serviceSlug}/${s.state.toLowerCase()}/${s.slug}`) || isIndexableSuburb(s.state, s.suburb, s.count, undefined, !!censusFor(s.state, s.slug)))) urls.push({ path: `/services/${serviceSlug}/${s.state.toLowerCase()}/${s.slug}` });
+    for (const s of suburbs) if (s.count >= MIN_INDEXABLE_SERVICE_LOCATION && (approved.has(`/services/${serviceSlug}/${s.state.toLowerCase()}/${s.slug}`) || isIndexableSuburb(s.state, s.suburb, s.count, undefined, !!censusFor(s.state, s.slug)))) urls.push({ path: `/services/${serviceSlug}/${s.state.toLowerCase()}/${s.slug}`, lastmod: SERVICE_PAGES_CHANGED });
   }
   serviceAreaCache = { urls, at: Date.now() };
   return urls;

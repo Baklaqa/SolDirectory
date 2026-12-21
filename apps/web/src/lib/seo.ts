@@ -23,7 +23,7 @@ const SITE_ROBOTS: string = import.meta.env.VITE_ALLOW_INDEXING === 'true' ? 'in
 
 // The defaults in index.html - keep in step with it. Not read from the
 // document for the same reason as SITE_ROBOTS above.
-const SHELL_TITLE = 'SolDirectory — Find NDIS and aged care providers';
+const SHELL_TITLE = 'SolDirectory | NDIS & aged care provider directory';
 const SHELL_DESCRIPTION =
   'Find disability and aged care providers who have capacity, matched to your suburb, funding and support needs. Free for families, participants and coordinators.';
 
