@@ -273,7 +273,9 @@ export async function saveStep(req: AuthedRequest, res: Response) {
     if (!provider.location?.coordinates?.length) {
       const firstSuburb = provider.serviceSuburbs?.[0];
       if (firstSuburb) {
-        const geo = await geocodeAddress(`${firstSuburb}, Australia`);
+        // Many suburb names exist in more than one state, so the state picked with the suburb is used when there is one.
+        const state = /^(NSW|VIC|QLD|SA|WA|TAS|NT|ACT)$/.test(String(data.firstSuburbState)) ? `, ${data.firstSuburbState}` : '';
+        const geo = await geocodeAddress(`${firstSuburb}${state}, Australia`);
         if (geo) provider.location = { type: 'Point', coordinates: [geo.lng, geo.lat] };
       }
     }

@@ -4,6 +4,7 @@ import { MAX_DOCUMENT_BYTES, removeProviderDocument, saveOnboardingStep, uploadP
 import { ApiError } from '../api/client';
 import { useToast } from '../components/ui/Toast';
 import { listActiveServices, type ActiveService } from '../api/serviceCatalogue';
+import ServiceAreaPicker from '../components/ServiceAreaPicker';
 import './Onboarding.css';
 
 const STEPS = [
@@ -49,7 +50,6 @@ async function fetchOnboarding(): Promise<{
 
 // Registration group options now come from the real service
 // catalogue (fetched below) rather than this hardcoded list.
-const SUBURB_OPTIONS = ['Bankstown', 'Parramatta', 'Liverpool', 'Blacktown', 'Auburn', 'Lidcombe', 'Canterbury', 'Marrickville'];
 
 /** The points a policy is missing: the needed ones first, the good-practice ones tucked behind a toggle so the list stays short. */
 function ReviewLists({ review }: { review: PolicyReviewData }) {
@@ -98,6 +98,7 @@ export default function Onboarding() {
   const [tradingName, setTradingName] = useState('');
   const [registrationGroups, setRegistrationGroups] = useState<string[]>([]);
   const [serviceSuburbs, setServiceSuburbs] = useState<string[]>([]);
+  const suburbStates = useRef<Record<string, string>>({});
   const [travelRadiusKm, setTravelRadiusKm] = useState(20);
   const [weeklyCapacityHours, setWeeklyCapacityHours] = useState(40);
   const [rosterSize, setRosterSize] = useState(1);
@@ -206,7 +207,7 @@ export default function Onboarding() {
     switch (step.key) {
       case 'org': return { legalEntityName, abn, tradingName };
       case 'insurance': return { registrationGroups };
-      case 'areas': return { serviceSuburbs, travelRadiusKm, weeklyCapacityHours };
+      case 'areas': return { serviceSuburbs, travelRadiusKm, weeklyCapacityHours, firstSuburbState: suburbStates.current[serviceSuburbs[0]] };
       case 'team': return { rosterSize, afterHoursCover };
       case 'policy': return { incidentPolicyEscalation };
       case 'declaration': return { registrationStatus, insuranceHeld, insuranceExpiry, workerScreening, codeOfConduct, truthful };
@@ -371,7 +372,7 @@ export default function Onboarding() {
 
               {step.key === 'insurance' && (
                 <>
-                  <p className="ob-step-intro">Which registration groups does your organisation hold?</p>
+                  <p className="ob-step-intro">Which supports does your organisation offer? Choose only the ones you deliver. You can do this whether or not you are registered with the NDIS Commission.</p>
                   <div className="ob-chip-group">
                     {registrationGroupOptions.map((g) => (
                       <button key={g.id} type="button" className={`ob-chip ${registrationGroups.includes(g.name) ? 'ob-chip-selected' : ''}`} onClick={() => toggleInArray(registrationGroups, g.name, setRegistrationGroups)}>
@@ -386,14 +387,9 @@ export default function Onboarding() {
                 <>
                   <p className="ob-step-intro">Where do you work, and how much capacity do you have?</p>
                   <div className="ob-field ob-field-full">
-                    <label className="ob-field-label">Service suburbs</label>
-                    <div className="ob-chip-group">
-                      {SUBURB_OPTIONS.map((s) => (
-                        <button key={s} type="button" className={`ob-chip ${serviceSuburbs.includes(s) ? 'ob-chip-selected' : ''}`} onClick={() => toggleInArray(serviceSuburbs, s, setServiceSuburbs)}>
-                          {s}
-                        </button>
-                      ))}
-                    </div>
+                    <label className="ob-field-label" htmlFor="ob-suburb-search">Service suburbs</label>
+                    <p className="ob-field-helper">Add every suburb you work in. Enquiries are matched to these names.</p>
+                    <ServiceAreaPicker selected={serviceSuburbs} onChange={setServiceSuburbs} onPickState={(suburb, state) => { suburbStates.current[suburb] = state; }} />
                   </div>
                   <div className="ob-field-grid">
                     <div className="ob-field">
