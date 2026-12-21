@@ -175,7 +175,7 @@ export async function getLeadMatches(req: AuthedRequest, res: Response) {
   const ranked = providers
     .map((p: any) => ({
       ...scoreMatch(lead as any, p as any),
-      providerName: p.tradingName || p.legalEntityName || 'Unnamed provider',
+      providerName: p.tradingName || p.legalEntityName || 'No business name yet',
     }))
     .sort((a, b) => b.score - a.score);
 

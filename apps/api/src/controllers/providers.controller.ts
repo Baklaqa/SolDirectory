@@ -28,7 +28,8 @@ function escapeRegex(s: string): string {
  * (services/providerOrdering.ts); it just receives no new requests.
  */
 export function buildProviderFilter(query: Request['query']): Record<string, unknown> {
-  const filter: Record<string, unknown> = { accountStatus: 'active' };
+  // A public page (slug) is created when the organisation-details setup step is saved; an account that has only signed up is not listed.
+  const filter: Record<string, unknown> = { accountStatus: 'active', slug: { $exists: true, $ne: null } };
   const and: Record<string, unknown>[] = [];
 
   const suburb = typeof query.suburb === 'string' ? query.suburb.trim() : '';

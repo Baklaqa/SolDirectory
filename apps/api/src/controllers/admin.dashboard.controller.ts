@@ -144,7 +144,7 @@ export async function getRecentProviders(req: AuthedRequest, res: Response) {
   res.json({
     items: docs.map((p: any) => ({
       id: String(p._id),
-      name: p.tradingName || p.legalEntityName || 'Unnamed provider',
+      name: p.tradingName || p.legalEntityName || 'No business name yet',
       suburbs: p.serviceSuburbs ?? [],
       services: p.registrationGroups ?? [],
       accountStatus: p.accountStatus,
@@ -270,7 +270,7 @@ export async function getProviderActivityTable(req: AuthedRequest, res: Response
 
   const rows = providers.map((p: any) => ({
     id: String(p._id),
-    name: p.tradingName || p.legalEntityName || 'Unnamed provider',
+    name: p.tradingName || p.legalEntityName || 'No business name yet',
     views: viewMap.get(String(p._id)) ?? 0,
     shortlists: shortlistMap.get(String(p._id)) ?? 0,
     callbackRequests: callbackMap.get(String(p._id)) ?? 0,

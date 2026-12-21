@@ -29,6 +29,8 @@ export async function signup(input: {
   password: string;
   role: Role;
   referralCode?: string;
+  businessName?: string;
+  abn?: string;
 }): Promise<AuthResponse> {
   const res = await api.post<AuthResponse>('/auth/signup', input);
   setToken(res.token);

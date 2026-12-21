@@ -1,3 +1,4 @@
+import { planLabel } from './adminFormat';
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { listProvidersAdmin, setProviderAccountStatus, setProviderListingPaused } from '../../api/adminResources';
@@ -97,7 +98,7 @@ export default function AdminProviders() {
             <div key={p.id} className="admin-providers-row">
               <span>
                 <Link to={`/admin/providers/${p.id}`} className="admin-providers-org-link">
-                  {p.tradingName || p.legalEntityName || 'Unnamed provider'}
+                  {p.tradingName || p.legalEntityName || 'No business name yet'}
                 </Link>
                 <span className="admin-providers-abn">{p.abn || 'No ABN on file'}</span>
               </span>
@@ -105,9 +106,12 @@ export default function AdminProviders() {
                 {p.ownerName ?? '—'}
                 <span className="admin-providers-owner-email">{p.ownerEmail ?? ''}</span>
               </span>
-              <span className="admin-providers-plan">{p.plan}</span>
+              <span className="admin-providers-plan">{planLabel(p.plan)}</span>
               <span>
                 <span className={`admin-status-pill admin-status-pill-${p.accountStatus}`}>{p.accountStatus}</span>
+                {(!(p.tradingName || p.legalEntityName) || !p.abn) && (
+                  <span className="admin-status-pill admin-status-pill-paused" title="Signed up, but the business details have not been entered. Not listed publicly.">setup not finished</span>
+                )}
                 {p.accountStatus === 'active' && p.listingPaused && (
                   <span
                     className="admin-status-pill admin-status-pill-paused"

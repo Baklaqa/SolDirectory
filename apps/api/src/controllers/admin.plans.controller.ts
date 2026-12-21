@@ -45,7 +45,7 @@ export async function listMemberPlans(req: AuthedRequest, res: Response) {
     expiringSoon: expiringSoonCount,
     items: docs.map((p: any) => ({
       id: String(p._id),
-      name: p.tradingName || p.legalEntityName || 'Unnamed provider',
+      name: p.tradingName || p.legalEntityName || 'No business name yet',
       ownerName: p.userId?.name ?? null,
       ownerEmail: p.userId?.email ?? null,
       plan: p.plan,
@@ -106,7 +106,7 @@ export async function getPlanHistory(req: AuthedRequest, res: Response) {
   if (!provider) return res.status(404).json({ error: 'Provider not found' });
 
   res.json({
-    name: provider.tradingName || provider.legalEntityName || 'Unnamed provider',
+    name: provider.tradingName || provider.legalEntityName || 'No business name yet',
     history: (provider.planHistory ?? []).slice().reverse(),
   });
 }

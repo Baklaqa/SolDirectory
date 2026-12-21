@@ -10,3 +10,6 @@ export function timeAgo(iso: string | null): string {
 }
 
 export const pct = (n: number, total: number) => (total ? Math.round((n / total) * 100) : 0);
+
+/** The plan names customers see, for the keys stored on a provider. */
+export const planLabel = (key: string) => ({ starter: 'Listed', growth: 'Connect', pro: 'Connect Plus' } as Record<string, string>)[key] ?? key;

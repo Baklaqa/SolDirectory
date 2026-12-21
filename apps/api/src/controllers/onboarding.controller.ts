@@ -179,6 +179,12 @@ export async function saveStep(req: AuthedRequest, res: Response) {
   const provider = await getActiveProviderForUser(req.user!.id);
   if (!provider) return res.status(403).json({ error: 'No provider profile for this account' });
 
+  if (stepKey === 'org') {
+    if (!String(data?.legalEntityName ?? '').trim() && !String(data?.tradingName ?? '').trim()) {
+      return res.status(400).json({ error: 'Enter your business name.' });
+    }
+    if (!String(data?.abn ?? '').trim()) return res.status(400).json({ error: 'Enter your ABN.' });
+  }
   if (stepKey === 'org' && data?.abn) {
     const digits = String(data.abn).replace(/\D/g, '');
     if (digits.length !== 11) {

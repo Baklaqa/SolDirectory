@@ -1,3 +1,4 @@
+import { planLabel } from './adminFormat';
 import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { approveProviderChecksAdmin, downloadProviderDocument, getPolicyReviewAdmin, getProviderAdmin, runProviderChecksAdmin, setProviderAccountStatus, type AdminPolicyReview } from '../../api/adminResources';
@@ -89,7 +90,7 @@ export default function AdminProviderDetail() {
       <Link to="/admin/providers" className="admin-providers-back">← All providers</Link>
       <div className="admin-providers-header">
         <div>
-          <h1 className="page-title">{provider.tradingName || provider.legalEntityName || 'Unnamed provider'}</h1>
+          <h1 className="page-title">{provider.tradingName || provider.legalEntityName || 'No business name yet'}</h1>
           <span className={`admin-status-pill admin-status-pill-${provider.accountStatus}`}>{provider.accountStatus}</span>
         </div>
         <button
@@ -111,7 +112,7 @@ export default function AdminProviderDetail() {
         <div className="admin-detail-card">
           <h2 className="admin-detail-card-title">Business</h2>
           <p>ABN: {provider.abn || 'Not provided'}</p>
-          <p>Plan: {provider.plan}</p>
+          <p>Plan: {planLabel(provider.plan)}</p>
           <p>Intake status: {provider.intakeStatus}</p>
         </div>
         <div className="admin-detail-card">

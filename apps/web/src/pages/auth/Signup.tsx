@@ -12,6 +12,14 @@ import '../../styles/auth-shared.css';
 
 const EMAIL_RE = /.+@.+\..+/;
 
+/** The ABN check-digit rule, the same one the server applies. */
+function isValidAbn(value: string): boolean {
+  const d = value.replace(/\D/g, '');
+  if (d.length !== 11) return false;
+  const weights = [10, 1, 3, 5, 7, 9, 11, 13, 15, 17, 19];
+  return [...d].reduce((n, ch, i) => n + (Number(ch) - (i === 0 ? 1 : 0)) * weights[i], 0) % 89 === 0;
+}
+
 export default function Signup() {
   const [searchParams] = useSearchParams();
   // The URL param only sets the INITIAL selection — a convenience for
@@ -26,7 +34,7 @@ export default function Signup() {
   const [accountType, setAccountType] = useState<Role>(
     urlRole && SIGNUP_ACCOUNT_TYPES.some((a) => a.key === urlRole) ? urlRole : 'worker'
   );
-  const [form, setForm] = useState({ name: '', email: '', mobile: '', password: '' });
+  const [form, setForm] = useState({ name: '', email: '', mobile: '', password: '', businessName: '', abn: '' });
   const [terms, setTerms] = useState(false);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
@@ -36,7 +44,11 @@ export default function Signup() {
 
   const selected = getAccountType(accountType);
 
+  const isProvider = accountType === 'provider';
+  const abnWrong = isProvider && form.abn.replace(/\D/g, '').length >= 11 && !isValidAbn(form.abn);
+
   const valid =
+    (!isProvider || (form.businessName.trim().length >= 2 && isValidAbn(form.abn))) &&
     form.name.trim().length > 0 &&
     EMAIL_RE.test(form.email) &&
     form.mobile.trim().length >= 8 &&
@@ -64,7 +76,8 @@ export default function Signup() {
       // The role sent to the backend is `accountType` — application
       // state — not anything re-read from the URL at submit time.
       const referralCode = searchParams.get('ref') || undefined;
-      const authedUser = await signup({ ...form, role: accountType, referralCode });
+      const { businessName, abn, ...person } = form;
+      const authedUser = await signup({ ...person, ...(isProvider ? { businessName, abn } : {}), role: accountType, referralCode });
       // Route by the role the backend actually returned, matching
       // getAccountType's real per-role destination. In practice this
       // will equal `accountType` since the backend now validates and
@@ -122,8 +135,21 @@ export default function Signup() {
         <h2 className="signup-form-heading">{selected.signupHeading}</h2>
 
         <div className="signup-form-grid">
+          {isProvider && (
+            <>
+              <div className="signup-field">
+                <label htmlFor="su-business" className="signup-field-label">Business name</label>
+                <input id="su-business" className="signup-input" maxLength={120} autoComplete="organization" placeholder="The name clients know you by" value={form.businessName} onChange={(e) => set('businessName', e.target.value)} />
+              </div>
+              <div className="signup-field">
+                <label htmlFor="su-abn" className="signup-field-label">ABN</label>
+                <input id="su-abn" className="signup-input" inputMode="numeric" maxLength={20} placeholder="11 digits" aria-invalid={abnWrong} aria-describedby={abnWrong ? 'su-abn-error' : undefined} value={form.abn} onChange={(e) => set('abn', e.target.value)} />
+                {abnWrong && <span id="su-abn-error" role="alert" style={{ color: '#8C2F1E', fontSize: 12.5 }}>That is not a valid ABN. Please check the number.</span>}
+              </div>
+            </>
+          )}
           <div className="signup-field">
-            <label htmlFor="su-name" className="signup-field-label">Full name</label>
+            <label htmlFor="su-name" className="signup-field-label">{isProvider ? 'Your full name' : 'Full name'}</label>
             <input id="su-name" className="signup-input" placeholder="Alex Nguyen" value={form.name} onChange={(e) => set('name', e.target.value)} />
           </div>
           <div className="signup-field">

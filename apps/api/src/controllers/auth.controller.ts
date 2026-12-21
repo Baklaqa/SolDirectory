@@ -7,6 +7,7 @@ import Provider from '../models/Provider.js';
 import Worker from '../models/Worker.js';
 import Referral from '../models/Referral.js';
 import { EmailService } from '../services/email.service.js';
+import { digitsOnly, isValidAbn } from '../services/providerChecks.js';
 import type { AuthedRequest } from '../middleware/auth.middleware.js';
 import { decryptSecret, encryptSecret, generateSecret, otpauthUrl, verifyTotp } from '../services/totp.js';
 
@@ -53,6 +54,15 @@ export async function signup(req: Request, res: Response) {
     return res.status(400).json({ error: 'That account type is not available for public registration.' });
   }
 
+  // A provider account is a business, so it starts with the business's name and ABN (the provider agreement requires a valid ABN).
+  // Without them the account showed as "Unnamed provider" until someone finished the first setup step.
+  const businessName = isText(req.body?.businessName) ? req.body.businessName.trim() : '';
+  const abn = isText(req.body?.abn) ? digitsOnly(req.body.abn) : '';
+  if (role === 'provider') {
+    if (businessName.length < 2 || businessName.length > 120) return res.status(400).json({ error: 'Enter your business name.' });
+    if (!isValidAbn(abn)) return res.status(400).json({ error: 'Enter a valid 11-digit ABN. Please check the number.' });
+  }
+
   const existing = await User.findOne({ email: email.toLowerCase() });
   if (existing) {
     return res.status(409).json({ error: 'An account with this email already exists' });
@@ -68,6 +78,8 @@ export async function signup(req: Request, res: Response) {
     const provider = await Provider.create({
       userId: user._id,
       intakeEmail: email,
+      tradingName: businessName,
+      abn,
       referralCode: generateReferralCode(),
     });
     user.providerId = provider._id as any;
@@ -88,7 +100,7 @@ export async function signup(req: Request, res: Response) {
     // actual signup response. ADMIN_NOTIFICATION_EMAIL is a plain env
     // var since no existing "who gets admin alerts" config was found
     // in this codebase.
-    EmailService.notifyAdmin(`New provider registered: ${name}`, `${escapeForEmail(name)} (${escapeForEmail(email)}) registered a new provider account.`).catch(() => {});
+    EmailService.notifyAdmin(`New provider registered: ${businessName}`, `${escapeForEmail(name)} (${escapeForEmail(email)}) registered a provider account for ${escapeForEmail(businessName)}, ABN ${abn}.`).catch(() => {});
   }
   // Same gap existed for workers: without a Worker shell created
   // here, a newly-signed-up worker has no profile record at all —
