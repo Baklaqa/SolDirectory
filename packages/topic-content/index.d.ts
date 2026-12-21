@@ -365,6 +365,7 @@ export interface CoordinatorPage {
 export const COORDINATOR_PAGE: CoordinatorPage;
 
 export const CORE_SERVICE_SLUGS: string[];
+export function suburbsByLetter<T extends { slug: string; suburb: string }>(suburbs: T[]): [string, T[]][];
 export function coreServiceSlugFor(slug: string): string | null;
 export function usableApprovedTitle(seoTitle: string | undefined, place: string): string | null;
 export function serviceSuburbTitle(service: string, suburb: string, stateCode: string, hasNdis: boolean): string;

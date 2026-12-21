@@ -5,10 +5,12 @@ import Pagination from '../../../components/ui/Pagination';
 import Combobox, { type ComboItem } from '../../../components/ui/Combobox';
 import ProviderMap from '../../../components/ProviderMap';
 import { getApprovedPageCopy, getAreaLocal, getRegisterHub, searchRegister, type ApprovedPageCopy, type RegisterHub, type RegisterListItem, type RegisterSearchResult } from '../../../api/registerApi';
-import { MIN_INDEXABLE, absoluteUrl, registerPath, stateBySlug, type RegisterKind } from '../../../lib/registerMeta';
+import { MIN_INDEXABLE, MIN_INDEXABLE_SERVICE_LOCATION, absoluteUrl, registerPath, stateBySlug, type RegisterKind } from '../../../lib/registerMeta';
 import { applySeoTags, setJsonLd } from '../../../lib/seo';
-import { isIndexableSuburb, metaDescription, registerAreaDetail, registerAreaFaqs, type AreaLocalData, usableApprovedTitle } from '@soldirectory/topic-content';
+import { isIndexableSuburb, metaDescription, registerAreaDetail, registerAreaFaqs, type AreaLocalData, usableApprovedTitle, suburbsByLetter } from '@soldirectory/topic-content';
 import RegisterCard from './RegisterCard';
+import { slugify } from '../../../data/slugHelpers';
+import { SERVICES } from '../../../data/providers';
 import LocationWorkers from './LocationWorkers';
 import { Breadcrumbs, GetMatchedCta, VerifyNote, formatCount, titleCase, trimTo } from './RegisterParts';
 import '../Home.css';
@@ -223,6 +225,11 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
   }
 
   const nearby = (hub?.suburbs ?? []).filter((s) => s.state === state.code && s.slug !== suburbSlug).slice(0, NEARBY_SUBURBS);
+  // Same links as the server page (registerShell.controller.ts): a suburb's own service pages, and every indexed suburb on a state page.
+  const serviceLinks = suburbSlug && !filtered && page === 1 ? facets.filter((f) => SERVICES.includes(f.category) && f.count >= MIN_INDEXABLE_SERVICE_LOCATION) : [];
+  const everySuburb = !suburbSlug && !filtered && page === 1
+    ? suburbsByLetter((hub?.suburbs ?? []).filter((s) => s.state === state.code && s.count >= MIN_INDEXABLE && isIndexableSuburb(state.code, s.suburb, s.count)))
+    : [];
 
   return (
     <>
@@ -355,6 +362,19 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
 
         {approved && !filtered && page === 1 && <ApprovedCopy copy={approved} h2Class="reg-h2" />}
 
+        {serviceLinks.length > 0 && (
+          <>
+            <h2 className="reg-h2">Supports in {suburbName}</h2>
+            <ul className="reg-linkgrid">
+              {serviceLinks.map((f) => (
+                <li key={f.category}>
+                  <Link to={`/services/${slugify(f.category)}/${stateSlug}/${suburbSlug}`}><span>{f.category} in {suburbName}</span></Link>
+                </li>
+              ))}
+            </ul>
+          </>
+        )}
+
         {nearby.length > 0 && (
           <>
             <h2 className="reg-h2">{suburbSlug ? `More suburbs in ${state.name}` : `Suburbs in ${state.name} with the most listings`}</h2>
@@ -366,6 +386,20 @@ export default function RegisterListPage({ kind, stateSlug, suburbSlug }: Props)
               ))}
             </ul>
           </>
+        )}
+
+        {everySuburb.length > 0 && (
+          <details className="reg-allsuburbs">
+            <summary>All suburbs in {state.name}, A to Z ({formatCount(everySuburb.reduce((n, [, rows]) => n + rows.length, 0))})</summary>
+            {everySuburb.map(([letter, rows]) => (
+              <div key={letter}>
+                <h3>{letter}</h3>
+                <ul>
+                  {rows.map((s) => (<li key={s.slug}><Link to={registerPath(kind, stateSlug, s.slug)}>{s.suburb}</Link></li>))}
+                </ul>
+              </div>
+            ))}
+          </details>
         )}
 
         {areaDetail.analysis && (

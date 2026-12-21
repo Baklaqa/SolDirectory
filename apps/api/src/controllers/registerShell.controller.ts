@@ -37,7 +37,7 @@ import {
   WORKER_HERO_CHECKS,
   serviceSuburbDescription,
   serviceSuburbHeading,
-  serviceSuburbTitle,usableApprovedTitle, coreServiceSlugFor,
+  serviceSuburbTitle,usableApprovedTitle, coreServiceSlugFor, suburbsByLetter,
   WORKER_PAGE_DESCRIPTION,
   WORKER_PAGE_TITLE,
   WORKER_PAGE_UPDATED,
@@ -298,6 +298,18 @@ async function listPage(site: string, kindPath: KindPath, stateSlug: string, sub
       }
     } catch { workersHtml = ''; }
   }
+  // Links that let a crawler reach every page: a suburb's own service pages, and on a state page every indexed suburb.
+  const serviceLinks = suburbSlug && !filtered && page === 1 ? facets.filter((f) => (REAL_SERVICES as readonly string[]).includes(f._id) && f.n >= MIN_INDEXABLE_SERVICE_LOCATION) : [];
+  const servicesHtml = serviceLinks.length
+    ? `<h2>Supports in ${esc(suburbName as string)}</h2><ul>${serviceLinks.map((f) => li(`/services/${slugifyService(f._id)}/${stateSlug}/${suburbSlug}`, `${f._id} in ${suburbName}`)).join('')}</ul>`
+    : '';
+  const everySuburb = !suburbSlug && !filtered && page === 1
+    ? suburbsByLetter(hubForKind.suburbs.filter((s) => s.state === code && s.count >= MIN_SUBURB_LISTINGS && isIndexableSuburb(code, s.suburb, s.count, undefined, !!censusFor(code, s.slug))))
+    : [];
+  const allSuburbsHtml = everySuburb.length
+    ? `<h2>All suburbs in ${esc(STATE_NAMES[code])}, A to Z</h2>` +
+      everySuburb.map(([letter, rows]) => `<h3>${esc(letter)}</h3><ul>${rows.map((s) => li(`/${kindPath}/${stateSlug}/${s.slug}`, s.suburb)).join('')}</ul>`).join('')
+    : '';
   const pager =
     (page > 1 ? `<a rel="prev" href="${esc(page === 2 ? base : `${base}?page=${page - 1}`)}">Previous page of ${esc(kind.plain)} providers in ${esc(areaName)}</a> ` : '') +
     (page < totalPages ? `<a rel="next" href="${esc(`${base}?page=${page + 1}`)}">Next page of ${esc(kind.plain)} providers in ${esc(areaName)}</a>` : '');
@@ -334,7 +346,7 @@ async function listPage(site: string, kindPath: KindPath, stateSlug: string, sub
       (kind.type === 'ndis' && !filtered && facets.some((f) => f._id === 'Housing (SDA & SIL)') ? `<p>SDA is Specialist Disability Accommodation: purpose-built homes for people with very high support needs. SIL is Supported Independent Living: help with daily tasks in a shared or own home. Both are funded through an NDIS plan, and a listing here does not mean a provider has a vacancy.</p>` : '') +
       // The ABN tells apart two providers that trade under the same name, as the visible card does.
       `<ul>${docs.map((d) => li(`/${kindPath}/${d.slug}`, registerName(d), [d.abn ? `ABN ${d.abn}` : '', d.supportCategories.length ? `– ${d.supportCategories.slice(0, 3).join(', ')}` : ''].filter(Boolean).join(' '))).join('')}</ul>` +
-      `<p>${pager}</p>${workersHtml}${extra}${analysisHtml}${approved ? approvedSectionsHtml(approved.content) : ''}` +
+      `<p>${pager}</p>${servicesHtml}${workersHtml}${extra}${allSuburbsHtml}${analysisHtml}${approved ? approvedSectionsHtml(approved.content) : ''}` +
       (allFaqs.length ? `<h2>Frequently asked questions</h2>${allFaqs.map((f) => `<h3>${esc(f.question)}</h3><p>${esc(f.answer)}</p>`).join('')}` : '') +
       `<p><strong>Check before you engage.</strong> Listings are based on ${esc(kind.register)} data and may be out of date. To confirm a provider’s current status, search the official register at <a href="${esc(kind.officialUrl)}">${esc(kind.officialName)}</a>. A listing does not show whether a provider has capacity to take on new people. ${kind.type === 'aged_care' ? 'Based on Commonwealth of Australia (Department of Health, Disability and Ageing, My Aged Care) provider information.' : 'Based on Commonwealth of Australia (NDIS Quality and Safeguards Commission) data.'} See <a href="/data-sources">data sources and attribution</a>. ${correctionHtml()}</p>` +
       (hubForKind.asOf ? `<p>Register data last imported on <time datetime="${esc(registerDateIso(hubForKind.asOf))}">${esc(registerDateLabel(hubForKind.asOf))}</time>.</p>` : ''),

@@ -49,5 +49,6 @@ export function serviceSuburbDescription(service, suburb, stateCode, total) {
 export function usableApprovedTitle(seoTitle, place) {
   const t = (seoTitle ?? '').trim();
   if (!t || t.length > 46 || !t.toLowerCase().includes(place.toLowerCase())) return null;
+  if (/register/i.test(t) && !/provider/i.test(t)) return null;
   return t;
 }

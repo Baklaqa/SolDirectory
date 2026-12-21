@@ -24,3 +24,16 @@ export function coreServiceSlugFor(slug) {
   const hit = RULES.find(([pattern]) => pattern.test(name));
   return hit ? hit[1] : null;
 }
+
+/** Suburbs grouped by first letter, A to Z, one entry per slug: the full list of a state's suburb pages. */
+export function suburbsByLetter(suburbs) {
+  const seen = new Map();
+  for (const s of suburbs) if (!seen.has(s.slug)) seen.set(s.slug, s);
+  const groups = new Map();
+  for (const s of [...seen.values()].sort((a, b) => a.suburb.localeCompare(b.suburb))) {
+    const letter = /^[a-z]/i.test(s.suburb) ? s.suburb[0].toUpperCase() : '#';
+    if (!groups.has(letter)) groups.set(letter, []);
+    groups.get(letter).push(s);
+  }
+  return [...groups.entries()];
+}
