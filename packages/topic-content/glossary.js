@@ -41,9 +41,9 @@ export const GLOSSARY = [
   },
   {
     term: 'Claim',
-    definition: 'A request for payment for a support that has been delivered. It is usually made by a provider or plan manager, or by a self-managed participant. The NDIA has said claims made more than 90 days after a support was delivered receive additional checks from 15 October 2026.',
+    definition: 'A request for payment for a support that has been delivered. It is usually made by a provider or plan manager, or by a self-managed participant. Since 1 December 2026, claims made more than 90 days after a support was delivered are not paid unless exceptional circumstances apply.',
     to: blog('ndis-claims-after-90-days-from-15-october-2026'),
-    label: 'NDIS claims over 90 days',
+    label: 'NDIS 90-day claim limit',
   },
   {
     term: 'Code of Conduct (NDIS)',
@@ -107,7 +107,7 @@ export const GLOSSARY = [
   },
   {
     term: 'Maximum price (price limit)',
-    definition: 'The highest amount that can be charged for an NDIS support, set out in the NDIA’s pricing schedules. The maximum prices apply to NDIA-managed and plan-managed participants. A price limit is a ceiling, not a target.',
+    definition: 'The highest amount that can be charged for an NDIS support, set out in the NDIA’s pricing schedules. The maximum prices apply to NDIA-managed and plan-managed participants. A price limit is a ceiling, not a target. From 1 January 2027 some limits are lower for providers who are not registered.',
     to: blog('setting-your-rates-ndis-price-limits-and-fair-pricing-for-independent-workers'),
     label: 'Price limits and fair pricing',
   },

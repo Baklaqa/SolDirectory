@@ -3,7 +3,7 @@
  * answer well. Same editorial rules as blogGuides.js: original writing, each source page opened and read on the checked
  * date, nothing that changes often is stated as a number, and every article says what to confirm for the reader's case.
  */
-const CHECKED = '2026-10-13T09:00:00+11:00';
+const CHECKED = '2026-12-21T09:00:00+11:00';
 const NDISC = 'https://www.ndiscommission.gov.au';
 const ndisc = (path) => `${NDISC}${path}`;
 const NDIS = 'https://www.ndis.gov.au';
@@ -21,6 +21,7 @@ export const PROVIDER_POSTS = [
     coverAlt: 'A woman in a wheelchair at her desk while colleagues talk by a whiteboard',
     source: { label: 'NDIS Commission: Apply for registration', url: ndisc('/provider-registration/apply-registration'), date: GUIDANCE },
     additionalSources: [
+      { label: 'NDIS Commission: Changes to registration for plan management services', url: 'https://www.ndiscommission.gov.au/provider-registration/about-registration/changes-registration-plan-management-services' },
       { label: 'NDIS Commission: About registration', url: ndisc('/provider-registration/about-registration') },
       { label: 'NDIS Commission: The quality audit process', url: ndisc('/provider-registration/apply-registration/types-audits') },
     ],
@@ -35,6 +36,7 @@ export const PROVIDER_POSTS = [
         paragraphs: [
           'The NDIS Commission describes a registered provider as one that has applied for registration, has been audited against the relevant NDIS Practice Standards and assessed as meeting them, has had a suitability assessment of both the organisation and its key personnel, and has been issued a certificate of registration. Registration is generally for three years, and registered providers are published on the NDIS Provider Register.',
           'Registration is mandatory for some supports. The Commission lists specialist disability accommodation, specialist behaviour support, supports for participants with NDIA-managed funding, plan management, supported independent living and NDIS digital platform services, and registration is also required if you intend to use regulated restrictive practices. From 1 July 2026 registration is required for supported independent living and for NDIS digital platform services.',
+          'Before you plan around plan management: the Commission suspended new registration applications for it on 18 November 2026 and will not approve them unless there are extenuating circumstances. Providers already registered for it can renew.',
         ],
       },
       {
@@ -79,6 +81,8 @@ export const PROVIDER_POSTS = [
     coverAlt: 'A smiling young woman outdoors',
     source: { label: 'NDIS Commission: About registration', url: ndisc('/provider-registration/about-registration'), date: GUIDANCE },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS Commission: Changes to registration for plan management services', url: 'https://www.ndiscommission.gov.au/provider-registration/about-registration/changes-registration-plan-management-services' },
       { label: 'NDIS Commission: NDIS Code of Conduct', url: ndisc('/rules-and-standards/ndis-code-conduct') },
       { label: 'NDIS: Pricing arrangements', url: `${NDIS}/providers/pricing-and-payments/pricing/pricing-arrangements` },
     ],
@@ -91,8 +95,9 @@ export const PROVIDER_POSTS = [
       {
         heading: 'What each path allows',
         paragraphs: [
-          'The Commission says you must be registered to provide specialist disability accommodation, specialist behaviour support, supports or services to participants with NDIA-managed funding, plan management, assistance with supported independent living and NDIS digital platform services, and to use regulated restrictive practices.',
+          'The Commission says you must be registered to provide specialist disability accommodation, specialist behaviour support, supports or services to participants with NDIA-managed funding, plan management, assistance with supported independent living and NDIS digital platform services, and to use regulated restrictive practices. Residential aged care providers with NDIS participants living in their facility must be registered too.',
           'Unregistered providers can deliver supports and services to participants except for those. Only participants who self-manage or plan-manage their NDIS funding can choose to receive supports from an unregistered provider. So the first question is not whether you would like to be registered, but which participants and which supports you want to serve.',
+          'Plan management is a special case: the Commission suspended new registration applications for it on 18 November 2026, and will not approve them unless there are extenuating circumstances.',
         ],
       },
       {
@@ -100,6 +105,7 @@ export const PROVIDER_POSTS = [
         paragraphs: [
           'The Code of Conduct applies to unregistered providers, their key personnel and their workers. The Commission also expects all providers to have effective complaints management and incident management practices, recommends that unregistered providers make sure all workers have an NDIS worker screening clearance, and lets self-managed and plan-managed participants require one.',
           'The NDIA’s maximum prices apply to NDIA-managed and plan-managed participants, so a plan-managed participant will expect your rates to sit within the price limits. A self-managed participant is not bound by those limits, but fair pricing under the Code still applies.',
+          'This changes from 1 January 2027: unregistered providers must charge less than registered providers for some social and community participation supports and some daily living supports. Work out what that does to your income before you choose a path.',
         ],
       },
       {

@@ -69,7 +69,6 @@ const META = {
   'moving-into-an-aged-care-home-what-to-expect': { themes: ['aged-care', 'housing', 'choosing'] },
   'ndis-budget-changes-october-2026-what-to-check': { themes: ['funding', 'plan', 'news'] },
   'ndis-claims-after-90-days-from-15-october-2026': { services: ['Plan management'], themes: ['funding', 'news'] },
-  'ndis-portal-maintenance-10-11-october-2026': { themes: ['news'] },
 };
 
 const FALLBACK = ['how-to-choose-an-ndis-provider-questions-to-ask', 'registered-or-unregistered-ndis-provider-what-it-means', 'ndis-service-agreement-what-to-check-before-you-sign'];

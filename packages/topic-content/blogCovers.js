@@ -12,7 +12,6 @@ export const BLOG_COVERS = {
   // news
   'ndis-budget-changes-october-2026-what-to-check': { photo: 'banners/locations-act.jpg', alt: 'Parliament House in Canberra on the edge of the lake under a deep blue sky' },
   'ndis-claims-after-90-days-from-15-october-2026': { photo: 'banners/plan-management-4.jpg', alt: 'A person writing in a notebook beside a calculator' },
-  'ndis-portal-maintenance-10-11-october-2026': { photo: 'banners/plan-management.jpg', alt: 'A laptop and a card reader on a white desk, seen from above' },
   // choosing providers
   'how-to-choose-an-ndis-provider-questions-to-ask': { photo: 'banners/general-3.jpg', alt: 'Two women in conversation at a desk, one holding a tablet' },
   'registered-or-unregistered-ndis-provider-what-it-means': { photo: 'banners/locations-act-2.jpg', alt: 'Canberra seen from a hilltop, with the lake and the city below' },

@@ -17,6 +17,7 @@ export const GUIDE_DOCS = {
         heading: 'When price limits apply',
         body: [
           'Price limits generally cap many supports paid from NDIA-managed and plan-managed budgets. Self-managed participants can agree to different rates, although many use the published limits as an independent comparison point. The cap is not an automatic entitlement to charge the maximum: the provider and participant still need to agree on a rate and on what will be delivered.',
+          'From 1 January 2027, some price limits will be lower for providers who are not registered than for registered providers, covering some social and community participation supports and some daily living supports. If you are plan-managed and use an unregistered provider, ask what they will charge from that date.',
           'Some supports use quotes, provider-specific arrangements or separate rules rather than a simple hourly cap. Confirm the support item, unit, claim type and budget before work starts. A provider should be able to explain why an item is suitable instead of selecting a code only because money appears available in a broad budget category.',
         ],
       },
@@ -169,6 +170,7 @@ export const GUIDE_DOCS = {
         body: [
           'Plan management is funded separately when included in a plan. Before choosing a plan manager, ask about invoice turnaround, statement frequency, participant portals, how overspending or duplicate claims are flagged and who answers questions. Clarify whether the business offers other supports or receives referral benefits that could create a conflict of interest.',
           'A plan manager administers eligible claims but does not replace the participant’s choice and control, make NDIA funding decisions or provide regulated financial advice. Agree on authority and communication preferences, including who can approve unusual invoices and how disputed charges are paused while they are checked.',
+          'Since 1 December 2026, claims must be submitted within 90 days of the support being delivered, so send invoices on promptly and ask how unpaid ones are followed up. Plan management is also changing: new registration applications from plan managers have been suspended since 18 November 2026.',
         ],
       },
       {

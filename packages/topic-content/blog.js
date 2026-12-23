@@ -15,7 +15,7 @@ const NEWS_POSTS = [
     summary: 'Some budgets in two NDIS support categories are changing as plans are created, reassessed or renewed. Here is a practical way to check what the announcement means for an individual plan.',
     category: 'Plan changes',
     publishedAt: '2026-10-09T09:00:00+10:00',
-    checkedAt: '2026-10-09T09:00:00+10:00',
+    checkedAt: '2026-12-21T09:00:00+11:00',
     coverImage: '/images/banners/plan-management-3.jpg',
     coverAlt: 'Planning information for reviewing an NDIS budget',
     source: {
@@ -60,81 +60,49 @@ const NEWS_POSTS = [
   },
   {
     slug: 'ndis-claims-after-90-days-from-15-october-2026',
-    title: 'NDIS claims over 90 days: what changes from 15 October',
-    summary: 'The NDIA says claims submitted more than 90 days after a support is delivered may receive extra checks from 15 October 2026. Here is what participants, providers and plan managers should verify.',
+    title: 'NDIS 90-day claim limit: what changed on 1 December 2026',
+    summary: 'Since 1 December 2026, NDIS claims must be submitted within 90 days of the support being delivered. Later claims are not paid unless exceptional circumstances apply.',
     category: 'Provider updates',
     publishedAt: '2026-10-09T08:30:00+10:00',
-    checkedAt: '2026-10-09T08:30:00+10:00',
+    checkedAt: '2026-12-21T09:00:00+11:00',
     coverImage: '/images/banners/support-coordination-2.jpg',
     coverAlt: 'A support worker talking with an older person in a care setting',
     source: {
-      label: 'NDIS: Increasing integrity checks on older claims',
-      url: 'https://www.ndis.gov.au/news/11575-increasing-integrity-checks-older-claims',
-      date: '5 October 2026',
+      label: 'NDIS: New 90-day claiming timeframe starts 1 December 2026',
+      url: 'https://www.ndis.gov.au/news/11764-new-90-day-claiming-timeframe-starts-1-december-2026',
+      date: '18 November 2026',
     },
     additionalSources: [
       { label: 'NDIS guide to getting paid', url: 'https://www.ndis.gov.au/providers/pricing-and-payments/payments/guide-getting-paid' },
-      { label: 'Self-managed funding information', url: 'https://www.ndis.gov.au/participants/using-your-funding/self-managed-funding/how-self-manage-your-funding' },
+      { label: 'NDIS: How to self-manage your funding', url: 'https://www.ndis.gov.au/participants/using-your-funding/self-managed-funding/how-self-manage-your-funding' },
+      { label: 'NDIS: Increasing integrity checks on older claims (October announcement)', url: 'https://www.ndis.gov.au/news/11575-increasing-integrity-checks-older-claims' },
     ],
     sections: [
       {
-        heading: 'What the NDIA announced',
+        heading: 'The rule since 1 December 2026',
         paragraphs: [
-          'From 15 October 2026, the NDIA says claims submitted more than 90 days after a support was delivered will receive additional checks. Claims made within 90 days continue through the usual process.',
-          'An older claim may be held for up to 28 days while checks are completed. The NDIA may ask for more information or evidence before paying it. That is a possible processing outcome, not a guarantee that every late claim will be held or rejected.',
+          'Claims for supports must be submitted within 90 days of the date the support was delivered. The NDIA says claims submitted more than 90 days after delivery will not be paid unless exceptional circumstances apply.',
+          'This is stricter than the position announced in October, when the NDIA said older claims would get extra checks and could be held for up to 28 days. If you read an earlier version of this article, do not rely on it.',
         ],
       },
       {
-        heading: 'Practical steps for participants and nominees',
+        heading: 'If you use or manage NDIS funding',
         paragraphs: [
-          'Keep invoices, receipts and records of when a support was delivered. If you self-manage, check claims regularly and submit eligible claims promptly rather than leaving a batch until much later. If another person manages claims for you, agree how often records will be reviewed and who will follow up missing information.',
-          'If a claim is queried, respond using the NDIA’s stated process and provide the records requested. Contact the agency or your plan manager if you are unsure what evidence is relevant.',
+          'Keep invoices, receipts and the dates supports were delivered. If you self-manage, submit claims within 90 days and check regularly that nothing is waiting. If a plan manager pays for you, send them invoices promptly and ask how they track claims that are getting close to 90 days.',
         ],
       },
       {
-        heading: 'Practical steps for providers and plan managers',
+        heading: 'If you are a provider or plan manager',
         paragraphs: [
-          'Review invoicing and reconciliation routines so delivered supports are recorded accurately and claims are not unnecessarily delayed. Make responsibilities clear when a participant, nominee or plan manager submits claims on someone else’s behalf.',
-          'Do not change a participant’s service arrangement solely on the basis of a general announcement. Confirm the claim, funding arrangement and any individual direction with the person and the responsible agency.',
+          'Invoice and claim soon after each support, and reconcile your records so that unpaid work is noticed early. Providers who invoice a plan manager need to allow time for the plan manager to check and submit the claim.',
+          'Service dates must be accurate. The NDIA says they must not be changed to bring a claim within the timeframe.',
         ],
       },
       {
-        heading: 'Check the current official guidance',
+        heading: 'If a claim could not be made in time',
         paragraphs: [
-          'The detailed process may be updated. Use the linked NDIA announcement and payment guidance for current requirements; this article is a plain-language summary and does not replace the official rules or advice about a particular claim.',
-        ],
-      },
-    ],
-  },
-  {
-    slug: 'ndis-portal-maintenance-10-11-october-2026',
-    title: 'NDIS portal maintenance: planned outage on 10–11 October',
-    summary: 'The NDIA scheduled a seven-hour overnight outage affecting several participant and provider systems. Check the official notice before relying on portal access.',
-    category: 'Service notices',
-    publishedAt: '2026-10-09T08:00:00+10:00',
-    checkedAt: '2026-10-09T08:00:00+10:00',
-    expiresAt: '2026-10-11T06:30:00+11:00',
-    coverImage: '/images/banners/plan-management-4.jpg',
-    coverAlt: 'Information about planning and managing support services',
-    source: {
-      label: 'NDIS: Planned system updates 11 October 2026',
-      url: 'https://www.ndis.gov.au/news/11713-planned-system-updates-11-october-2026',
-      date: '8 October 2026',
-    },
-    additionalSources: [],
-    sections: [
-      {
-        heading: 'Scheduled service window',
-        paragraphs: [
-          'The NDIA notice scheduled maintenance from Saturday 10 October at 11:30 pm AEDT until Sunday 11 October at 6:30 am AEDT, a seven-hour window. Services may return earlier if the work finishes ahead of schedule.',
-          'The notice lists the my NDIS and myplace participant and provider portals, the my NDIS app, NAPIC Gateway, Digital Partner Portal, Integrity Portal and APIC Provider API as affected systems.',
-        ],
-      },
-      {
-        heading: 'What to do before the window',
-        paragraphs: [
-          'If you expect to need one of the listed systems during the outage, check the official notice for the latest status and consider completing time-sensitive online tasks beforehand. Do not assume an offline workaround will be accepted for a particular request or claim; confirm the relevant process with the NDIA.',
-          'This was a scheduled notice checked on 9 October 2026. The outage window may have passed by the time you read this. Use the NDIA website or portal status information for current availability.',
+          'The NDIA asks for a Claim and Payment Enquiry as soon as possible, explaining what prevented the claim and including supporting evidence. Each enquiry is considered individually, and sending one does not guarantee payment.',
+          'This article is general information, not financial or legal advice. Check the linked NDIA pages for the current rule before relying on it for a particular claim.',
         ],
       },
     ],

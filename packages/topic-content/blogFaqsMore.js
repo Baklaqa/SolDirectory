@@ -387,7 +387,7 @@ export const MORE_ARTICLE_FAQS = {
   'setting-your-rates-ndis-price-limits-and-fair-pricing-for-independent-workers': [
     {
       question: 'Do NDIS price limits apply to me as an independent worker?',
-      answer: 'The NDIA’s maximum prices apply to NDIA-managed and plan-managed participants, and the NDIA says providers cannot charge more than the maximum. They do not govern what a self-managed participant agrees to pay you, but fair pricing under the Code of Conduct still applies, so a self-managed rate still needs to be reasonable and explainable.',
+      answer: 'The NDIA’s maximum prices apply to NDIA-managed and plan-managed participants, and the NDIA says providers cannot charge more than the maximum. They do not govern what a self-managed participant agrees to pay you, but fair pricing under the Code of Conduct still applies, so a self-managed rate still needs to be reasonable and explainable. From 1 January 2027 some limits are lower for providers who are not registered.',
     },
     {
       question: 'What should my rate cover?',

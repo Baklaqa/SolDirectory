@@ -3,7 +3,7 @@
  * Same editorial rules as blogGuides.js: original writing, each source page opened and read on the checked date,
  * nothing that changes often is stated as a number, and every article says what to confirm for the reader's own case.
  */
-const CHECKED = '2026-10-13T09:00:00+11:00';
+const CHECKED = '2026-12-21T09:00:00+11:00';
 const NDISC = 'https://www.ndiscommission.gov.au';
 const ndisc = (path) => `${NDISC}${path}`;
 const NDIS = 'https://www.ndis.gov.au';
@@ -250,6 +250,8 @@ export const WORKER_POSTS = [
     coverAlt: 'A woman working at a laptop in a busy office',
     source: { label: 'NDIS: Pricing arrangements', url: `${NDIS}/providers/pricing-and-payments/pricing/pricing-arrangements`, date: GUIDANCE },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS: Price cap and plan pause', url: 'https://www.ndis.gov.au/news/11790-ndis-price-cap-and-plan-pause' },
       { label: 'NDIS Commission: Fair pricing', url: ndisc('/rules-and-standards/ndis-code-conduct/fair-pricing') },
       { label: 'NDIS Commission: NDIS Code of Conduct', url: ndisc('/rules-and-standards/ndis-code-conduct') },
     ],
@@ -257,6 +259,7 @@ export const WORKER_POSTS = [
       'The NDIA’s pricing schedules set maximum prices, and they apply to NDIA-managed and plan-managed participants.',
       'They list support item numbers and separate national, remote and very remote prices, so use the item and the location that match the support you deliver.',
       'Whatever you charge, the Code of Conduct expects fair pricing: you should be able to justify any difference between the price you charge an NDIS participant and the price for other customers.',
+      'From 1 January 2027 some price limits are lower for providers who are not registered.',
     ],
     sections: [
       {
@@ -264,6 +267,7 @@ export const WORKER_POSTS = [
         paragraphs: [
           'The NDIA’s pricing schedules set out the maximum prices payable for NDIS supports. At the time this article was checked, the Minister’s first pricing determination had set maximum prices for the 2026–27 financial year. The NDIA says it cannot pay a claim above the maximum price, that providers cannot charge more than it, and that participants are not entitled to a payment above it.',
           'Those maximum prices apply to NDIA-managed and plan-managed participants. They do not govern what a self-managed participant agrees to pay you, but fair pricing under the Code of Conduct still applies, so a self-managed rate still needs to be reasonable and explainable.',
+          'Two announced changes matter here. From 1 January 2027, providers who are not registered must charge less than registered providers for some social and community participation supports and some daily living supports, so check the draft schedule for that date before you quote for next year. The Government has also said price limits will not increase in 2027–28, except for supported independent living.',
         ],
       },
       {

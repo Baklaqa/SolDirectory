@@ -11,14 +11,9 @@ export const BLOG_KEY_POINTS = {
     'A significant and ongoing change in circumstances can still be a reason to ask for a plan change.',
   ],
   'ndis-claims-after-90-days-from-15-october-2026': [
-    'From 15 October 2026 the NDIA says claims submitted more than 90 days after a support is delivered will receive additional checks.',
-    'Claims made within 90 days continue through the usual process.',
-    'Keep invoices and delivery dates, and claim regularly rather than saving up a batch.',
-  ],
-  'ndis-portal-maintenance-10-11-october-2026': [
-    'A seven-hour overnight outage was scheduled from 11:30 pm AEDT on Saturday 10 October to 6:30 am AEDT on Sunday 11 October.',
-    'Several participant and provider systems were affected, and services may return earlier if the work finishes ahead of schedule.',
-    'Check the official notice for the current status, and do not assume an offline workaround will be accepted.',
+    'Since 1 December 2026, claims must be submitted within 90 days of the support being delivered.',
+    'Later claims are not paid unless exceptional circumstances apply.',
+    'Keep invoices and delivery dates, and claim as you go rather than saving up a batch.',
   ],
   // choosing providers
   'how-to-choose-an-ndis-provider-questions-to-ask': [
@@ -30,6 +25,7 @@ export const BLOG_KEY_POINTS = {
     'Registered providers have been approved by the NDIS Commission and accept extra obligations, such as the Practice Standards, audits and incident reporting.',
     'Unregistered does not mean unsafe: the Code of Conduct applies to workers and providers whether or not they are registered.',
     'Some supports can only be delivered by registered providers, and how your plan is managed affects whether you can use an unregistered one.',
+    'From 1 January 2027 some price limits are lower for unregistered providers than for registered ones.',
   ],
   'ndis-service-agreement-what-to-check-before-you-sign': [
     'A service agreement records the supports, schedule, price and conditions. It is generally recommended rather than something you are forced to sign.',

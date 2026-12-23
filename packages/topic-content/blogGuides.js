@@ -6,7 +6,7 @@
  *  - every source URL was opened and returned a page when it was added (see checkedAt);
  *  - nothing here is advice, and each article says what to check against the person’s own plan.
  */
-const CHECKED = '2026-10-12T09:00:00+11:00';
+const CHECKED = '2026-12-21T09:00:00+11:00';
 const NDIS = 'https://www.ndis.gov.au';
 const ndis = (path) => `${NDIS}${path}`;
 const MAC = 'https://www.myagedcare.gov.au';
@@ -24,6 +24,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'Two women talking across a table',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
       { label: 'NDIS provider finder', url: ndis('/participants/working-providers/finding-providers/provider-finder') },
     ],
     sections: [
@@ -45,7 +46,7 @@ export const GUIDE_POSTS = [
         heading: 'Questions about cost and paperwork',
         paragraphs: [
           'Ask: 5) How will you charge, and can I see the rates in writing before I agree? 6) Are there extra charges such as travel, cancellation or after-hours loadings? 7) How do you invoice, and how often? 8) Will you work with my plan manager, or do you need payment another way?',
-          'Prices for many supports are capped by the NDIA’s pricing arrangements, so a provider’s rates should sit within those limits. If a figure is unclear, ask which line of the pricing arrangements it relates to and check it with your plan manager or support coordinator.',
+          'If your funding is NDIA-managed or plan-managed, prices for many supports are capped by the NDIA’s pricing arrangements, so a provider’s rates should sit within those limits. From 1 January 2027 some of those limits are lower for unregistered providers. If a figure is unclear, ask which line of the pricing arrangements it relates to and check it with your plan manager or support coordinator.',
         ],
       },
       {
@@ -74,6 +75,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'A support worker talking with an older person in a care setting',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
       { label: 'NDIS provider finder', url: ndis('/participants/working-providers/finding-providers/provider-finder') },
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
     ],
@@ -96,6 +98,7 @@ export const GUIDE_POSTS = [
         heading: 'When the choice is not yours to make',
         paragraphs: [
           'Some supports can only be delivered by registered providers, and whether you can use unregistered providers depends on how your plan is managed and on the support involved. If your funding is managed by the NDIA, providers generally need to be registered. Plans that are plan-managed or self-managed have had more flexibility, but the rules have been changing, so confirm the current position for your own plan before you commit.',
+          'One change has a date. From 1 January 2027, price limits for unregistered providers will be lower than for registered providers for some social and community participation supports and some daily living supports. Price limits apply to NDIA-managed and plan-managed funding, so if your plan is plan-managed and you use an unregistered provider, ask before January what they will charge.',
         ],
       },
       {
@@ -118,6 +121,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'Printed forms, a calculator and a phone on a table',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
       { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities') },
 
       { label: 'NDIS pricing arrangements', url: ndis('/providers/pricing-and-payments/pricing/pricing-arrangements') },
@@ -141,6 +145,7 @@ export const GUIDE_POSTS = [
         heading: 'Price, invoices and extra charges',
         paragraphs: [
           'The agreement should state the rates, how and when you are invoiced and who pays. Compare the rates with the NDIA’s pricing arrangements: they set maximum prices for many supports. Look for any separate charges such as travel, after-hours work or cancellation fees, and make sure you understand when each applies.',
+          'If your provider is not registered, check the rates again before 1 January 2027, when lower price limits for unregistered providers start for some supports. An agreement signed earlier may need new rates.',
           'If you use a plan manager, check that the provider is happy to invoice them. If you self-manage, check what records you will receive so you can claim accurately.',
         ],
       },
@@ -217,6 +222,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'A laptop, phone and notebook on a white desk',
     source: { label: 'NDIS: How to self-manage your funding', url: ndis('/participants/using-your-funding/self-managed-funding/how-self-manage-your-funding'), date: 'Current guidance page' },
     additionalSources: [
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
       { label: 'NDIS: Plan-managed funding', url: ndis('/participants/using-your-funding/plan-managed-funding') },
       { label: 'NDIS: NDIA-managed funding', url: ndis('/participants/using-your-funding/ndia-managed') },
 
@@ -240,12 +246,13 @@ export const GUIDE_POSTS = [
         paragraphs: [
           'A plan manager pays your providers’ invoices from your funding, keeps track of your budget and gives you regular statements. Plan management is usually funded in your plan as a separate support, so it does not normally reduce what is left for your actual supports; check how it appears in your own plan.',
           'Plan-managed participants have traditionally been able to use both registered and unregistered providers, but this is an area the NDIA has been changing, so confirm the current rules.',
+          'From 1 January 2027, some price limits will be lower for unregistered providers than for registered ones, which matters if you are plan-managed and use unregistered providers.',
         ],
       },
       {
         heading: 'Self-managed: you hold the reins',
         paragraphs: [
-          'If you self-manage, you pay your providers, keep records and submit claims for reimbursement or direct payment. You have the most choice and flexibility, and also the most responsibility: you must keep invoices, follow the pricing rules and be able to show that purchases were allowed.',
+          'If you self-manage, you pay your providers, keep records and submit claims for reimbursement or direct payment. You have the most choice and flexibility, and also the most responsibility: you must keep invoices, submit claims within 90 days of a support being delivered and be able to show that purchases were allowed. NDIS price limits apply to NDIA-managed and plan-managed funding, so as a self-manager you negotiate rates yourself.',
           'Some people self-manage with help from a family member, nominee or bookkeeper. Read the official self-management page before deciding, and ask your support coordinator what a typical month looks like.',
         ],
       },
@@ -268,6 +275,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'A laptop showing a spreadsheet beside a calculator and notebooks',
     source: { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding'), date: 'Current guidance page' },
     additionalSources: [
+      { label: 'NDIS Commission: Changes to registration for plan management services', url: 'https://www.ndiscommission.gov.au/provider-registration/about-registration/changes-registration-plan-management-services' },
       { label: 'NDIS: Support coordinators and plan managers', url: ndis('/participants/working-providers/support-coordinators-and-plan-managers') },
 
       { label: 'NDIS: What are NDIS supports?', url: ndis('/participants/using-your-funding/understanding-your-ndis-funding/what-are-ndis-supports') },
@@ -291,6 +299,7 @@ export const GUIDE_POSTS = [
         paragraphs: [
           'Ask how quickly they pay invoices and how you will know when a payment has been made. Ask how often you receive budget statements and whether you can see your spending online. Ask how they communicate, who you will deal with, and what happens if a provider’s invoice is rejected or queried.',
           'Ask whether they charge anything beyond what your plan provides, and ask for any fees in writing. Plan managers also differ in how well they work with the providers you already use, so ask whether they pay your current providers without fuss.',
+          'Plan management is changing. The Government has announced plans for a trusted panel of plan managers, and since 18 November 2026 the NDIS Commission has suspended new registration applications for plan management. Providers already registered for it can renew. Check the current position before you choose or change.',
         ],
       },
       {

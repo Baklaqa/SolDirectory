@@ -62,7 +62,7 @@ const CORE_ARTICLE_FAQS = {
     },
     {
       question: 'How do I know a provider’s prices are within the limits?',
-      answer: 'Prices for many supports are capped by the NDIA’s pricing arrangements, so a provider’s rates should sit within those limits. If a figure is unclear, ask which line of the pricing arrangements it relates to and check it with your plan manager or support coordinator.',
+      answer: 'If your funding is NDIA-managed or plan-managed, prices for many supports are capped by the NDIA’s pricing arrangements, so a provider’s rates should sit within those limits. From 1 January 2027 some of those limits are lower for unregistered providers. If a figure is unclear, ask which line of the pricing arrangements it relates to and check it with your plan manager or support coordinator.',
     },
     {
       question: 'How can I check whether a provider is registered?',

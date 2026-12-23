@@ -12,9 +12,7 @@ export const BLOG_SEO_DESCRIPTIONS = {
   'ndis-budget-changes-october-2026-what-to-check':
     'Some budgets in two NDIS support categories are changing as plans are created, reassessed or renewed. Here is how to check what it means for a plan.',
   'ndis-claims-after-90-days-from-15-october-2026':
-    'From 15 October 2026 the NDIA may apply extra checks to claims made over 90 days after a support. What participants, providers and plan managers should check.',
-  'ndis-portal-maintenance-10-11-october-2026':
-    'The NDIA scheduled a seven-hour overnight outage affecting participant and provider systems. Check the official notice before relying on portal access.',
+    'Since 1 December 2026, NDIS claims made more than 90 days after a support are not paid unless exceptional circumstances apply. What to do now.',
   'registered-or-unregistered-ndis-provider-what-it-means':
     'Registered and unregistered providers can both be legitimate, but the rules, checks and options for your plan differ. Here is how to think about it.',
   'sda-and-sil-explained-the-difference':

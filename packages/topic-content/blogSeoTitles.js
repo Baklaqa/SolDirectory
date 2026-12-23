@@ -5,8 +5,7 @@
  */
 export const BLOG_SEO_TITLES = {
   'ndis-budget-changes-october-2026-what-to-check': 'NDIS budget changes from October 2026',
-  'ndis-claims-after-90-days-from-15-october-2026': 'NDIS claims over 90 days from 15 October',
-  'ndis-portal-maintenance-10-11-october-2026': 'NDIS portal outage 10–11 October 2026',
+  'ndis-claims-after-90-days-from-15-october-2026': 'NDIS 90-day claim limit from 1 December 2026',
   'how-to-choose-an-ndis-provider-questions-to-ask': 'How to choose an NDIS provider: 12 questions',
   'registered-or-unregistered-ndis-provider-what-it-means': 'Registered or unregistered NDIS provider?',
   'ndis-service-agreement-what-to-check-before-you-sign': 'NDIS service agreements: what to check',
