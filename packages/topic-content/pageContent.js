@@ -110,7 +110,7 @@ export const WORKER_HERO_CHECKS = [
 ];
 
 /** The date /providers guidance last changed (used for dateModified in the page's structured data). */
-export const PROVIDER_PAGE_UPDATED = '2026-10-13';
+export const PROVIDER_PAGE_UPDATED = '2026-12-24';
 
 /** The search-result description for /providers (the page and its crawler HTML both use it). */
 export const PROVIDER_PAGE_DESCRIPTION = 'Create or claim a free provider profile, set your service areas and capacity, and review relevant NDIS and aged care enquiries from people in your area.';
@@ -119,7 +119,7 @@ export const PROVIDER_PAGE_DESCRIPTION = 'Create or claim a free provider profil
 export const PROVIDER_FAQS = [
   {
     question: 'How do I list my NDIS provider business on SolDirectory?',
-    answer: 'Find your business in the directory and claim it, or create a new listing. Claiming is free. Then set the suburbs you cover, the supports you offer and where matches should be sent: email, SMS or both. When an enquiry fits your profile, your team can review it and decide whether to respond.',
+    answer: 'Find your business in the directory and claim it, or create a new listing. Claiming is free. Then set the suburbs you cover, the supports you offer and the email address matches should be sent to. When an enquiry fits your profile, your team can review it and decide whether to respond.',
   },
   {
     question: 'What should an NDIS provider profile include?',
@@ -364,7 +364,6 @@ export const PROVIDER_UNDERSTAND = [
 /** How enquiries reach a provider, on /providers. */
 export const PROVIDER_REACH = [
   { title: 'Email notifications', body: 'Available enquiry details are sent to your nominated intake email address.' },
-  { title: 'SMS notifications', body: 'Eligible plans can receive a text alert when a relevant enquiry is available to review.' },
   { title: 'Subscription-based access', body: 'SolDirectory does not deduct a percentage from fees agreed between you and a participant.' },
   { title: 'Direct communication', body: 'Where your plan permits contact access, you can communicate directly with the person who submitted the enquiry.' },
 ];
@@ -372,7 +371,7 @@ export const PROVIDER_REACH = [
 /** How it works for providers, on /providers. */
 export const PROVIDER_STEPS = [
   { title: 'Claim your profile', body: 'Find your business in our directory and claim it, or create a new listing. Claiming is free.' },
-  { title: 'Set your service area and capacity', body: 'Tell us the suburbs you cover, the supports you offer, and where to send matches: email, SMS, or both.' },
+  { title: 'Set your service area and capacity', body: 'Tell us the suburbs you cover, the supports you offer, and the email address to send matches to.' },
   { title: 'Review relevant enquiries', body: 'When an enquiry aligns with your profile, your team can review the available information and decide whether to respond.' },
 ];
 
@@ -456,5 +455,5 @@ export const WORKER_SAFEGUARDS = [
 /** Plan inclusions on /providers. Mirrors the default rows seeded in apps/api/src/models/PlanConfig.ts: update both together. */
 export const PROVIDER_PLANS = {
   starter: { name: 'Listed', price: '$0 per month', features: ['Claimed and verified profile', 'Weekly capacity check', 'Email notification of matching requests (headline only)', 'Worker directory search'] },
-  growth: { name: 'Connect', price: '$249 per month + GST ($273.90 including GST)', features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', 'SMS alerts', '3 team seats', 'Response-time reporting', 'Profile photos'] },
+  growth: { name: 'Connect', price: '$249 per month + GST ($273.90 including GST)', features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', '3 team seats', 'Response-time reporting', 'Profile photos'] },
 };

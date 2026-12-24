@@ -234,7 +234,7 @@
 .reg-request-alt span { color: #52657D; font-size: 14.5px; line-height: 1.6; }
 .reg-request-alt .sd-btn { align-self: flex-start; margin-top: 4px; }
 @media (max-width: 820px) {
-  .reg-request { grid-template-columns: 1fr; }
+  .reg-request { grid-template-columns: minmax(0, 1fr); }
   .reg-request-alt { border-left: 0; border-top: 1px solid #DFE8F2; }
 }
 .reg-asof { margin: 8px 0 0; color: #5A6B84; font-size: 14px; }

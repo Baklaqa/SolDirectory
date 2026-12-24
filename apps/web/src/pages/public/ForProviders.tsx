@@ -92,7 +92,7 @@ export default function ForProviders() {
           crumbs={[{ label: 'Home', to: '/' }, { label: 'For providers' }]}
           eyebrow="For providers"
           title="Receive relevant enquiries in your service area"
-          description="People looking for NDIS and aged care support send a request. SolDirectory compares it with provider service areas, funding arrangements and confirmed capacity, and delivers relevant enquiries by email or SMS for your team to assess."
+          description="People looking for NDIS and aged care support send a request. SolDirectory compares it with provider service areas, funding arrangements and confirmed capacity, and emails relevant enquiries to your team to assess."
           image="/images/banners/housing-2.jpg"
           imageAlt=""
           panel={{
@@ -135,39 +135,6 @@ export default function ForProviders() {
             <AccordionRows label="Things to understand about provider enquiries" items={UNDERSTAND.map((card) => ({ title: card.title, body: card.body }))} />
           </section>
 
-          <section className="fp-reach" aria-labelledby="fp-reach-heading">
-            <div className="fp-reach-photo">
-              <PhotoSlot src="/images/banners/housing.jpg" alt="A man using a wheelchair in a kitchen, with another person washing up behind him" variant="care" />
-            </div>
-            <div className="fp-reach-body">
-              <span className="eyebrow"><span className="eyebrow-rule" />How enquiries reach you</span>
-              <h2 id="fp-reach-heading" className="fp-h2">Choose how your team is notified</h2>
-              <p className="fp-lede">Choose how your organisation receives notifications when an enquiry is relevant to your profile.</p>
-              <AccordionRows marker="check" label="How enquiries reach you" items={REACH.map((item) => ({ title: item.title, body: item.body }))} />
-            </div>
-          </section>
-
-          <section className="fp-how" id="how-it-works" aria-labelledby="fp-how-heading">
-            <div className="fp-how-head">
-              <span className="eyebrow"><span className="eyebrow-rule" />How it works</span>
-              <h2 id="fp-how-heading" className="fp-h2">From claiming your profile to your first enquiry</h2>
-              <p className="fp-lede">
-                Complete your profile and tell us where you have capacity. Listing does not guarantee enquiries: matching depends on demand and
-                how closely your profile fits what people are searching for.
-              </p>
-            </div>
-            <ol className="fp-steps">
-              {STEPS.map((step, index) => (
-                <li key={step.title}>
-                  <span className="fp-step-num">{index + 1}</span>
-                  <h3>{step.title}</h3>
-                  <p>{step.body}</p>
-                </li>
-              ))}
-            </ol>
-            <button className="btn-gradient btn-lg" type="button" onClick={() => navigate('/signup?type=provider')}>Claim your profile for free →</button>
-          </section>
-
           <section className="fp-plans" aria-labelledby="fp-plans-heading">
             <div className="fp-plans-head">
               <span className="eyebrow"><span className="eyebrow-rule" />Plans</span>
@@ -194,6 +161,39 @@ export default function ForProviders() {
                 <button className="btn-white btn-lg" type="button" onClick={() => navigate('/signup?type=provider')}>Start on Connect</button>
               </article>
             </div>
+          </section>
+
+          <section className="fp-reach" aria-labelledby="fp-reach-heading">
+            <div className="fp-reach-photo">
+              <PhotoSlot src="/images/banners/housing.jpg" alt="A man using a wheelchair in a kitchen, with another person washing up behind him" variant="care" />
+            </div>
+            <div className="fp-reach-body">
+              <span className="eyebrow"><span className="eyebrow-rule" />How enquiries reach you</span>
+              <h2 id="fp-reach-heading" className="fp-h2">How your team is notified</h2>
+              <p className="fp-lede">When an enquiry is relevant to your profile, it is emailed to the intake address you nominate.</p>
+              <AccordionRows marker="check" label="How enquiries reach you" items={REACH.map((item) => ({ title: item.title, body: item.body }))} />
+            </div>
+          </section>
+
+          <section className="fp-how" id="how-it-works" aria-labelledby="fp-how-heading">
+            <div className="fp-how-head">
+              <span className="eyebrow"><span className="eyebrow-rule" />How it works</span>
+              <h2 id="fp-how-heading" className="fp-h2">From claiming your profile to your first enquiry</h2>
+              <p className="fp-lede">
+                Complete your profile and tell us where you have capacity. Listing does not guarantee enquiries: matching depends on demand and
+                how closely your profile fits what people are searching for.
+              </p>
+            </div>
+            <ol className="fp-steps">
+              {STEPS.map((step, index) => (
+                <li key={step.title}>
+                  <span className="fp-step-num">{index + 1}</span>
+                  <h3>{step.title}</h3>
+                  <p>{step.body}</p>
+                </li>
+              ))}
+            </ol>
+            <button className="btn-gradient btn-lg" type="button" onClick={() => navigate('/signup?type=provider')}>Claim your profile for free →</button>
           </section>
         </div>
 
@@ -228,7 +228,7 @@ export default function ForProviders() {
           <section className="fp-cta">
             <div>
               <h2>Create or claim your provider profile</h2>
-              <p>Publish accurate service information and choose how your team receives relevant NDIS and aged care enquiries.</p>
+              <p>Publish accurate service information and receive relevant NDIS and aged care enquiries by email.</p>
             </div>
             <div className="fp-cta-actions">
               <button className="btn-white btn-lg" type="button" onClick={() => navigate('/signup?type=provider')}>List your business →</button>

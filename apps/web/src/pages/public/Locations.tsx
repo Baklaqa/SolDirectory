@@ -5,7 +5,7 @@ import { bannerFor, hubHeaderStyle } from '../../data/bannerImages';
 import { SERVICES } from '../../data/providers';
 import { slugify } from '../../data/slugHelpers';
 import { STATE_INFO, LOCATION_FAQS } from '../../data/locationInfo';
-import { KIND_BY_TYPE, STATES, registerPath, stateByCode } from '../../lib/registerMeta';
+import { KIND_BY_TYPE, STATES, busiestByState, registerPath, stateByCode } from '../../lib/registerMeta';
 import { listPublicAreas, type CountRow } from '../../api/profilesApi';
 import { getRegisterHub, getServiceSuburbs, type RegisterHub } from '../../api/registerApi';
 import Counter from '../../components/Counter';
@@ -67,7 +67,7 @@ export default function Locations() {
 
   // The suburbs with the most register listings, optionally narrowed to one state.
   const topSuburbs = useMemo(
-    () => (ndis?.suburbs ?? []).filter((s) => !topState || s.state === topState).slice(0, 24),
+    () => (topState ? (ndis?.suburbs ?? []).filter((s) => s.state === topState).slice(0, 24) : busiestByState(ndis?.suburbs ?? [], 3)),
     [ndis, topState]
   );
 
@@ -191,7 +191,7 @@ export default function Locations() {
           <section aria-labelledby="loc-top-heading">
             <span className="directory-section-label">Where the register is busiest</span>
             <h2 className="reg-h2" id="loc-top-heading">Suburbs with the most NDIS register listings</h2>
-            <p className="reg-lede">A higher count usually means more choice nearby, not better quality. Pick a state to narrow the list.</p>
+            <p className="reg-lede">A higher count usually means more choice nearby, not better quality. All states shows the busiest in each; pick one to see more.</p>
             <div className="reg-filters" role="group" aria-label="Filter suburbs by state">
               <button type="button" className={`reg-chip${topState === '' ? ' is-on' : ''}`} aria-pressed={topState === ''} onClick={() => setTopState('')}>All states</button>
               {STATES.map((s) => (

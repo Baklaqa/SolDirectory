@@ -333,7 +333,7 @@ export default function Home() {
               </div>
               <div className="providers-step">
                 <span className="providers-step-num">3</span>
-                <p>Confirm capacity each Monday. Enquiries reach you by email or SMS.</p>
+                <p>Confirm capacity each Monday. Enquiries reach you by email.</p>
               </div>
             </div>
           </div>

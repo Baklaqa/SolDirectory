@@ -129,3 +129,16 @@ export function categoryForService(serviceName: string): (typeof SUPPORT_CATEGOR
   if (exact) return exact;
   return CATEGORY_ALIASES.find(([re]) => re.test(serviceName))?.[1];
 }
+
+/**
+ * The places to list under "All states": the busiest few from every state and territory, so the smaller ones are not
+ * crowded out by the big cities. Expects the list already sorted by count.
+ */
+export function busiestByState<T extends { state: string }>(places: T[], perState: number): T[] {
+  const taken = new Map<string, number>();
+  return places.filter((p) => {
+    const n = taken.get(p.state) ?? 0;
+    taken.set(p.state, n + 1);
+    return n < perState;
+  });
+}

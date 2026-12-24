@@ -4,7 +4,7 @@ import { WORKER_PAGE_GUIDES, WORKER_SETUP_STEPS } from '@soldirectory/topic-cont
 import { getRegisterHub, getServiceSuburbs, type RegisterHub } from '../../api/registerApi';
 import { STATE_INFO } from '../../data/locationInfo';
 import { slugify } from '../../data/slugHelpers';
-import { KIND_BY_TYPE, STATES, registerPath, stateByCode } from '../../lib/registerMeta';
+import { KIND_BY_TYPE, STATES, registerPath, stateByCode, busiestByState } from '../../lib/registerMeta';
 import ArticleCards from '../blog/ArticleCards';
 import './PageExtras.css';
 
@@ -44,7 +44,7 @@ export default function WorkerExtras() {
   }, []);
 
   const suburbs = useMemo(
-    () => (hub?.suburbs ?? []).filter((s) => !state || s.state === state).slice(0, 18),
+    () => (state ? (hub?.suburbs ?? []).filter((s) => s.state === state).slice(0, 16) : busiestByState(hub?.suburbs ?? [], 2)),
     [hub, state],
   );
   const statesWithData = useMemo(() => new Set((hub?.suburbs ?? []).map((s) => s.state)), [hub]);
@@ -97,9 +97,9 @@ export default function WorkerExtras() {
         {(hub?.suburbs.length ?? 0) > 0 && (
           <section className="dx-section" aria-labelledby="xw-places">
             <span className="eyebrow"><span className="eyebrow-rule" />Where organisations are listed</span>
-            <h2 id="xw-places" className="dx-h2">Suburbs with the most organisations on the NDIS register</h2>
+            <h2 id="xw-places" className="dx-h2">Busiest suburbs on the NDIS register in each state</h2>
             <p className="dx-lede">
-              The number beside each suburb is how many organisations the public NDIS register lists there. It shows where organisations are based, not how much
+              The number beside each suburb is how many organisations the public NDIS register lists there. One organisation can be listed in many suburbs. It is not a measure of how much
               work there is, and a busy suburb can also mean more workers looking for the same work.
             </p>
             <ul className="xp-chips" aria-label="Filter by state">

@@ -72,5 +72,8 @@
 
 @media (max-width: 900px) {
   .ac-facts, .ac-methods { grid-template-columns: 1fr; }
-  .ac-grid, .ac-contact-grid { grid-template-columns: 1fr; }
+  .ac-grid, .ac-contact-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* The narrowest phones: the message form gets less padding so its fields fit. */
+@media (max-width: 380px) { .ac-form-card { padding: 22px 16px 24px; } }

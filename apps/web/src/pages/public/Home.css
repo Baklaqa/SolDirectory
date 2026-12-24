@@ -113,7 +113,7 @@
 
 .services-section { background: #F1F6FB; border-block: 1px solid #DFE8F2; }
 .services-inner { max-width: var(--layout-content-max-width); margin: 0 auto; padding: clamp(64px, 8vw, 112px) clamp(20px, 5vw, 56px); }
-.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: clamp(18px, 2.2vw, 30px); }
+.services-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: clamp(18px, 2.2vw, 30px); }
 .service-card {
   text-align: left;
   background: #ffffff;

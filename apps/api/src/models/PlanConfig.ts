@@ -53,7 +53,7 @@ export async function ensureDefaultPlans(): Promise<void> {
       quota: 15,
       seats: 3,
       popular: true,
-      features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', 'SMS alerts', '3 team seats', 'Response-time reporting', 'Profile photos'],
+      features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', '3 team seats', 'Response-time reporting', 'Profile photos'],
     },
     {
       key: 'pro',
@@ -72,11 +72,13 @@ export async function ensureDefaultPlans(): Promise<void> {
   // Plans were renamed (Starter, Growth, Pro -> Listed, Connect, Connect Plus). Only rows still on the old default name are
   // renamed, so an administrator's own edits are kept. Leads are no longer exported, so that feature is not advertised.
   await PlanConfig.updateOne({ key: 'starter', name: 'Starter' }, { $set: { name: 'Listed', features: ['Claimed and verified profile', 'Weekly capacity check', 'Email notification of matching requests (headline only)', 'Worker directory search'] } });
-  await PlanConfig.updateOne({ key: 'growth', name: 'Growth' }, { $set: { name: 'Connect', features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', 'SMS alerts', '3 team seats', 'Response-time reporting', 'Profile photos'] } });
+  await PlanConfig.updateOne({ key: 'growth', name: 'Growth' }, { $set: { name: 'Connect', features: ['Everything in Listed', '15 unlocks a month (unused unlocks do not roll over)', '3 team seats', 'Response-time reporting', 'Profile photos'] } });
   await PlanConfig.updateOne({ key: 'pro', name: 'Pro' }, { $set: { name: 'Connect Plus', features: ['Everything in Connect', 'Unlimited unlocks', 'Ten team seats', 'Named account manager'] } });
   await PlanConfig.updateMany({}, { $pull: { features: 'CSV export and webhook feed' } });
   // A paid plan does not change where a provider is listed (listing and ranking policy), so a stored plan row must not advertise it.
   await PlanConfig.updateMany({}, { $pull: { features: 'Priority placement in participant search' } });
+  // Text alerts are no longer offered with a plan.
+  await PlanConfig.updateMany({}, { $pull: { features: 'SMS alerts' } });
 }
 
 export default PlanConfig;

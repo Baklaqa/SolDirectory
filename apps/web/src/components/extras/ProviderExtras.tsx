@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import { PROVIDER_LISTING_CHECKS, PROVIDER_PAGE_GUIDES, PROVIDER_PATHS, PROVIDER_SAFEGUARDS } from '@soldirectory/topic-content';
 import { getRegisterHub, type RegisterHub } from '../../api/registerApi';
 import { STATE_INFO } from '../../data/locationInfo';
-import { KIND_BY_TYPE, registerPath, stateByCode } from '../../lib/registerMeta';
+import { KIND_BY_TYPE, busiestByState, registerPath, stateByCode } from '../../lib/registerMeta';
 import ArticleCards from '../blog/ArticleCards';
 import './PageExtras.css';
 
 /**
- * The reading part of /providers, below the plans: how the public register looks state by state, what a strong
+ * The reading part of /providers: how the public register looks state by state, what a strong
  * listing contains, the registration paths, the safeguards providers are expected to have, and the guides written for
  * providers. It adds no promise of enquiries: counts are public-register listings, and every rule links to the
  * NDIS Commission or to a guide that cites it.
@@ -40,7 +40,10 @@ export default function ProviderExtras() {
       .sort((a, b) => b.count - a.count),
     [hub],
   );
-  const suburbs = useMemo(() => (hub?.suburbs ?? []).filter((s) => !state || s.state === state).slice(0, 12), [hub, state]);
+  const suburbs = useMemo(
+    () => (state ? (hub?.suburbs ?? []).filter((s) => s.state === state).slice(0, 16) : busiestByState(hub?.suburbs ?? [], 2)),
+    [hub, state],
+  );
 
   return (
     <div className="xp">
@@ -50,8 +53,8 @@ export default function ProviderExtras() {
             <span className="eyebrow"><span className="eyebrow-rule" />The public register by place</span>
             <h2 id="xf-places" className="dx-h2">See how your area looks on the public NDIS register</h2>
             <p className="dx-lede">
-              Each figure is the number of organisations the public NDIS register lists in that state or territory. It shows where organisations are
-              based. It is not a measure of demand, and it is not a count of enquiries.
+              Each figure is the number of organisations the public NDIS register lists in that state or territory. An organisation listed in more than
+              one is counted in each. It is not a measure of demand, and it is not a count of enquiries.
             </p>
             <ul className="xp-states">
               {rows.map((r) => (

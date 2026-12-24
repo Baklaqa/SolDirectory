@@ -141,13 +141,13 @@
 .svc-stats-band-value { margin: 0; font-size: clamp(28px, 3vw, 38px); font-weight: 700; letter-spacing: -0.02em; color: var(--color-accent-700); }
 .svc-stats-band-label { margin: 6px 0 0; font-size: 13.5px; color: color-mix(in srgb, var(--color-text) 68%, transparent); }
 
-.svc-state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 12px; }
+.svc-state-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr)); gap: 12px; }
 .svc-state-card {
   border: 1px solid var(--color-border); border-radius: 10px; padding: 18px 14px; text-align: center;
   color: var(--color-text); transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
 }
 .svc-state-card:hover { border-color: var(--color-accent); transform: translateY(-2px); box-shadow: var(--shadow-sm, 0 1px 3px rgba(11,45,92,0.06)); }
-.svc-state-abbr { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--color-accent-700); }
+.svc-state-abbr { display: block; font-size: 18px; font-weight: 700; letter-spacing: -0.01em; color: var(--color-accent-700); overflow-wrap: anywhere; }
 .svc-state-count { display: block; margin-top: 5px; font-size: 12px; color: color-mix(in srgb, var(--color-text) 66%, transparent); }
 
 .svc-credentials-list { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
