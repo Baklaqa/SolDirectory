@@ -42,7 +42,7 @@ import {
   WORKER_PAGE_TITLE,
   WORKER_PAGE_UPDATED,
   type EditorialBlogPost,
-  type Topic, type ShellEditorial, NEWS_CATEGORIES } from '@soldirectory/topic-content';
+  type Topic, type ShellEditorial, NEWS_CATEGORIES, OWNER_LD, SHELL_FOOTER } from '@soldirectory/topic-content';
 
 /**
  * Crawler-readable HTML for the public-register pages.
@@ -612,7 +612,7 @@ function render(html: string, req: Request, page: Page, site: string): string {
   out = out.replace('</head>', () => `    ${head}${hubFaqTag}\n  </head>`);
   const style = '<style>main[data-seo-shell]{max-width:860px;margin:0 auto;padding:24px 16px;font-family:system-ui,sans-serif;line-height:1.5}main[data-seo-shell] li{margin:2px 0}main[data-seo-shell] nav[aria-label=Breadcrumb] ol{list-style:none;margin:0 0 8px;padding:0;display:flex;flex-wrap:wrap}main[data-seo-shell] nav[aria-label=Breadcrumb] li+li::before{content:"/";margin:0 8px}</style>';
   const related = page.canonical && !page.noindex ? relatedShellHtml(req.originalUrl) : '';
-  return out.replace('<div id="root"></div>', () => `<div id="root">${style}<main data-seo-shell>${externalLinkRel(breadcrumbLists(page.body).replace(/<(ul|ol)>\s*<\/>/g, ''), site)}${hub.html}${related}</main></div>`);
+  return out.replace('<div id="root"></div>', () => `<div id="root">${style}<main data-seo-shell>${externalLinkRel(breadcrumbLists(page.body).replace(/<(ul|ol)>\s*<\/>/g, ''), site)}${hub.html}${related}</main>${externalLinkRel(SHELL_FOOTER, site)}</div>`);
 }
 
 // ---------------------------------------------------------------
@@ -1097,7 +1097,7 @@ function publicMarketingPage(site: string, key: 'home' | 'find' | 'services' | '
       description: 'Search NDIS and aged care provider profiles by support and location, compare public-register listings, or submit one free provider enquiry.',
       canonical: '/',
       jsonLd: [
-        { id: 'organization', data: { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: { '@type': 'Organization', name: 'Sol Business Consultant', url: 'https://solbusinessconsultant.com.au/' } } },
+        { id: 'organization', data: { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: OWNER_LD } },
         { id: 'website', data: { '@type': 'WebSite', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, inLanguage: 'en-AU' } },
         { id: 'home-page', data: { '@type': 'WebPage', name: 'SolDirectory provider directory', url: `${site}/`, inLanguage: 'en-AU', isPartOf: { '@type': 'WebSite', name: 'SolDirectory', url: `${site}/` } } },
       ],

@@ -1,3 +1,4 @@
+import { OWNER } from '@soldirectory/topic-content';
 import { openConsentSettings } from '../../lib/consent';
 import { Link, useLocation } from 'react-router-dom';
 import { useEffect, useState } from 'react';
@@ -202,7 +203,7 @@ export function PublicFooter() {
       </div>
       <div className="public-footer-legal">
         <p>
-          SolDirectory is operated by {siteConfig.legalEntity}
+          SolDirectory is a property of <a href={OWNER.url}>{OWNER.name}</a>, operated by {siteConfig.legalEntity}
           {siteConfig.contactAddress ? `, ${siteConfig.contactAddress}` : ''}.
           {siteConfig.contactPhone ? ` Phone ${siteConfig.contactPhone}.` : ''}
           {siteConfig.contactEmail ? ` Email ${siteConfig.contactEmail}.` : ''}

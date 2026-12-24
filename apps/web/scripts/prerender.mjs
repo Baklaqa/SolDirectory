@@ -54,7 +54,7 @@ async function loadTs(relPath, define = {}) {
 const {
   GUIDE_DOCS, fundingShellEditorial, FUNDING_SEO_DESCRIPTIONS, EDITORIAL_BLOG_POSTS, GLOSSARY, EDITORIAL_STANDARDS,
   INDEPENDENT_WORKER_FAQS, PROVIDER_FAQS, WORKER_PAGE_GUIDES, PROVIDER_PAGE_GUIDES, WORKER_SETUP_STEPS, PROVIDER_LISTING_CHECKS,
-  LEGAL_PACK, legalDocBySlug,
+  LEGAL_PACK, legalDocBySlug, OWNER_LD, SHELL_FOOTER,
 } = await import(pathToFileURL(path.resolve(webRoot, '../../packages/topic-content/index.js')).href);
 const { FUNDING_CATEGORY_GROUPS, FUNDING_CONTENT } = await loadTs('src/data/fundingContent.ts');
 const { STATIC_MEGA_MENU_FALLBACK } = await loadTs('src/data/staticMegaMenuFallback.ts');
@@ -112,7 +112,7 @@ pages.push({
   description: 'Find disability and aged care providers who have capacity, matched to your suburb, funding and support needs. Free for families, participants and coordinators.',
   jsonLd: [
     { '@type': 'WebSite', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/` },
-    { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: { '@type': 'Organization', name: 'Sol Business Consultant', url: 'https://solbusinessconsultant.com.au/' } },
+    { '@type': 'Organization', name: 'SolDirectory', alternateName: 'Sol Directory', url: `${site}/`, logo: `${site}/images/sol-directory-logo-black-transparent-v2.png`, parentOrganization: OWNER_LD },
   ],
   body:
     '<h1>Find NDIS &amp; aged care providers near you</h1>' +
@@ -401,7 +401,7 @@ for (const page of pages) {
     .replace(/<title>[\s\S]*?<\/title>/, () => `<title>${esc(page.title)}</title>`)
     .replace(/<meta name="description"[^>]*>/, () => `<meta name="description" content="${esc(page.description)}" />`)
     .replace('</head>', () => `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', () => `<div id="root">${style}<main data-seo-shell>${externalLinkRel(body, site)}</main></div>`);
+    .replace('<div id="root"></div>', () => `<div id="root">${style}<main data-seo-shell>${externalLinkRel(body, site)}</main>${externalLinkRel(SHELL_FOOTER, site)}</div>`);
 
   const out = page.file ? path.join(dist, page.file) : path.join(dist, page.path, 'index.html');
   fs.mkdirSync(path.dirname(out), { recursive: true });

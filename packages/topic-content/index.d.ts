@@ -56,6 +56,9 @@ export interface EditorialBlogSource {
 }
 
 export declare const NEWS_CATEGORIES: string[];
+export declare const OWNER: { name: string; legalName: string; abn: string; url: string };
+export declare const OWNER_LD: Record<string, string>;
+export declare const SHELL_FOOTER: string;
 
 export interface EditorialBlogPost {
   slug: string;

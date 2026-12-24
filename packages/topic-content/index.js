@@ -4,6 +4,7 @@ import { FUNDING_CONTENT_GROUPS } from './fundingContent.js';
 export { GUIDE_DOCS } from './guides.js';
 export { EDITORIAL_BLOG_POSTS } from './blog.js';
 export { NEWS_CATEGORIES } from './blogUpdates.js';
+export { OWNER, OWNER_LD, SHELL_FOOTER } from './siteOwner.js';
 export { GLOSSARY } from './glossary.js';
 export { hubCopy, DIRECTORY_KINDS } from './hubContent.js';
 export { EDITORIAL_STANDARDS } from './editorialContent.js';

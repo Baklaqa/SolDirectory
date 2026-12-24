@@ -1,3 +1,4 @@
+import { OWNER_LD } from '@soldirectory/topic-content';
 import { useEffect, useState, type CSSProperties } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PublicHeader, PublicFooter } from './PublicLayout';
@@ -84,8 +85,11 @@ export default function Home() {
     });
     setJsonLd('organization', {
       '@type': 'Organization',
-      name: siteConfig.legalEntity || 'SolDirectory',
-      url: window.location.origin,
+      name: 'SolDirectory',
+      alternateName: 'Sol Directory',
+      url: `${window.location.origin}/`,
+      logo: `${window.location.origin}/images/sol-directory-logo-black-transparent-v2.png`,
+      parentOrganization: OWNER_LD,
       ...(siteConfig.contactPhone ? { telephone: siteConfig.contactPhone } : {}),
       ...(siteConfig.contactEmail ? { email: siteConfig.contactEmail } : {}),
       ...(siteConfig.contactAddress ? { address: { '@type': 'PostalAddress', streetAddress: siteConfig.contactAddress } } : {}),
