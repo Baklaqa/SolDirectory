@@ -139,11 +139,11 @@ async function buildPageUrls(): Promise<UrlEntry[]> {
     }
   }
 
-  // Last-modified dates only where the site really holds one: an article's own "checked" or published date (never today's date,
+  // Last-modified dates only where the site really holds one: the day an article was published or its words last changed (never today's date,
   // which would tell search engines everything changes every day and teach them to ignore the field).
   const lastmodOf = new Map<string, Date>();
   for (const post of EDITORIAL_BLOG_POSTS) {
-    const raw = (post as { checkedAt?: string; publishedAt?: string }).checkedAt ?? (post as { publishedAt?: string }).publishedAt;
+    const raw = post.updatedAt ?? post.publishedAt;
     const when = raw ? new Date(raw) : null;
     if (when && !Number.isNaN(when.getTime())) {
       lastmodOf.set(`/blog/${post.slug}`, when);

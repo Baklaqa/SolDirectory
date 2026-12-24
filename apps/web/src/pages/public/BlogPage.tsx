@@ -9,7 +9,7 @@ import { PublicFooter, PublicHeader } from './PublicLayout';
 import BlogShare from './BlogShare';
 import { blogThumb, fullImageFallback } from '../../components/blog/blogThumb';
 import { BLOG_FAQS, BLOG_TOPICS, relatedLinksFor } from '../../data/blogSeo';
-import { EDITORIAL_BLOG_POSTS, GUIDE_DOCS, faqHtml, linkParagraph, linkScopeFor, newLinkState, type EditorialBlogPost } from '@soldirectory/topic-content';
+import { EDITORIAL_BLOG_POSTS, GUIDE_DOCS, faqHtml, linkParagraph, linkScopeFor, newLinkState, type EditorialBlogPost, NEWS_CATEGORIES } from '@soldirectory/topic-content';
 import './Directory.css';
 import './BlogPage.css';
 
@@ -50,7 +50,8 @@ function editorialToPost(article: EditorialBlogPost): WPBlogPost {
     terms: [category],
     seo: { title: `${article.seoTitle ?? article.title} | SolDirectory`, description: article.seoDescription ?? article.summary, ogImage: article.coverImage, noindex: false },
     date: article.publishedAt,
-    modified: Date.parse(article.checkedAt) >= Date.parse(article.publishedAt) ? article.checkedAt : article.publishedAt,
+    modified: article.updatedAt ?? article.publishedAt,
+    hideCardDate: !NEWS_CATEGORIES.includes(article.category),
     authorName: 'SolDirectory',
     categories: [category],
     editorialSource: { ...article.source, checkedAt: article.checkedAt },
@@ -82,7 +83,9 @@ function postImage(post: WPBlogPost): string {
   return post.featuredImage?.url || EDITORIAL_COVER;
 }
 
-const sortNewest = (posts: WPBlogPost[]) => [...posts].sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime());
+const lastChange = (post: WPBlogPost) => post.modified || post.date;
+const wasUpdated = (post: WPBlogPost) => !!post.modified && formatDate(post.modified) !== formatDate(post.date);
+const sortNewest = (posts: WPBlogPost[]) => [...posts].sort((a, b) => new Date(lastChange(b)).getTime() - new Date(lastChange(a)).getTime());
 
 /** Sanitises the article HTML and gives every h2 an id, returning an "On this page" list built from those headings. */
 function prepareArticle(html: string): { html: string; toc: { id: string; text: string }[] } {
@@ -117,7 +120,7 @@ function BlogCard({ post, featured = false, badge }: { post: WPBlogPost; feature
         {badge && <span className="blog-card-badge">{badge}</span>}
       </Link>
       <div className="blog-card-copy">
-        <div className="blog-card-meta"><span>{category}</span><time dateTime={post.date}>{formatDate(post.date)}</time><span className="blog-card-read">{readingMinutes(post.contentHtml)} min read</span></div>
+        <div className="blog-card-meta"><span>{category}</span>{!post.hideCardDate && <time dateTime={lastChange(post)}>{wasUpdated(post) ? 'Updated ' : ''}{formatDate(lastChange(post))}</time>}<span className="blog-card-read">{readingMinutes(post.contentHtml)} min read</span></div>
         <h2><Link to={`/blog/${post.slug}`}>{post.title}</Link></h2>
         <p>{post.excerpt || post.seo.description}</p>
         <Link className="blog-read-link" to={`/blog/${post.slug}`}>Read article <span aria-hidden="true">→</span></Link>
@@ -282,6 +285,7 @@ export default function BlogPage() {
         headline: post.title,
         url: `${SITE_ORIGIN()}/blog/${post.slug}`,
         datePublished: post.date,
+        dateModified: lastChange(post),
       })),
     });
     setJsonLd('blog-faq', {
@@ -374,7 +378,8 @@ export default function BlogPage() {
                       {article.authorName === 'SolDirectory'
                         ? <img className="blog-byline-logo" src="/images/sol-directory-logo-white-transparent-v2-640.png" alt="SolDirectory" />
                         : <span className="blog-byline-name">{article.authorName}</span>}
-                      <span aria-hidden="true">·</span><time dateTime={article.date}>{formatDate(article.date)}</time>
+                      <span aria-hidden="true">·</span><span>Published <time dateTime={article.date}>{formatDate(article.date)}</time></span>
+                      {wasUpdated(article) && <><span aria-hidden="true">·</span><span>Updated <time dateTime={article.modified}>{formatDate(article.modified)}</time></span></>}
                       <span aria-hidden="true">·</span><span>{readingMinutes(article.contentHtml)} min read</span>
                     </div>
                   </div>
@@ -393,7 +398,6 @@ export default function BlogPage() {
 
                     <div className="blog-article-body" dangerouslySetInnerHTML={{ __html: prepared.html }} />
 
-                    {article.modified && article.modified !== article.date && <p className="blog-updated">Updated {formatDate(article.modified)}. Check linked official sources for current requirements.</p>}
                     {expired && <p className="blog-updated">This scheduled notice has passed. Check the linked official source for current system availability.</p>}
 
                     {article.editorialSource && (
@@ -466,7 +470,7 @@ export default function BlogPage() {
           {posts.length > 0 && !filtering && (
             <ul className="blog-headline" aria-label="Journal at a glance">
               <li><strong>{posts.length}</strong><span>{posts.length === 1 ? 'article' : 'articles'}</span></li>
-              {newest && <li><strong>{formatShortDate(newest.date)}</strong><span>latest update</span></li>}
+              {newest && <li><strong>{formatShortDate(lastChange(newest))}</strong><span>latest update</span></li>}
             </ul>
           )}
         </div>
@@ -485,12 +489,11 @@ export default function BlogPage() {
                 <BlogCard post={featured} featured badge="Latest update" />
               </div>
               {posts.length > 1 && (
-                <aside className="blog-timeline" aria-label="Recent notices">
-                  <h2>Recent notices</h2>
+                <aside className="blog-timeline" aria-label="Recently updated">
+                  <h2>Recently updated</h2>
                   <ol>
                     {posts.slice(0, 6).map((post) => (
                       <li key={post.slug}>
-                        <time dateTime={post.date}>{formatShortDate(post.date)}</time>
                         <div><span>{post.categories[0]?.name || 'Update'}</span><Link to={`/blog/${post.slug}`}>{post.title}</Link></div>
                       </li>
                     ))}

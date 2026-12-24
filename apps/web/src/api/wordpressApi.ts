@@ -256,6 +256,8 @@ export interface WPBlogPost extends WPContentBase {
   categories: WPTerm[];
   editorialSource?: { label: string; url: string; date: string; checkedAt: string };
   expiresAt?: string;
+  /** A guide: the article list leaves its date off. */
+  hideCardDate?: boolean;
   /** Questions and answers shown under an article we hold ourselves. */
   faq?: { question: string; answer: string }[];
 }

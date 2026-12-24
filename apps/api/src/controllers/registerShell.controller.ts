@@ -42,8 +42,7 @@ import {
   WORKER_PAGE_TITLE,
   WORKER_PAGE_UPDATED,
   type EditorialBlogPost,
-  type Topic, type ShellEditorial,
-} from '@soldirectory/topic-content';
+  type Topic, type ShellEditorial, NEWS_CATEGORIES } from '@soldirectory/topic-content';
 
 /**
  * Crawler-readable HTML for the public-register pages.
@@ -1468,6 +1467,9 @@ async function fetchPublishedBlogPosts(): Promise<any[]> {
   }
 }
 
+/** The date an article last changed: its update if it has one, otherwise when it was published. Accepts an editor's post too. */
+const lastChange = (post: any): string => post.updatedAt ?? post.date ?? post.publishedAt;
+
 function activeEditorialBlogPosts(): EditorialBlogPost[] {
   const now = Date.now();
   return EDITORIAL_BLOG_POSTS.filter((post) => !post.expiresAt || new Date(post.expiresAt).getTime() > now);
@@ -1507,14 +1509,15 @@ async function blogArchivePage(site: string): Promise<Page> {
   const posts = [
     ...cmsPosts,
     ...editorialPosts.filter((post) => !cmsSlugs.has(post.slug)),
-  ].sort((left: any, right: any) => new Date(right.date ?? right.publishedAt).getTime() - new Date(left.date ?? left.publishedAt).getTime());
+  ].sort((left: any, right: any) => new Date(lastChange(right)).getTime() - new Date(lastChange(left)).getTime());
   const path = '/blog';
   const articleLinks = posts.map((post: any) => {
     const title = plain(post.title?.rendered ?? post.title ?? '');
     const excerpt = plain(post.excerpt?.rendered ?? post.summary ?? '');
-    const date = post.date ?? post.publishedAt;
-    const published = contentDate(date);
-    return `<article><h2><a href="/blog/${esc(post.slug)}">${esc(title)}</a></h2>${published ? `<time datetime="${esc(date)}">${esc(published)}</time>` : ''}${excerpt ? `<p>${esc(excerpt)}</p>` : ''}</article>`;
+    // As on the page itself: dates on news and on posts from the editor; a guide shows its dates on its own page.
+    const date = post.sections && !NEWS_CATEGORIES.includes(post.category) ? '' : lastChange(post);
+    const shown = date ? `${post.updatedAt ? 'Updated ' : ''}${contentDate(date)}` : '';
+    return `<article><h2><a href="/blog/${esc(post.slug)}">${esc(title)}</a></h2>${shown ? `<time datetime="${esc(date)}">${esc(shown)}</time>` : ''}${excerpt ? `<p>${esc(excerpt)}</p>` : ''}</article>`;
   }).join('');
 
   return {
@@ -1580,8 +1583,8 @@ function wordpressBlogArticlePage(site: string, post: any): Page {
 }
 
 function editorialBlogPage(site: string, editorial: EditorialBlogPost): Page {
-  // A source can be checked earlier in the day than the article goes out; the modified time is never before the published time.
-  const modifiedAt = Date.parse(editorial.checkedAt) >= Date.parse(editorial.publishedAt) ? editorial.checkedAt : editorial.publishedAt;
+  // Only a change to the words moves this; a source check does not (see blogUpdates.js).
+  const modifiedAt = editorial.updatedAt ?? editorial.publishedAt;
   const expired = !!editorial.expiresAt && new Date(editorial.expiresAt).getTime() <= Date.now();
   const path = `/blog/${editorial.slug}`;
   return {
@@ -1614,7 +1617,7 @@ function editorialBlogPage(site: string, editorial: EditorialBlogPost): Page {
     body:
       `<nav aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/blog">Updates and insights</a> / ${esc(editorial.title)}</nav>` +
       `<article><h1>${esc(editorial.title)}</h1>` +
-      `<p><time datetime="${esc(editorial.publishedAt)}">Published ${esc(contentDate(editorial.publishedAt))}</time> · ${esc(editorial.category)} · Source checked ${esc(contentDate(editorial.checkedAt))}</p>` +
+      `<p><time datetime="${esc(editorial.publishedAt)}">Published ${esc(contentDate(editorial.publishedAt))}</time>${editorial.updatedAt ? ` · <time datetime="${esc(editorial.updatedAt)}">Updated ${esc(contentDate(editorial.updatedAt))}</time>` : ''} · ${esc(editorial.category)} · Source checked ${esc(contentDate(editorial.checkedAt))}</p>` +
       `<p>${esc(editorial.summary)}</p>` +
       (expired ? `<p><strong>This time-sensitive notice has passed. Check the official source for current information.</strong></p>` : '') +
       editorialBlogContent(editorial) + `</article>`,
@@ -1629,10 +1632,16 @@ async function blogArticlePage(site: string, slug: string): Promise<Page> {
     // An article we hold ourselves never waits long for WordPress: if the CMS is slow, our own copy is served.
     post = await fetchWpItem('posts', slug, editorial ? 2500 : 6000);
   } catch (error) {
-    if (!editorial) throw error;
+    // With the editor's service set up but not answering, the article may well exist: fail, so it is tried again later.
+    // With no such service there is nowhere else it could be, so the address is simply not found.
+    if (!editorial && process.env.WORDPRESS_URL) throw error;
   }
   if (post?.status === 'publish') return wordpressBlogArticlePage(site, post);
-  return editorial ? editorialBlogPage(site, editorial) : notFound();
+  if (editorial) return editorialBlogPage(site, editorial);
+  return {
+    ...notFound(), title: 'Article not found | SolDirectory', description: 'This article could not be found.',
+    body: '<h1>Article not found</h1><p><a href="/blog">All updates and insights</a></p>',
+  };
 }
 
 async function genericWpPage(site: string, restBase: 'pages' | 'locations', slug: string): Promise<Page> {

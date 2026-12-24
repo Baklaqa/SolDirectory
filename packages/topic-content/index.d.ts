@@ -55,12 +55,17 @@ export interface EditorialBlogSource {
   date: string;
 }
 
+export declare const NEWS_CATEGORIES: string[];
+
 export interface EditorialBlogPost {
   slug: string;
   title: string;
   summary: string;
   category: string;
   publishedAt: string;
+  /** When the words last changed after publication (blogUpdates.js). Absent: unchanged since it was published. */
+  updatedAt?: string;
+  /** When a person last compared the article with its sources. Not a change to the page. */
   checkedAt: string;
   expiresAt?: string;
   coverImage: string;
