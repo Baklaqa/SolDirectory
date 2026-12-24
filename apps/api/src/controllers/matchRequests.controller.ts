@@ -367,8 +367,7 @@ export async function submitMatchRequest(req: Request, res: Response) {
         EmailService.sendProviderLeadTeaser(provider.intakeEmail, lead.need, lead.suburb, dashboardUrl, claimUrl, 3).catch(() => {});
       }
     }
-    // Opt-in text alert (no-op unless Twilio is configured AND the
-    // provider switched SMS on). Same fire-and-forget contract as email.
+    // Sends nothing: text alerts are no longer offered (services/sms.service.ts).
     SmsService.sendToProvider(
       provider as any,
       `SolDirectory: new request for ${lead.need} in ${lead.suburb}, ${lead.fundingType}. 3 of 3 spots left. View: ${frontendOrigin}/leads/${lead._id}`

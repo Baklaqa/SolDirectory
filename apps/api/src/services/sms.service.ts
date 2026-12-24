@@ -1,5 +1,3 @@
-import User from '../models/User.js';
-
 /**
  * SMS via Twilio's REST API (developer brief: SMS for new-enquiry alerts
  * and the weekly capacity prompt). Deliberately dependency-free — one
@@ -14,8 +12,7 @@ import User from '../models/User.js';
  *   TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN   (server-side secrets only)
  *   TWILIO_FROM_NUMBER  or  TWILIO_MESSAGING_SERVICE_SID
  *
- * Consent: providers are texted only if they've explicitly switched on
- * Provider.smsNotifications (Spam Act 2003 — consent + a way to stop).
+ * Providers are not texted: see sendToProvider below.
  */
 const TIMEOUT_MS = 8000;
 
@@ -82,12 +79,10 @@ export const SmsService = {
   },
 
   /**
-   * Text a provider's account owner — but only if they opted in. The
-   * mobile lives on the User (collected at signup), not the Provider.
+   * Text alerts to providers are no longer offered (the plan inclusion and the dashboard switch were removed), so
+   * nothing is sent, whatever an account chose before.
    */
-  async sendToProvider(provider: { userId: unknown; smsNotifications?: boolean }, body: string): Promise<boolean> {
-    if (!provider.smsNotifications || !this.isConfigured()) return false;
-    const user = await User.findById(provider.userId).select('mobile').lean();
-    return this.send(user?.mobile ?? '', body);
+  async sendToProvider(_provider: { userId: unknown; smsNotifications?: boolean }, _body: string): Promise<boolean> {
+    return false;
   },
 };

@@ -787,7 +787,7 @@ export const LEGAL_PACK = [
     "n": 5,
     "title": "Provider agreement",
     "meets": "Australian Consumer Law including the unfair contract terms regime for standard form small business contracts (penalties apply from 9 November 2023); Privacy Act 1988 (Cth); Spam Act 2003 (Cth); A New Tax System (Goods and Services Tax) Act 1999 (Cth); NDIS Act 2013 (Cth) and NDIS Code of Conduct as they apply to the provider.",
-    "updated": "16 October 2026",
+    "updated": "24 December 2026",
     "sections": [
       {
         "heading": "",
@@ -904,7 +904,7 @@ export const LEGAL_PACK = [
             "t": "ul",
             "items": [
               "**Listed plan:**  free. Includes a verified profile, the weekly capacity check, email notification of matching briefs (summary only), and worker directory search.",
-              "**Connect plan:**  $249 plus GST ($273.90 including GST) a month. Includes everything in Listed plus 15 unlocks a month, SMS alerts, 3 team seats and response-time reporting.",
+              "**Connect plan:**  $249 plus GST ($273.90 including GST) a month. Includes everything in Listed plus 15 unlocks a month, 3 team seats and response-time reporting.",
               "**Founding member price:**  if you join as one of our first 100 founding members, your Connect plan is $149 plus GST ($163.90 including GST) a month for the first 12 months of your subscription, then our standard price.",
               "Fees are charged monthly in advance to your nominated card by our payment processor, Stripe, and your subscription renews automatically each month until cancelled.",
               "We’ll issue a tax invoice for each payment showing our ABN and the GST included.",
