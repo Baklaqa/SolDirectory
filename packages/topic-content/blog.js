@@ -16,17 +16,17 @@ const NEWS_POSTS = [
     summary: 'Some budgets in two NDIS support categories are changing as plans are created, reassessed or renewed. Here is a practical way to check what the announcement means for an individual plan.',
     category: 'Plan changes',
     publishedAt: '2026-10-09T09:00:00+10:00',
-    checkedAt: '2026-12-21T09:00:00+11:00',
+    checkedAt: '2026-12-28T09:00:00+11:00',
     coverImage: '/images/banners/plan-management-3.jpg',
     coverAlt: 'Planning information for reviewing an NDIS budget',
     source: {
       label: 'NDIS: Changes to support budgets from 1 October',
-      url: 'https://www.ndis.gov.au/news/11695-changes-support-budgets-1-october',
+      url: 'https://www.ndis.gov.au/news/changes-support-budgets-1-october',
       date: '1 October 2026',
     },
     additionalSources: [
-      { label: 'NDIS plan variation pathway', url: 'https://www.ndis.gov.au/participants/changing-your-plan/types-plan-changes/what-plan-variation' },
-      { label: 'NDIS list of supports not affected by the budget reductions (XLS)', url: 'https://www.ndis.gov.au/media/8853/download?attachment' },
+      { label: 'NDIS plan variation pathway', url: 'https://www.ndis.gov.au/participants/using-your-funding/changes-your-plan/what-plan-variation' },
+      { label: 'NDIS list of supports not affected by the budget reductions (XLSX)', url: 'https://www.ndis.gov.au/sites/default/files/documents/2026-12/List-of-supports-not-included-in%20budget-reductions-Sep%202026.xlsx' },
     ],
     sections: [
       {
@@ -65,18 +65,18 @@ const NEWS_POSTS = [
     summary: 'Since 1 December 2026, NDIS claims must be submitted within 90 days of the support being delivered. Later claims are not paid unless exceptional circumstances apply.',
     category: 'Provider updates',
     publishedAt: '2026-10-09T08:30:00+10:00',
-    checkedAt: '2026-12-21T09:00:00+11:00',
+    checkedAt: '2026-12-28T09:00:00+11:00',
     coverImage: '/images/banners/support-coordination-2.jpg',
     coverAlt: 'A support worker talking with an older person in a care setting',
     source: {
       label: 'NDIS: New 90-day claiming timeframe starts 1 December 2026',
-      url: 'https://www.ndis.gov.au/news/11764-new-90-day-claiming-timeframe-starts-1-december-2026',
+      url: 'https://www.ndis.gov.au/news/new-90-day-claiming-timeframe-starts-1-december-2026',
       date: '18 November 2026',
     },
     additionalSources: [
       { label: 'NDIS guide to getting paid', url: 'https://www.ndis.gov.au/providers/pricing-and-payments/payments/guide-getting-paid' },
-      { label: 'NDIS: How to self-manage your funding', url: 'https://www.ndis.gov.au/participants/using-your-funding/self-managed-funding/how-self-manage-your-funding' },
-      { label: 'NDIS: Increasing integrity checks on older claims (October announcement)', url: 'https://www.ndis.gov.au/news/11575-increasing-integrity-checks-older-claims' },
+      { label: 'NDIS: How to self-manage your funding', url: 'https://www.ndis.gov.au/participants/using-your-funding/your-management-options/how-self-manage-your-funding' },
+      { label: 'NDIS: Increasing integrity checks on older claims (October announcement)', url: 'https://www.ndis.gov.au/news/increasing-integrity-checks-older-claims' },
     ],
     sections: [
       {

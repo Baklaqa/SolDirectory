@@ -24,8 +24,8 @@ export const GUIDE_POSTS = [
     coverAlt: 'Two women talking across a table',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
-      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/finding-providers/provider-finder') },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/connecting-providers/ndis-provider-finder') },
     ],
     sections: [
       {
@@ -75,8 +75,8 @@ export const GUIDE_POSTS = [
     coverAlt: 'A support worker talking with an older person in a care setting',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
-      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/finding-providers/provider-finder') },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/connecting-providers/ndis-provider-finder') },
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
     ],
     sections: [
@@ -121,8 +121,8 @@ export const GUIDE_POSTS = [
     coverAlt: 'Printed forms, a calculator and a phone on a table',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
-      { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities') },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS: Protecting yourself (rights and responsibilities)', url: ndis('/participants/working-providers/protecting-yourself') },
 
       { label: 'NDIS pricing arrangements', url: ndis('/providers/pricing-and-payments/pricing/pricing-arrangements') },
     ],
@@ -169,7 +169,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'Two older women sitting together on a sofa',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Support workers and recovery coaches', url: ndis('/participants/working-providers/support-workers-and-recovery-coaches') },
+      { label: 'NDIS: What is a support worker', url: ndis('/participants/working-providers/types-providers/what-support-worker') },
 
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
     ],
@@ -220,11 +220,11 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/plan-management.jpg',
     coverAlt: 'A laptop, phone and notebook on a white desk',
-    source: { label: 'NDIS: How to self-manage your funding', url: ndis('/participants/using-your-funding/self-managed-funding/how-self-manage-your-funding'), date: 'Current guidance page' },
+    source: { label: 'NDIS: How to self-manage your funding', url: ndis('/participants/using-your-funding/your-management-options/how-self-manage-your-funding'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
-      { label: 'NDIS: Plan-managed funding', url: ndis('/participants/using-your-funding/plan-managed-funding') },
-      { label: 'NDIS: NDIA-managed funding', url: ndis('/participants/using-your-funding/ndia-managed') },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS: Plan-managed funding', url: ndis('/participants/using-your-funding/your-management-options/what-plan-managed-funding') },
+      { label: 'NDIS: NDIA-managed funding', url: ndis('/participants/using-your-funding/your-management-options') },
 
       { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding') },
     ],
@@ -276,7 +276,7 @@ export const GUIDE_POSTS = [
     source: { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding'), date: 'Current guidance page' },
     additionalSources: [
       { label: 'NDIS Commission: Changes to registration for plan management services', url: 'https://www.ndiscommission.gov.au/provider-registration/about-registration/changes-registration-plan-management-services' },
-      { label: 'NDIS: Support coordinators and plan managers', url: ndis('/participants/working-providers/support-coordinators-and-plan-managers') },
+      { label: 'NDIS: What is a plan manager', url: ndis('/participants/working-providers/types-providers/what-plan-manager') },
 
       { label: 'NDIS: What are NDIS supports?', url: ndis('/participants/using-your-funding/understanding-your-ndis-funding/what-are-ndis-supports') },
     ],
@@ -328,7 +328,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'A woman reading a letter at a kitchen table while another person looks on',
     source: { label: 'NDIS: What are NDIS supports?', url: ndis('/participants/using-your-funding/understanding-your-ndis-funding/what-are-ndis-supports'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Support coordinators and plan managers', url: ndis('/participants/working-providers/support-coordinators-and-plan-managers') },
+      { label: 'NDIS: What is a support coordinator', url: ndis('/participants/working-providers/types-providers/what-support-coordinator') },
 
       { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding') },
     ],
@@ -378,7 +378,7 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/funding-veterans.jpg',
     coverAlt: 'Papers, a calculator and a cup of coffee on a desk',
-    source: { label: 'NDIS: Changing your plan', url: ndis('/participants/changing-your-plan'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Changing your plan', url: ndis('/participants/using-your-funding/changes-your-plan/guide-changing-your-plan'), date: 'Current guidance page' },
     additionalSources: [
       { label: 'NDIS: Preparing for your plan meeting', url: ndis('/participants/creating-plan/preparing-your-plan-meeting') },
 
@@ -483,9 +483,9 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/housing-2.jpg',
     coverAlt: 'A support worker and a woman at home, with a wheelchair in the background',
-    source: { label: 'NDIS: Home and living', url: ndis('/participants/home-and-living'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Home and living', url: ndis('/participants/everyday-life-and-living/home-and-living-options'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Life transitions', url: ndis('/participants/life-transitions') },
+      { label: 'NDIS: Life transitions', url: ndis('/participants/everyday-life-and-living/life-transitions') },
     ],
     sections: [
       {
@@ -578,7 +578,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'A campervan parked outside a house on a quiet street',
     source: { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/finding-providers/provider-finder') },
+      { label: 'NDIS provider finder', url: ndis('/participants/working-providers/connecting-providers/ndis-provider-finder') },
       { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding') },
     ],
     sections: [
@@ -620,10 +620,10 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/housing.jpg',
     coverAlt: 'A young man in a wheelchair at home in a kitchen',
-    source: { label: 'NDIS: Changing your plan', url: ndis('/participants/changing-your-plan'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Changing your plan', url: ndis('/participants/using-your-funding/changes-your-plan/guide-changing-your-plan'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Life transitions', url: ndis('/participants/life-transitions') },
-      { label: 'NDIS: Home and living', url: ndis('/participants/home-and-living') },
+      { label: 'NDIS: Life transitions', url: ndis('/participants/everyday-life-and-living/life-transitions') },
+      { label: 'NDIS: Home and living', url: ndis('/participants/everyday-life-and-living/home-and-living-options') },
     ],
     sections: [
       {
@@ -866,7 +866,7 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/general-2.jpg',
     coverAlt: 'Two men talking at a table in a bright room',
-    source: { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Protecting yourself (rights and responsibilities)', url: ndis('/participants/working-providers/protecting-yourself'), date: 'Current guidance page' },
     additionalSources: [
       { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers') },
     ],
@@ -910,9 +910,9 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/mental-health-2.jpg',
     coverAlt: 'Two women talking on a sofa',
-    source: { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Protecting yourself (rights and responsibilities)', url: ndis('/participants/working-providers/protecting-yourself'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Feedback and complaints about the NDIA', url: ndis('/contact/feedback-and-enquiries') },
+      { label: 'NDIS: Feedback and complaints about the NDIA', url: ndis('/connect/feedback-and-enquiries') },
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
     ],
     sections: [
@@ -961,7 +961,7 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/employment-2.jpg',
     coverAlt: 'Three women smiling together against a red wall',
-    source: { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Protecting yourself (rights and responsibilities)', url: ndis('/participants/working-providers/protecting-yourself'), date: 'Current guidance page' },
     additionalSources: [
       { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers') },
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
@@ -1059,8 +1059,8 @@ export const GUIDE_POSTS = [
     coverAlt: 'A woman sitting in an armchair going through papers',
     source: { label: 'NDIS: Using your funding', url: ndis('/participants/using-your-funding'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Self-managed funding', url: ndis('/participants/using-your-funding/self-managed-funding') },
-      { label: 'NDIS: Plan-managed funding', url: ndis('/participants/using-your-funding/plan-managed-funding') },
+      { label: 'NDIS: Self-managed funding', url: ndis('/participants/using-your-funding/your-management-options/what-self-managed-funding') },
+      { label: 'NDIS: Plan-managed funding', url: ndis('/participants/using-your-funding/your-management-options/what-plan-managed-funding') },
     ],
     sections: [
       {
@@ -1110,7 +1110,7 @@ export const GUIDE_POSTS = [
     coverAlt: 'Two older women standing together in a park, one using a wheelchair',
     source: { label: 'NDIS: Creating your plan', url: ndis('/participants/creating-plan'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Your rights and responsibilities', url: ndis('/participants/working-providers/your-rights-and-responsibilities') },
+      { label: 'NDIS: Protecting yourself (rights and responsibilities)', url: ndis('/participants/working-providers/protecting-yourself') },
       { label: 'NDIS: Preparing for your plan meeting', url: ndis('/participants/creating-plan/preparing-your-plan-meeting') },
     ],
     sections: [
@@ -1308,7 +1308,7 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/employment.jpg',
     coverAlt: 'People working at laptops in a bright shared workspace',
-    source: { label: 'NDIS: Support workers and recovery coaches', url: ndis('/participants/working-providers/support-workers-and-recovery-coaches'), date: 'Current guidance page' },
+    source: { label: 'NDIS: What is a support worker', url: ndis('/participants/working-providers/types-providers/what-support-worker'), date: 'Current guidance page' },
     additionalSources: [
       { label: 'NDIS: Working with providers', url: ndis('/participants/working-providers') },
       { label: 'NDIS Quality and Safeguards Commission', url: 'https://www.ndiscommission.gov.au/' },
@@ -1359,9 +1359,9 @@ export const GUIDE_POSTS = [
     checkedAt: CHECKED,
     coverImage: '/images/banners/older-people.jpg',
     coverAlt: 'An older woman and a younger woman laughing together in a garden',
-    source: { label: 'NDIS: Where to begin', url: ndis('/understanding-ndis/where-begin'), date: 'Current guidance page' },
+    source: { label: 'NDIS: Where to begin', url: ndis('/participants/applying/understanding-ndis'), date: 'Current guidance page' },
     additionalSources: [
-      { label: 'NDIS: Life transitions', url: ndis('/participants/life-transitions') },
+      { label: 'NDIS: Life transitions', url: ndis('/participants/everyday-life-and-living/life-transitions') },
       { label: 'My Aged Care', url: 'https://www.myagedcare.gov.au/' },
     ],
     sections: [

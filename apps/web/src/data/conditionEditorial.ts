@@ -7,7 +7,7 @@ export interface ConditionEditorial {
   sources: { label: string; href: string }[];
 }
 
-const NDIS_ACCESS = { label: 'NDIS access and eligibility', href: 'https://www.ndis.gov.au/applying/application-process/how-apply' };
+const NDIS_ACCESS = { label: 'NDIS access and eligibility', href: 'https://www.ndis.gov.au/participants/applying/application-process/how-apply' };
 const NDIS_SUPPORTS = { label: 'NDIS supports and services', href: 'https://www.ndis.gov.au/participants/using-your-funding/understanding-your-ndis-funding/what-are-ndis-supports' };
 const MY_AGED_CARE = { label: 'My Aged Care assessments', href: 'https://www.myagedcare.gov.au/assessment' };
 const HEALTHDIRECT = { label: 'Healthdirect health information', href: 'https://www.healthdirect.gov.au/' };
@@ -26,7 +26,7 @@ const GROUPS: Record<string, ConditionEditorial> = {
       'Ask providers whether reports, assessments, travel and collaboration time are funded or charged separately before work begins.',
     ],
     safeguards: ['Use the person’s preferred communication method and seek assent as well as formal consent where appropriate.', 'Confirm worker screening, child-safe practices and supervision for anyone working with children or vulnerable people.', 'Avoid providers promising a cure or guaranteed developmental outcome.', 'Ensure restrictive practices, if ever proposed, follow current legal and NDIS Commission requirements.'],
-    sources: [NDIS_ACCESS, NDIS_SUPPORTS, { label: 'NDIS early childhood approach', href: 'https://www.ndis.gov.au/understanding/families-and-carers/early-childhood-approach' }],
+    sources: [NDIS_ACCESS, NDIS_SUPPORTS, { label: 'NDIS: applying for children', href: 'https://www.ndis.gov.au/participants/applying/children' }],
   },
   'Mobility & Physical': {
     planning: [

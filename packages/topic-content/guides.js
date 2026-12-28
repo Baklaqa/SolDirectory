@@ -207,7 +207,7 @@ export const GUIDE_DOCS = {
       { label: 'Compare NDIS providers', href: '/find-a-provider' },
       { label: 'Check current pricing concepts', href: '/guides/ndis-price-guide' },
     ],
-    officialLink: { label: 'NDIS: managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/plan-implementation-meeting/guide-your-management-options' },
+    officialLink: { label: 'NDIS: managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/your-management-options/guide-your-management-options' },
   },
   'aged-care-support': {
     slug: 'aged-care-support',

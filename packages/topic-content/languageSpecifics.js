@@ -1,7 +1,7 @@
 /**
  * What is specific to the nine language and access topics that have no register data of their own: how the service or
  * format works, what the official pages say, and what to ask. Written from the official pages named in `sources`, in our
- * own words, and checked on 15 October 2026. This is what makes these pages worth indexing (languageShellEditorial in
+ * own words, and checked on 15 October 2026 (NDIS sources again on 28 December 2026). This is what makes these pages worth indexing (languageShellEditorial in
  * index.js supplies the shared guidance underneath).
  *
  * Keep to what the sources say. When a source gives a number or a service area, say it as the source does, and say where
@@ -9,9 +9,10 @@
  */
 const NDIS_INTERPRETING = {
   label: 'NDIS: how providers access interpreting services for participants',
-  href: 'https://www.ndis.gov.au/providers/working-provider/provider-responsibilities/how-access-interpreting-services-participants',
+  href: 'https://www.ndis.gov.au/providers/working-provider/working-ndis/how-access-interpreting-services-participants',
 };
-const NDIS_LANGUAGES = { label: 'NDIS: information in other languages', href: 'https://www.ndis.gov.au/languages' };
+const NDIS_LANGUAGES = { label: 'NDIS website (choose a language from the menu on the page)', href: 'https://www.ndis.gov.au/' };
+const NDIS_AUSLAN = { label: 'NDIS: information in Auslan (videos)', href: 'https://www.ndis.gov.au/information-auslan' };
 const TIS = { label: 'TIS National (Translating and Interpreting Service)', href: 'https://www.tisnational.gov.au/' };
 const NAATI = { label: 'NAATI: find a credentialed translator or interpreter', href: 'https://directory.naati.com.au/' };
 const AIS = { label: 'Northern Territory Aboriginal Interpreter Service', href: 'https://nt.gov.au/community/interpreting-and-translating-services/aboriginal-interpreter-service' };
@@ -56,7 +57,7 @@ export const LANGUAGE_SPECIFICS = {
     sources: [
       { label: 'NDIS: how providers access interpreting services for participants (includes the Auslan funding note)', href: NDIS_INTERPRETING.href },
       { label: 'Deafblind Information Australia', href: 'https://www.deafblindinformation.org.au/' },
-      NDIS_LANGUAGES,
+      NDIS_AUSLAN,
     ],
   },
 
@@ -64,11 +65,11 @@ export const LANGUAGE_SPECIFICS = {
     heading: 'Easy Read information',
     about: [
       'Easy Read is a way of presenting information so more people can understand it. It uses short, plain sentences with pictures that support the words and a simple layout. It is often used for people with an intellectual disability or low literacy, and for people who read English as a second language.',
-      'The NDIS publishes Easy Read versions of many of its factsheets alongside the standard versions, in PDF and Word formats, and some also come in Braille. Titles include How the NDIS can help, Community connections, Confirming your identity and Understanding consent.',
+      'The NDIS publishes Easy Read versions of some of its information, in PDF and Word formats, as downloads on the page they explain. One example is its page about the changes to support budgets from October 2026.',
     ],
     stepsHeading: 'Getting and using Easy Read',
     steps: [
-      'Look for the Easy Read version of a factsheet on the NDIS booklets and factsheets page, or ask for a printed copy by calling 1800 800 110 or at an NDIS office.',
+      'Look for an Easy Read file among the downloads on the NDIS page you are reading. If there is not one, ask the NDIS on 1800 800 110 or at an NDIS office whether an Easy Read version is available.',
       'Ask a provider for its service agreement, schedule and complaints information in Easy Read, or ask for it to be explained in person. Ask before you sign, not after.',
       'Treat Easy Read as a summary. For an important decision, ask for the full document to be explained as well.',
       'Check the date on the page: official information changes and an Easy Read copy can be older than the standard version.',
@@ -76,20 +77,20 @@ export const LANGUAGE_SPECIFICS = {
     ],
     forFamilies: 'Easy Read helps with reading, not with deciding. The person should still be given time and the chance to ask questions.',
     sources: [
-      { label: 'NDIS: booklets and factsheets, with Easy Read and Braille versions', href: 'https://www.ndis.gov.au/publications/booklets-and-factsheets' },
-      NDIS_LANGUAGES,
+      { label: 'NDIS: Changes to support budgets, with Easy Read downloads', href: 'https://www.ndis.gov.au/news/changes-support-budgets-1-october' },
+      { label: 'NDIS: Contact', href: 'https://www.ndis.gov.au/connect/contact' },
     ],
   },
 
   'translated-documents': {
     heading: 'Translated information and documents',
     about: [
-      'The NDIS publishes information in a number of languages other than English, and in Auslan. When this page was checked, its Languages page listed Arabic, Assyrian, Burmese, Chinese (simplified and traditional), Dari, Dinka, Farsi, Hakha Chin, Hazaragi, Karen, Khmer, Korean, Nepali, Somali, Swahili and Vietnamese. It also says that anyone who needs help contacting the NDIS can call the Translating and Interpreting Service on 131 450.',
+      'The NDIS website can be read in other languages using the language menu on its pages, and it has some information in Auslan. When this page was checked on 28 December 2026, the menu offered Arabic, Burmese, Chinese (simplified and traditional), Farsi, Khmer, Korean, Nepali, Somali, Spanish, Swahili and Vietnamese. For help in another language when contacting the NDIS, call the Translating and Interpreting Service on 131 450.',
       'Translating a document is different from interpreting a conversation. TIS National runs a Free Translating Service for people settling permanently in Australia and for some temporary or provisional visa holders, who can have up to 10 personal documents translated if they are eligible.',
     ],
     stepsHeading: 'Choosing what you need',
     steps: [
-      'Check the NDIS Languages page first: official information may already exist in the person’s language.',
+      'Try the language menu on the NDIS website first: the page you need may be available in the person’s language.',
       'For a meeting or phone call, ask for an interpreter rather than a translated document.',
       'For a personal document, such as a certificate, check whether the person is eligible for the TIS National Free Translating Service.',
       'When others will rely on a translation, ask whether the translator holds a NAATI credential, and use the NAATI directory to find one.',
@@ -103,7 +104,7 @@ export const LANGUAGE_SPECIFICS = {
     heading: 'Finding support in Amharic',
     about: [
       'Amharic (አማርኛ) is the working language of Ethiopia and is written in the Ge’ez, or Ethiopic, script. Translated documents therefore need a translator who can produce the Ethiopic script, and the person may prefer to hear information rather than read it.',
-      'When it was checked, the NDIS Languages page, which lists the languages the NDIS has translated information in, did not include Amharic. TIS National has interpreters in more than 150 languages, so ask for an Amharic interpreter when one is booked.',
+      'When it was checked on 28 December 2026, the language menu on the NDIS website did not include Amharic. TIS National has interpreters in more than 150 languages, so ask for an Amharic interpreter when one is booked.',
     ],
     stepsHeading: 'What to confirm',
     steps: [

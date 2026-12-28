@@ -1022,7 +1022,7 @@ async function languageTopicPage(site: string, slug: string, page: number): Prom
       `<p>How bilingual support, interpreters, privacy and funding differ is explained on the <a href="/language">language support guide</a>.</p>` +
       `<h2>Frequently asked questions about ${esc(topic.name)}</h2>${editorial.faq.map((faq) => `<h3>${esc(faq.question)}</h3><p>${esc(faq.answer)}</p>`).join('')}` +
       `<h2>Official sources</h2><ul>` +
-      li('https://www.ndis.gov.au/languages', 'NDIS information in other languages') +
+      li('https://www.ndis.gov.au/', 'NDIS website (choose a language from the menu on the page)') +
       li('https://www.tisnational.gov.au/', 'TIS National: interpreting services (call 131 450)') +
       li('https://directory.naati.com.au/', 'NAATI practitioner directory') +
       li('https://www.ndiscommission.gov.au/', 'NDIS Quality and Safeguards Commission') +

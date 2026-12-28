@@ -250,8 +250,8 @@ export const WORKER_POSTS = [
     coverAlt: 'A woman working at a laptop in a busy office',
     source: { label: 'NDIS: Pricing arrangements', url: `${NDIS}/providers/pricing-and-payments/pricing/pricing-arrangements`, date: GUIDANCE },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
-      { label: 'NDIS: Price cap and plan pause', url: 'https://www.ndis.gov.au/news/11790-ndis-price-cap-and-plan-pause' },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS: Price cap and plan pause', url: 'https://www.ndis.gov.au/news/ndis-price-cap-and-plan-pause' },
       { label: 'NDIS Commission: Fair pricing', url: ndisc('/rules-and-standards/ndis-code-conduct/fair-pricing') },
       { label: 'NDIS Commission: NDIS Code of Conduct', url: ndisc('/rules-and-standards/ndis-code-conduct') },
     ],

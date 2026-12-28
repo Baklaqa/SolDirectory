@@ -81,7 +81,7 @@ export const PROVIDER_POSTS = [
     coverAlt: 'A smiling young woman outdoors',
     source: { label: 'NDIS Commission: About registration', url: ndisc('/provider-registration/about-registration'), date: GUIDANCE },
     additionalSources: [
-      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/11789-pricing-changes-improve-quality-and-accountability-ndis' },
+      { label: 'NDIS: Pricing changes from 1 January 2027', url: 'https://www.ndis.gov.au/news/pricing-changes-improve-quality-and-accountability-ndis' },
       { label: 'NDIS Commission: Changes to registration for plan management services', url: 'https://www.ndiscommission.gov.au/provider-registration/about-registration/changes-registration-plan-management-services' },
       { label: 'NDIS Commission: NDIS Code of Conduct', url: ndisc('/rules-and-standards/ndis-code-conduct') },
       { label: 'NDIS: Pricing arrangements', url: `${NDIS}/providers/pricing-and-payments/pricing/pricing-arrangements` },

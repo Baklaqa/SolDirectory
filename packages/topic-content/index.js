@@ -157,7 +157,7 @@ const FUNDING_DETAILS = {
     records: ['Current plan, budget or funding approval', 'Service agreement and authority or consent settings', 'Invoices, statements and reconciliations', 'Written advice, decisions and follow-up actions'],
     providerQuestions: ['What is your role, and which decisions remain with the person or funding body?', 'What qualifications, registration or relevant scheme experience do you have?', 'How are fees calculated and reported against the available budget?', 'Do you receive referral fees or offer other services that create a conflict?', 'How can records be accessed, errors corrected or the service changed?'],
     pitfalls: ['Giving broad authority without clear consent limits', 'Confusing administration with personal financial or legal advice', 'Ignoring conflicts where one organisation controls several services', 'Relying on verbal advice without checking current official guidance'],
-    sources: [{ label: 'NDIS: Managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/plan-implementation-meeting/guide-your-management-options' }, { label: 'NDIS Commission participant resources', href: 'https://www.ndiscommission.gov.au/' }],
+    sources: [{ label: 'NDIS: Managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/your-management-options/guide-your-management-options' }, { label: 'NDIS Commission participant resources', href: 'https://www.ndiscommission.gov.au/' }],
   },
 };
 
@@ -197,7 +197,7 @@ export function conditionShellEditorial(topic) {
       'Confirm rates, travel, cancellations, reports, funding and the written service agreement before support starts.',
     ],
     sources: [
-      { label: 'NDIS access and eligibility', href: 'https://www.ndis.gov.au/applying/application-process/how-apply' },
+      { label: 'NDIS access and eligibility', href: 'https://www.ndis.gov.au/participants/applying/application-process/how-apply' },
       { label: 'NDIS supports and services', href: 'https://www.ndis.gov.au/participants/using-your-funding/understanding-your-ndis-funding/what-are-ndis-supports' },
       { label: 'Healthdirect health information', href: 'https://www.healthdirect.gov.au/' },
     ],
@@ -606,7 +606,7 @@ export function languageShellEditorial(topic) {
   const official = LANGUAGE_RESOURCES[topic.slug]
     ? [{
       question: `Is there official information in ${topic.name}?`,
-      answer: `Yes. ${agencies.replace(/^the /, 'The ')} ${agencies.includes(' and ') ? 'publish' : 'publishes'} information in ${topic.name}. The links are on this page, and they are written by the agencies themselves, not by SolDirectory.`,
+      answer: `Yes. ${agencies.replace(/^the /, 'The ')} ${agencies.includes(' and ') ? 'publish' : 'publishes'} information in ${topic.name}. The links are on this page, and they go to the agencies’ own websites.`,
     }]
     : [];
   // "Access & Interpreting" topics (TIS National bookings, Easy Read, translated documents, Deafblind interpreters) are

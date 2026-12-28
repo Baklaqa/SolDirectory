@@ -25,7 +25,7 @@ const topicFor = (slug: string) => LANGUAGE_TOPICS.find((topic) => topic.slug ==
 const groups = [...new Set(LANGUAGE_TOPICS.map((topic) => topic.categoryGroup))];
 
 const sources = [
-  { label: 'NDIS: information in other languages', href: 'https://www.ndis.gov.au/languages' },
+  { label: 'NDIS website (choose a language from the menu on the page)', href: 'https://www.ndis.gov.au/' },
   { label: 'TIS National: interpreting services (call 131 450)', href: 'https://www.tisnational.gov.au/' },
   { label: 'NAATI: find a credentialed practitioner', href: 'https://directory.naati.com.au/' },
   { label: 'NDIS Quality and Safeguards Commission', href: 'https://www.ndiscommission.gov.au/' },

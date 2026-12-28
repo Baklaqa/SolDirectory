@@ -41,7 +41,7 @@ export const SERVICE_EDITORIAL = {
       'Agree consent boundaries before information is shared with providers, family or agencies.',
       'Keep copies of plans, service agreements, reports and important decisions in a form the participant can access.'
     ],
-    sources: [NDIS_MAIN, { label: 'NDIS support coordination', href: 'https://www.ndis.gov.au/participants/using-your-plan/who-can-help-start-your-plan/support-coordination' }, NDIS_COMMISSION]
+    sources: [NDIS_MAIN, { label: 'NDIS support coordination', href: 'https://www.ndis.gov.au/participants/working-providers/types-providers/what-support-coordinator' }, NDIS_COMMISSION]
   },
   'Personal care': {
     name: 'Personal care',
@@ -241,7 +241,7 @@ export const SERVICE_EDITORIAL = {
       'Confirm emergency, overnight, medication, evacuation and incident procedures for the actual home.',
       'Ensure the person understands complaints, advocacy, tenancy rights and how to leave an unsuitable arrangement.'
     ],
-    sources: [{ label: 'NDIS home and living', href: 'https://www.ndis.gov.au/participants/home-and-living' }, { label: 'NDIS Specialist Disability Accommodation', href: 'https://www.ndis.gov.au/providers/housing-and-living-supports-and-services/specialist-disability-accommodation' }, NDIS_COMMISSION]
+    sources: [{ label: 'NDIS home and living', href: 'https://www.ndis.gov.au/participants/everyday-life-and-living/home-and-living-options' }, { label: 'NDIS Specialist Disability Accommodation', href: 'https://www.ndis.gov.au/providers/home-and-living-providers/specialist-disability-accommodation-sda' }, NDIS_COMMISSION]
   },
   'Nursing': {
     name: 'Nursing',
@@ -321,7 +321,7 @@ export const SERVICE_EDITORIAL = {
       'Review statements regularly and question duplicate, unfamiliar or incorrectly categorised claims promptly.',
       'Check privacy, cyber-security, complaints, business-continuity and record-transfer processes.'
     ],
-    sources: [{ label: 'NDIS plan management', href: 'https://www.ndis.gov.au/participants/creating-your-plan/ways-manage-your-funding/plan-management' }, { label: 'NDIS Pricing Arrangements and Price Limits', href: 'https://www.ndis.gov.au/providers/pricing-and-payments/pricing/pricing-arrangements' }, NDIS_COMMISSION]
+    sources: [{ label: 'NDIS plan management', href: 'https://www.ndis.gov.au/participants/working-providers/types-providers/what-plan-manager' }, { label: 'NDIS Pricing Arrangements and Price Limits', href: 'https://www.ndis.gov.au/providers/pricing-and-payments/pricing/pricing-arrangements' }, NDIS_COMMISSION]
   }
 };
 

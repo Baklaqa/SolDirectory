@@ -100,7 +100,7 @@ const GROUP_GUIDES: Record<string, FundingGroupGuide> = {
     ],
     pitfalls: ['Giving broad authority without clear consent limits', 'Confusing administration with personal financial or legal advice', 'Ignoring conflicts where one organisation controls several services', 'Relying on verbal advice without checking current official guidance'],
     sources: [
-      { label: 'NDIS: Managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/plan-implementation-meeting/guide-your-management-options' },
+      { label: 'NDIS: Managing your plan', href: 'https://www.ndis.gov.au/participants/using-your-funding/your-management-options/guide-your-management-options' },
       { label: 'NDIS Commission participant resources', href: 'https://www.ndiscommission.gov.au/' },
     ],
   },
