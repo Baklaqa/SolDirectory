@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import Pagination from '../../components/ui/Pagination';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useLocation, useSearchParams } from 'react-router-dom';
 import { PublicHeader, PublicFooter } from './PublicLayout';
 import Combobox, { type ComboItem } from '../../components/ui/Combobox';
 import { listPublicProviders, type PublicProviderRow } from '../../api/providerResources';
@@ -21,6 +21,9 @@ import './Directory.css';
 import './register/register.css';
 
 const PAGE_SIZE = 24;
+/** Marks an address change made by the search itself, as opposed to a link someone followed. */
+const OWN_URL = 'directory-search';
+
 interface Place {
   label: string; suburb: string; lat: number | null; lng: number | null; state?: string; postcode?: string;
   /** Typed text or a link that we looked for on the map and could not find. */
@@ -165,6 +168,21 @@ export default function Directory() {
     return () => { alive = false; };
   }, [place, placePending]);
 
+  // A link to this page followed while it is already open ("Find a provider" in the menu, for example) starts that search.
+  // Address changes this page makes itself (below) carry OWN_URL and are left alone.
+  const location = useLocation();
+  const openedOnce = useRef(false);
+  useEffect(() => {
+    if (!openedOnce.current) { openedOnce.current = true; return; }
+    if (location.state === OWN_URL) return;
+    const suburb = params.get('suburb') ?? '';
+    setService(params.get('service') ?? ''); setServiceText(params.get('service') ?? '');
+    setPlace(suburb ? { label: suburb, suburb, lat: null, lng: null, state: params.get('state')?.toUpperCase() || undefined } : null);
+    setPlaceText(suburb);
+    setNameText(params.get('q') ?? ''); setNameQuery(params.get('q') ?? '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [location.key]);
+
   // Keep the URL shareable / bookmarkable — including which page, so a
   // link to "page 3 of personal care in Parramatta" reopens on page 3.
   useEffect(() => {
@@ -174,7 +192,7 @@ export default function Directory() {
     if (place?.suburb && place.state) next.set('state', place.state);
     if (nameQuery) next.set('q', nameQuery);
     if (page > 1) next.set('page', String(page));
-    setParams(next, { replace: true });
+    setParams(next, { replace: true, state: OWN_URL });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, place, nameQuery, page]);
 

@@ -240,13 +240,15 @@
   .mw-progress-label { display: none; }
 }
 
+/* The page behind cannot scroll while the form is open, so its "back to top" button would only be in the way. */
+body:has(.mw-overlay) .public-back-to-top { display: none; }
+
 /* The floating accessibility button (z-index 2000) would sit on top of
    Continue on small screens. Keep it reachable — people who need larger
    text or contrast may want it mid-form — but lift it above the action bar
    while the wizard is open. */
 @media (max-width: 720px), (max-height: 520px) {
-  body:has(.mw-overlay) .accessibility-toolbar { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); right: 12px; }
-  body:has(.mw-overlay) .accessibility-toolbar__toggle { width: 44px; height: 44px; }
+  body:has(.mw-overlay) .sd-a11y:not(.is-open) { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); right: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

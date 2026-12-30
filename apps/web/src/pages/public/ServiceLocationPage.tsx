@@ -480,7 +480,7 @@ export default function ServiceLocationPage() {
               </div>
             </div>
 
-            <Link to={`/find-a-provider?service=${encodeURIComponent(serviceName)}&suburb=${encodeURIComponent(suburbName)}`} className="svc-seeall-card">
+            <Link to={`/find-a-provider?service=${encodeURIComponent(serviceName)}&suburb=${encodeURIComponent(suburbName)}&state=${stateAbbr}`} className="svc-seeall-card">
               <span><MapPinIcon /> See all providers in {suburbName}, {stateAbbr}</span>
               <span>›</span>
             </Link>
