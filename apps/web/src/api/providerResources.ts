@@ -51,11 +51,12 @@ export interface PublicProviderRow {
 export interface PublicProviderListResult { items: PublicProviderRow[]; page: number; limit: number; total: number; hasMore: boolean; }
 
 export function listPublicProviders(params: {
-  q?: string; suburb?: string; service?: string; lat?: number; lng?: number; radiusKm?: number; page?: number; limit?: number;
+  q?: string; suburb?: string; state?: string; service?: string; lat?: number; lng?: number; radiusKm?: number; page?: number; limit?: number;
 } = {}): Promise<PublicProviderListResult> {
   const qs = new URLSearchParams();
   if (params.q) qs.set('q', params.q);
   if (params.suburb) qs.set('suburb', params.suburb);
+  if (params.state) qs.set('state', params.state);
   if (params.service) qs.set('service', params.service);
   if (params.lat != null && params.lng != null && params.radiusKm) {
     qs.set('lat', String(params.lat)); qs.set('lng', String(params.lng)); qs.set('radiusKm', String(params.radiusKm));

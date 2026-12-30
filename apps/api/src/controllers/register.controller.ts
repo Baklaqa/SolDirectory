@@ -7,6 +7,7 @@ import SuburbGeo from '../models/SuburbGeo.js';
 import { VISIBLE_PROVIDER, publicLogoUrl } from './providersPublic.controller.js';
 import { EmailService } from '../services/email.service.js';
 import { LANGUAGE_TOPICS, isPriorityIndexSuburb } from '@soldirectory/topic-content';
+import { MATCH_RADIUS_KM, nearbyTiers, suburbsNear, type NearArea } from '../services/nearby.js';
 import { censusFor, type CensusFacts } from '../services/census.js';
 import {
   MIN_INDEXABLE_SERVICE_LOCATION, MIN_SUBURB_LISTINGS, REAL_SERVICES, REGISTER_SUPPORT_CATEGORIES, REGISTER_TYPES, STATE_CODES, safeRegisterName,
@@ -112,8 +113,48 @@ async function primaryLocations(docs: { _id: unknown; areas: { state: string; su
   return out;
 }
 
+/** One page of the results of several filters, read one after the other, each in alphabetical order. */
+async function pageThrough(filters: FilterQuery<RegisterListingDoc>[], skip: number, limit: number) {
+  const counts = await Promise.all(filters.map((f) => RegisterListing.countDocuments(f)));
+  const docs: any[] = [];
+  let toSkip = skip;
+  for (const [i, count] of counts.entries()) {
+    if (docs.length >= limit) break;
+    if (toSkip >= count) { toSkip -= count; continue; }
+    docs.push(...await RegisterListing.find(filters[i])
+      .select('type slug name states areaCount areas supportCategories website providerId claimStatus logoUrl abn')
+      .sort({ nameLower: 1, _id: 1 })
+      .skip(toSkip)
+      .limit(limit - docs.length)
+      .lean());
+    toSkip = 0;
+  }
+  return { docs, total: counts.reduce((sum, n) => sum + n, 0) };
+}
+
+type Area = { suburb: string; suburbSlug: string; state: string };
+type Exact = { state: string; suburbSlug: string } | null;
+const sameArea = (a: { state: string; suburbSlug: string }, b: { state: string; suburbSlug: string } | null) => !!b && a.state === b.state && a.suburbSlug === b.suburbSlug;
+
+/** How far one of a listing's areas is from the place searched: 0 for that suburb itself, Infinity when outside the radius. */
+const areaKm = (area: Area, exact: Exact, near: NearArea[]) => (sameArea(area, exact) ? 0 : near.find((n) => sameArea(area, n))?.km ?? Infinity);
+
+/** A listing's areas with the ones near the place searched at the front, so the card shows why it was found. */
+function nearestFirst(areas: Area[], exact: Exact, near: NearArea[]): Area[] {
+  const km = new Map(areas.map((a) => [a, areaKm(a, exact, near)]));
+  return [...areas].sort((a, b) => (km.get(a) === km.get(b) ? 0 : km.get(a)! - km.get(b)!));
+}
+
+function nearestArea(area: Area | undefined, exact: Exact, near: NearArea[]) {
+  if (!area) return undefined;
+  const km = areaKm(area, exact, near);
+  return Number.isFinite(km) ? { suburb: area.suburb, state: area.state, km: Math.round(km), exact: sameArea(area, exact) } : undefined;
+}
+
 // ---------------------------------------------------------------
 // GET /api/register/search?type=&state=&suburb=&category=&q=&page=&limit=
+// With radiusKm (and lat & lng, or a suburb we know the centre of) it finds listings with a service area within that distance,
+// nearest first; without it, only listings for exactly that suburb.
 // ---------------------------------------------------------------
 export async function searchRegister(req: Request, res: Response) {
   const type = parseType(req.query.type);
@@ -124,7 +165,31 @@ export async function searchRegister(req: Request, res: Response) {
   const suburb = str(req.query.suburb).toLowerCase();
 
   if (str(req.query.state) && !state) return res.status(400).json({ error: 'Unknown state.' });
-  if (suburb) {
+  const radiusKm = Math.min(Number(req.query.radiusKm) || 0, MATCH_RADIUS_KM);
+  let near: NearArea[] = [];
+  let exact: { state: string; suburbSlug: string } | null = null;
+  if (radiusKm > 0) {
+    if (suburb && !/^[a-z0-9-]{1,80}$/.test(suburb)) return res.status(400).json({ error: 'Invalid suburb.' });
+    const lat = req.query.lat === undefined ? NaN : Number(req.query.lat);
+    const lng = req.query.lng === undefined ? NaN : Number(req.query.lng);
+    let point: [number, number] | null = Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? [lng, lat] : null;
+    let suburbState: string | null = state;
+    if (!point && suburb) {
+      // No map point came with the search: use the centre of the suburb, if there is only one it can mean.
+      const known = await SuburbGeo.find({ suburbSlug: suburb, failed: { $ne: true }, ...(state ? { state } : {}) }).select('state location').limit(2).lean();
+      if (known.length === 1) { point = known[0].location.coordinates; suburbState = known[0].state; }
+    }
+    if (suburb && suburbState) exact = { state: suburbState, suburbSlug: suburb };
+    if (point) near = await suburbsNear(point, radiusKm);
+  }
+  const tiers = exact || near.length ? nearbyTiers(exact, near) : null;
+
+  if (tiers) {
+    // Handled below: one filter per distance group.
+  } else if (radiusKm > 0) {
+    // A place was asked for but could not be found. Never answer with the whole country.
+    filter.areas = { $elemMatch: { suburbSlug: suburb || '-' } } as never;
+  } else if (suburb) {
     // A suburb slug is only meaningful within a state ("Richmond" exists in several).
     if (!state) return res.status(400).json({ error: 'suburb requires state.' });
     if (!/^[a-z0-9-]{1,80}$/.test(suburb)) return res.status(400).json({ error: 'Invalid suburb.' });
@@ -135,7 +200,7 @@ export async function searchRegister(req: Request, res: Response) {
 
   // Category counts describe the AREA, so they're computed before the
   // category / name filters narrow it down.
-  const areaFilter: FilterQuery<RegisterListingDoc> = { ...filter };
+  const areaFilter: FilterQuery<RegisterListingDoc> = tiers ? { ...filter, $or: tiers } : { ...filter };
 
   const category = str(req.query.category);
   if (category) {
@@ -156,14 +221,9 @@ export async function searchRegister(req: Request, res: Response) {
   const limit = Math.min(MAX_LIMIT, Math.max(1, Number(req.query.limit) || 12));
 
   const wantFacets = req.query.facets === '1';
-  const [docs, total, facets] = await Promise.all([
-    RegisterListing.find(filter)
-      .select('type slug name states areaCount areas supportCategories website providerId claimStatus logoUrl abn')
-      .sort({ nameLower: 1, _id: 1 })
-      .skip((page - 1) * limit)
-      .limit(limit)
-      .lean(),
-    RegisterListing.countDocuments(filter),
+  const filters = tiers ? tiers.map((tier) => ({ ...filter, $and: [tier] }) as FilterQuery<RegisterListingDoc>) : [filter];
+  const [{ docs, total }, facets] = await Promise.all([
+    pageThrough(filters, (page - 1) * limit, limit),
     wantFacets
       ? RegisterListing.aggregate([
           { $match: areaFilter },
@@ -176,7 +236,10 @@ export async function searchRegister(req: Request, res: Response) {
 
   res.set('Cache-Control', 'public, max-age=300');
   res.json({
-    items: await listItemsWithLogos(docs, { state: state ?? undefined, suburbSlug: suburb || undefined }),
+    items: tiers
+      ? (await listItemsWithLogos(docs.map((d) => ({ ...d, areas: nearestFirst(d.areas, exact, near) })), exact ?? undefined))
+        .map((item) => ({ ...item, nearestArea: nearestArea(item.areas[0], exact, near) }))
+      : await listItemsWithLogos(docs, { state: state ?? undefined, suburbSlug: suburb || undefined }),
     page,
     limit,
     total,

@@ -33,6 +33,8 @@ export interface RegisterListItem {
   /** Australian Business Number — a public identifier, shown whenever known. */
   abn?: string;
   claimStatus: 'unclaimed' | 'requested' | 'claimed';
+  /** Only for a search by distance: the listed area nearest to the place searched. `exact` means it is that suburb. */
+  nearestArea?: { suburb: string; state: string; km: number; exact: boolean };
 }
 
 export interface RegisterSearchResult {
@@ -43,10 +45,14 @@ export interface RegisterSearchResult {
 
 export function searchRegister(params: {
   type: RegisterType; state?: string; suburb?: string; category?: string; language?: string; q?: string; page?: number; limit?: number; facets?: boolean;
+  /** Find listings with a service area within this distance of the point (or of the suburb, without one), nearest first. */
+  radiusKm?: number; lat?: number; lng?: number;
 }): Promise<RegisterSearchResult> {
   const qs = new URLSearchParams({ type: params.type });
   if (params.state) qs.set('state', params.state);
   if (params.suburb) qs.set('suburb', params.suburb);
+  if (params.radiusKm) qs.set('radiusKm', String(params.radiusKm));
+  if (params.radiusKm && params.lat != null && params.lng != null) { qs.set('lat', String(params.lat)); qs.set('lng', String(params.lng)); }
   if (params.category) qs.set('category', params.category);
   if (params.language) qs.set('language', params.language);
   if (params.q) qs.set('q', params.q);

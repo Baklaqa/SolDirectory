@@ -23,6 +23,26 @@ function escapeRegex(s: string): string {
 }
 
 /**
+ * "Richmond" is in several states. A provider that stored the state of the suburb must have the right one; one that did not is
+ * ruled out only when its base is known and too far away to be the same place (the same rule as matching.service.ts).
+ */
+function inState(suburb: RegExp, state: string, point: [number, number] | null): Record<string, unknown> {
+  const unknownState = { serviceSuburbStates: { $not: { $elemMatch: { suburb } } } };
+  return {
+    $or: [
+      { serviceSuburbStates: { $elemMatch: { suburb, state } } },
+      point
+        ? { $and: [unknownState, { $or: [
+          { 'location.coordinates': { $exists: false } },
+          { 'location.coordinates': [0, 0] },
+          { location: { $geoWithin: { $centerSphere: [point, 300 / 6378.1] } } },
+        ] }] }
+        : unknownState,
+    ],
+  };
+}
+
+/**
  * Shared search filter for the authenticated and public provider lists.
  * Matches active providers. A provider that has not confirmed capacity this week stays listed, after those that have
  * (services/providerOrdering.ts); it just receives no new requests.
@@ -45,7 +65,9 @@ export function buildProviderFilter(query: Request['query']): Record<string, unk
     // is based within range) counts too — not only an exact suburb name.
     // \s* on both sides: a stored "Parramatta " must match, the same way the area counts (which trim) treat it.
     const bySuburb = { serviceSuburbs: new RegExp(`^\\s*${escapeRegex(suburb)}\\s*$`, 'i') };
-    and.push(hasRadius ? { $or: [bySuburb, withinRadius] } : bySuburb);
+    const state = typeof query.state === 'string' ? query.state.trim().toUpperCase() : '';
+    const named = state ? { $and: [bySuburb, inState(bySuburb.serviceSuburbs, state, hasRadius ? [lng, lat] : null)] } : bySuburb;
+    and.push(hasRadius ? { $or: [named, withinRadius] } : named);
   } else if (hasRadius) {
     and.push(withinRadius);
   }

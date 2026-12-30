@@ -74,7 +74,7 @@ export default function Locations() {
   function search(event: FormEvent) {
     event.preventDefault();
     const q = suburbQuery.trim();
-    if (q) navigate(`/find-a-provider?suburb=${encodeURIComponent(q)}`);
+    if (q) navigate(`/find-a-provider?suburb=${encodeURIComponent(q)}${suburbState ? `&state=${suburbState}` : ''}`);
     else if (suburbState) navigate(`/ndis-providers/${STATES.find((s) => s.code === suburbState)?.slug}`);
   }
 
@@ -158,7 +158,7 @@ export default function Locations() {
                     <div className="loc-state-links">
                       <Link to={registerPath(KIND_BY_TYPE.ndis, meta.slug)}>NDIS providers</Link>
                       <Link to={registerPath(KIND_BY_TYPE.aged_care, meta.slug)}>Aged care providers</Link>
-                      <Link to={`/find-a-provider?suburb=${encodeURIComponent(info.capital)}`}>Search {info.capital}</Link>
+                      <Link to={`/find-a-provider?suburb=${encodeURIComponent(info.capital)}&state=${meta.code}`}>Search {info.capital}</Link>
                     </div>
                   </div>
                 </article>

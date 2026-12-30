@@ -128,7 +128,7 @@ const NEXT_STEPS = [
 ];
 
 export default function MatchingWizard() {
-  const { isOpen, closeMatchModal, openMatchModal, provider } = useMatchModal();
+  const { isOpen, closeMatchModal, openMatchModal, provider, prefill } = useMatchModal();
   const preferredProvider = provider ? { type: provider.type, slug: provider.slug } : undefined;
   const cookieConsent = useConsent();
   const canSaveProgress = cookieConsent?.saveProgress === true;
@@ -164,6 +164,20 @@ export default function MatchingWizard() {
     return () => { document.body.style.overflow = previous; };
   }, [isOpen]);
 
+  // Start from what the person was searching for. An answer they gave themselves (a restored draft, below) is never replaced.
+  const [startedWith, setStartedWith] = useState<MatchFormData>(EMPTY_FORM);
+  useEffect(() => {
+    if (!isOpen || !prefill) return;
+    const { service, ...place } = prefill;
+    const start = { ...EMPTY_FORM, ...(service ? { service } : {}), ...(place.location ? place : {}) };
+    setStartedWith(start);
+    setForm((f) => ({
+      ...f,
+      service: f.service || start.service,
+      ...(f.location ? {} : { location: start.location, suburb: start.suburb, state: start.state, postcode: start.postcode, lat: start.lat, lng: start.lng }),
+    }));
+  }, [isOpen, prefill]);
+
   // Restore a resumable draft when the modal opens — only runs when
   // isOpen flips false->true, so it never clobbers live typing.
   useEffect(() => {
@@ -175,10 +189,9 @@ export default function MatchingWizard() {
       if (!saved) return;
       const parsed = JSON.parse(saved);
       if (parsed.form) {
-        setForm({
-          ...EMPTY_FORM,
-          ...parsed.form,
-          service: parsed.form.service?.trim() || '',
+        setForm((f) => {
+          const draft: MatchFormData = { ...EMPTY_FORM, ...parsed.form, service: parsed.form.service?.trim() || '' };
+          return { ...draft, service: draft.service || f.service, ...(draft.location ? {} : { location: f.location, suburb: f.suburb, state: f.state, postcode: f.postcode, lat: f.lat, lng: f.lng }) };
         });
       }
       if (parsed.draftId) setDraftId(parsed.draftId);
@@ -221,7 +234,7 @@ export default function MatchingWizard() {
           draftId,
           ...currentForm,
           service: (currentForm.funding !== 'Aged Care' && currentForm.service.trim()) || SERVICE_NOT_SURE,
-          serviceContext: serviceContextFromPath(window.location.pathname),
+          serviceContext: serviceContextFromPath(window.location.pathname) ?? (currentForm.service.trim() || undefined),
           preferredProvider,
         }),
       });
@@ -236,7 +249,7 @@ export default function MatchingWizard() {
   // A resumed draft (or a funding change) can leave the index past the end.
   const safeIndex = Math.min(stepIndex, steps.length - 1);
   const currentStepId = steps[safeIndex];
-  const hasProgress = Object.values(form).some((v) => v.trim() !== '');
+  const hasProgress = (Object.keys(form) as (keyof MatchFormData)[]).some((k) => form[k].trim() !== '' && form[k] !== startedWith[k]);
 
   // Remember what had focus when the dialog opened and give it back when the dialog closes (WCAG 2.4.3).
   const openerRef = useRef<HTMLElement | null>(null);
@@ -298,6 +311,7 @@ export default function MatchingWizard() {
   // be resumed later, matching the confirm dialog's own copy below.
   function reset() {
     setForm(EMPTY_FORM);
+    setStartedWith(EMPTY_FORM);
     setConsent(NO_CONSENT);
     setStepIndex(0);
     setPhase('wizard');
@@ -385,7 +399,8 @@ export default function MatchingWizard() {
           draftId,
           ...form,
           service: (form.funding !== 'Aged Care' && form.service.trim()) || SERVICE_NOT_SURE,
-          serviceContext: serviceContextFromPath(window.location.pathname),
+          // Aged care requests have no list of supports to choose from, so a support they were searching for is sent this way.
+          serviceContext: serviceContextFromPath(window.location.pathname) ?? (form.service.trim() || undefined),
           preferredProvider,
           consent: {
             collection: consent.collection,
@@ -468,7 +483,7 @@ export default function MatchingWizard() {
                 <div key={currentStepId} className={`mw-step-body mw-anim-${direction}`}>
                   <WizardStep
                     stepId={currentStepId}
-                    services={form.funding === 'Aged Care' ? [] : serviceNames}
+                    services={form.funding === 'Aged Care' && !form.service ? [] : form.service && !serviceNames.includes(form.service) ? [form.service, ...serviceNames] : serviceNames}
                     form={form}
                     set={set}
                     patch={patch}
@@ -508,7 +523,7 @@ export default function MatchingWizard() {
                   {form.funding === 'NDIS' && (
                     <ReviewRow label="Plan management" value={labelFor(PLAN_OPTIONS, form.planManagement)} onEdit={() => editField('planManagement')} />
                   )}
-                  {form.service && form.funding !== 'Aged Care' && (
+                  {form.service && (
                     <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('preferences')} />
                   )}
                   <ReviewRow
@@ -832,7 +847,7 @@ function WizardStep({
     return (
       <>
         <Heading headingRef={headingRef}>Any preferences?</Heading>
-        <p className="mw-supporting">Optional. These help providers see whether they can be a good fit.</p>
+        <p className="mw-supporting">Optional. Choose a support and only providers who offer it are asked.</p>
         {services.length > 0 && (
           <>
             <label htmlFor="mw-service" className="mw-field-label">Support needed</label>

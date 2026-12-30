@@ -72,6 +72,23 @@ export async function searchPlaces(query: string, signal?: AbortSignal): Promise
   }
 }
 
+/** Providers are suggested up to this far from the person: 20 miles. Mirrors MATCH_RADIUS_KM in the API (services/nearby.ts). */
+export const NEARBY_RADIUS_KM = 20 * 1.609344;
+export const NEARBY_LABEL = '20 miles (32 km)';
+
+/**
+ * The place meant by typed text or a link ("Parramatta", "2150", "Richmond, VIC 3121"), or null when nothing has exactly that name.
+ * It never guesses at a near spelling: the person picks from the suggestions instead.
+ */
+export async function resolvePlace(text: string, state?: string): Promise<PlaceSuggestion | null> {
+  const name = text.split(',')[0].trim().toLowerCase();
+  const inText = text.match(/\b(NSW|VIC|QLD|SA|WA|TAS|ACT|NT)\b/i)?.[1];
+  const wanted = (state || inText || '').toUpperCase();
+  const items = await searchPlaces(wanted && !inText ? `${text}, ${wanted}` : text);
+  return items.find((p) => p.lat != null && p.lng != null
+    && (p.suburb.toLowerCase() === name || p.postcode === name) && (!wanted || p.state === wanted)) ?? null;
+}
+
 /**
  * Postcode for a point — looked up once for the suburb actually picked,
  * rather than for every row on every keystroke.

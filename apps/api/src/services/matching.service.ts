@@ -1,5 +1,7 @@
 import type { LeadDoc } from '../models/Lead.js';
 import type { ProviderDoc } from '../models/Provider.js';
+import { categoryForNeed } from './needCategory.js';
+import { MATCH_RADIUS_KM, distanceKm } from './nearby.js';
 
 // Weighted match scoring between a lead (participant request) and a
 // provider. No existing matching algorithm was found anywhere in
@@ -60,12 +62,22 @@ function scoreFunding(lead: LeadDoc, provider: ProviderDoc): { score: number; ma
 // providers aren't all zeroed on the heaviest-weighted factor.
 const SERVICE_NOT_SURE = 'not sure yet';
 
+/**
+ * Whether the provider delivers the support asked for; null when the request does not say which support. A person who did not
+ * choose one but asked from a service page (or a search for a support) is matched on that, by support category.
+ */
+function deliversSupport(lead: LeadDoc, provider: ProviderDoc): boolean | null {
+  const groups = provider.registrationGroups ?? [];
+  const need = (lead.need ?? '').trim().toLowerCase();
+  if (need && need !== SERVICE_NOT_SURE) return groups.some((g) => g.trim().toLowerCase() === need);
+  const category = categoryForNeed(lead.serviceContext);
+  return category ? groups.some((g) => categoryForNeed(g) === category) : null;
+}
+
 function scoreService(lead: LeadDoc, provider: ProviderDoc): { score: number; matched: boolean } {
-  if ((lead.need ?? '').trim().toLowerCase() === SERVICE_NOT_SURE) return { score: 50, matched: false };
-  const matched = (provider.registrationGroups ?? []).some(
-    (g) => g.toLowerCase() === lead.need.toLowerCase()
-  );
-  return { score: matched ? 100 : 0, matched };
+  const delivers = deliversSupport(lead, provider);
+  if (delivers === null) return { score: 50, matched: false };
+  return { score: delivers ? 100 : 0, matched: delivers };
 }
 
 function scoreCondition(lead: LeadDoc, provider: ProviderDoc) {
@@ -78,15 +90,6 @@ function scoreCondition(lead: LeadDoc, provider: ProviderDoc) {
   // about.
   const score = required.length === 0 ? 100 : Math.round((matchedConditions.length / required.length) * 100);
   return { score, matchedCount: matchedConditions.length, requiredCount: required.length, matchedConditions };
-}
-
-// Great-circle distance in km between two [lng, lat] points.
-function distanceKm(a: [number, number], b: [number, number]): number {
-  const rad = (d: number) => (d * Math.PI) / 180;
-  const dLat = rad(b[1] - a[1]);
-  const dLng = rad(b[0] - a[0]);
-  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a[1])) * Math.cos(rad(b[1])) * Math.sin(dLng / 2) ** 2;
-  return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
 /** A real point, or null. A provider that was never placed on the map is stored as [0, 0]. */
@@ -121,9 +124,10 @@ function scoreLocation(lead: LeadDoc, provider: ProviderDoc): { score: number; m
   // still real signal, just weaker than an exact suburb match. Distance
   // is measured between the lead's geocoded point and the provider's
   // real coordinates; lead.distanceKm (a field nothing in the app ever
-  // populated) is kept only as a fallback.
+  // populated) is kept only as a fallback. However far a provider says it
+  // travels, a suburb it does not list must be within 20 miles of its base.
   const km = kmBetween(lead, provider) ?? lead.distanceKm;
-  if (provider.travelRadiusKm && km != null && km <= provider.travelRadiusKm) {
+  if (provider.travelRadiusKm && km != null && km <= Math.min(provider.travelRadiusKm, MATCH_RADIUS_KM)) {
     return { score: 60, matched: false };
   }
   return { score: 0, matched: false };
@@ -152,9 +156,8 @@ function acceptsFunding(lead: LeadDoc, provider: ProviderDoc): boolean {
 }
 
 function checkEligibility(lead: LeadDoc, provider: ProviderDoc, locationScore: number): MatchBreakdown['eligibility'] {
-  const need = (lead.need ?? '').trim().toLowerCase();
   return {
-    service: !need || need === SERVICE_NOT_SURE || (provider.registrationGroups ?? []).some((g) => g.toLowerCase() === need),
+    service: deliversSupport(lead, provider) !== false,
     funding: acceptsFunding(lead, provider),
     registration: lead.funding !== 'NDIA-managed' || provider.attestation?.registrationStatus === 'registered',
     area: locationScore > 0,

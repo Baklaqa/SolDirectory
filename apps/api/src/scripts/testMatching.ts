@@ -33,6 +33,19 @@ check(ok(lead(), provider({ serviceSuburbStates: [], location: { coordinates: [0
 check(ok(lead(), provider({ serviceSuburbs: ['Yagoona'], serviceSuburbStates: [], travelRadiusKm: 20 })), 'told: inside the travel radius');
 check(!ok(lead(), provider({ serviceSuburbs: ['Penrith'], location: { coordinates: [150.69, -33.75] }, travelRadiusKm: 5 })), 'not told: outside the area');
 
+// 20 miles is about 32.2 km. One degree of latitude is about 111.2 km.
+const north = (km: number) => [BANKSTOWN[0], BANKSTOWN[1] + km / 111.195];
+const elsewhere = (km: number, travelRadiusKm?: number) => provider({ serviceSuburbs: ['Elsewhere'], serviceSuburbStates: [], location: { coordinates: north(km) }, travelRadiusKm });
+check(ok(lead(), elsewhere(31, 50)), 'told: 31 km away, travels 50 km');
+check(!ok(lead(), elsewhere(34, 50)), 'not told: beyond 20 miles, even though it travels 50 km');
+check(!ok(lead(), elsewhere(15, 10)), 'not told: within 20 miles but further than it travels');
+check(!ok(lead(), provider({ registrationGroups: ['Transport'], travelRadiusKm: 20 })), 'not told: next door but a different support');
+check(ok(lead(), provider({ location: { coordinates: north(60) } })), 'told: based further away but lists the suburb');
+const fromPage = (serviceContext: string) => lead({ need: 'Not sure yet', serviceContext });
+check(!ok(fromPage('Personal Care'), provider({ registrationGroups: ['Transport'] })), 'not told: asked from the personal care page, provider only does transport');
+check(ok(fromPage('Personal Care'), provider()), 'told: asked from the personal care page, provider does personal care');
+check(ok(fromPage('Something else'), provider({ registrationGroups: ['Transport'] })), 'service page that fits no support rules nobody out');
+
 const m = (id: string, km: number | null) => ({ result: { providerId: id, distanceKm: km, score: 80 } as any });
 const order = orderForNotice([m('far', 40), m('recent', 2), m('unknown', null), m('waiting', 7)], new Map([['recent', 5000], ['waiting', 100]])).map((x) => x.result.providerId);
 check(order.join() === 'waiting,recent,far,unknown', `nearest first, then whoever has waited longest (${order.join()})`);

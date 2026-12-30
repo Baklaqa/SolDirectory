@@ -2,8 +2,8 @@ import { unslugify } from '../data/slugHelpers';
 
 /**
  * The service a visitor was looking at when they opened the "Get matched" form, taken from the page they are on
- * (e.g. /services/personal-care -> "Personal Care"). The form no longer asks for the service, so this is how the
- * site still learns it. It is only used to decide which businesses hear about the enquiry, never for matching.
+ * (e.g. /services/personal-care -> "Personal Care"). Choosing a support on the form is optional, so when none
+ * is chosen the request is matched on this instead.
  */
 export function serviceContextFromPath(pathname: string): string | undefined {
   const match = pathname.match(/^\/services\/([a-z0-9-]+)/i);

@@ -5,8 +5,8 @@ import { PublicHeader, PublicFooter } from './PublicLayout';
 import Combobox, { type ComboItem } from '../../components/ui/Combobox';
 import { listPublicProviders, type PublicProviderRow } from '../../api/providerResources';
 import { listActiveServices } from '../../api/serviceCatalogue';
-import { searchPlaces, formatPlace, placeSearchEnabled, type PlaceSuggestion } from '../../lib/places';
-import { useMatchModal } from '../../context/MatchModalContext';
+import { searchPlaces, resolvePlace, formatPlace, placeSearchEnabled, NEARBY_LABEL, NEARBY_RADIUS_KM, type PlaceSuggestion } from '../../lib/places';
+import { useMatchModal, type MatchPrefill } from '../../context/MatchModalContext';
 import { searchRegister, getRegisterHub, type RegisterListItem } from '../../api/registerApi';
 import { categoryForService, KIND_BY_TYPE, type RegisterType } from '../../lib/registerMeta';
 import { slugify } from '../../lib/slugify';
@@ -21,12 +21,11 @@ import './Directory.css';
 import './register/register.css';
 
 const PAGE_SIZE = 24;
-// "Near a suburb" search radius. Wide enough to catch providers based in
-// neighbouring suburbs who travel to the area; providers that list the
-// suburb by name are always included regardless.
-const NEARBY_RADIUS_KM = 25;
-
-interface Place { label: string; suburb: string; lat: number | null; lng: number | null; state?: string }
+interface Place {
+  label: string; suburb: string; lat: number | null; lng: number | null; state?: string; postcode?: string;
+  /** Typed text or a link that we looked for on the map and could not find. */
+  notFound?: boolean;
+}
 
 const STATUS_STYLE: Record<string, { label: string; tone: 'ok' | 'limited' | 'wait' | 'closed' }> = {
   'Open to referrals': { label: 'Accepting referrals', tone: 'ok' },
@@ -74,7 +73,7 @@ export default function Directory() {
   const [service, setService] = useState(params.get('service') ?? '');
   const [serviceText, setServiceText] = useState(service);
   const initialSuburb = params.get('suburb') ?? '';
-  const [place, setPlace] = useState<Place | null>(initialSuburb ? { label: initialSuburb, suburb: initialSuburb, lat: null, lng: null } : null);
+  const [place, setPlace] = useState<Place | null>(initialSuburb ? { label: initialSuburb, suburb: initialSuburb, lat: null, lng: null, state: params.get('state')?.toUpperCase() || undefined } : null);
   const [placeText, setPlaceText] = useState(initialSuburb);
   const initialNameQuery = params.get('q') ?? '';
   const [nameText, setNameText] = useState(initialNameQuery);
@@ -150,12 +149,29 @@ export default function Directory() {
     return () => { controller.abort(); clearTimeout(t); };
   }, [placeText, place]);
 
+  // A place that was typed, or came from a link, has a name but no position yet. Find it first: searching without a position
+  // cannot tell what is nearby.
+  const placePending = !!place && place.lat == null && !place.notFound && placeSearchEnabled;
+  useEffect(() => {
+    if (!place || !placePending) return;
+    let alive = true;
+    resolvePlace(place.label, place.state).then((found) => {
+      if (!alive) return;
+      if (!found) { setPlace({ ...place, notFound: true }); return; }
+      const label = formatPlace(found);
+      setPlace({ label, suburb: found.suburb, lat: found.lat, lng: found.lng, state: found.state, postcode: found.postcode });
+      setPlaceText((typed) => (typed === place.label ? label : typed));
+    });
+    return () => { alive = false; };
+  }, [place, placePending]);
+
   // Keep the URL shareable / bookmarkable — including which page, so a
   // link to "page 3 of personal care in Parramatta" reopens on page 3.
   useEffect(() => {
     const next = new URLSearchParams();
     if (service) next.set('service', service);
     if (place?.suburb) next.set('suburb', place.suburb);
+    if (place?.suburb && place.state) next.set('state', place.state);
     if (nameQuery) next.set('q', nameQuery);
     if (page > 1) next.set('page', String(page));
     setParams(next, { replace: true });
@@ -166,6 +182,7 @@ export default function Directory() {
     return {
       service: service || undefined,
       suburb: place?.suburb || undefined,
+      state: place?.state,
       // With coordinates, providers based nearby count too, not only ones
       // that list this exact suburb by name.
       ...(place?.lat != null && place?.lng != null ? { lat: place.lat, lng: place.lng, radiusKm: NEARBY_RADIUS_KM } : {}),
@@ -181,6 +198,7 @@ export default function Directory() {
     const id = ++requestId.current;
     setLoading(true);
     setError('');
+    if (placePending) return;
     listPublicProviders(searchArgs(1))
       .then((res) => {
         if (id !== requestId.current) return;
@@ -250,18 +268,19 @@ export default function Directory() {
     return () => { alive = false; };
   }, []);
 
-  // The register only has a fixed set of canonical support categories, and
-  // suburb filtering needs a known state — so the shared search box maps
-  // onto it on a best-effort basis rather than an exact filter.
+  // The register only has a fixed set of canonical support categories. A support that is none of them
+  // has no register results; it must never fall back to showing every listing.
   const regCategory = service ? categoryForService(service) : undefined;
   const regState = place?.state;
-  const regSuburbSlug = regState && place?.suburb ? slugify(place.suburb) : undefined;
+  const regSuburbSlug = place?.suburb ? slugify(place.suburb) : undefined;
+  const regServiceUnknown = !!service && !regCategory;
 
   function regSearchArgs(pageNumber: number) {
     return {
       type: registerType,
       state: regState,
       suburb: regSuburbSlug,
+      ...(place ? { radiusKm: NEARBY_RADIUS_KM, lat: place.lat ?? undefined, lng: place.lng ?? undefined } : {}),
       category: regCategory,
       q: nameQuery || undefined,
       page: pageNumber,
@@ -273,6 +292,8 @@ export default function Directory() {
     const id = ++registerRequestId.current;
     setRegLoading(true);
     setRegError('');
+    if (placePending) return;
+    if (regServiceUnknown) { setRegResults([]); setRegTotal(0); setRegPage(1); setRegLoading(false); return; }
     searchRegister(regSearchArgs(1))
       .then((res) => {
         if (id !== registerRequestId.current) return;
@@ -324,6 +345,15 @@ export default function Directory() {
   }
 
   const anyFilter = !!(service || place || nameQuery);
+  const matchedText = place ? ` within ${NEARBY_LABEL} of ${place.suburb}` : anyFilter ? ' matching your search' : '';
+  // "Get matched" starts from this search, so the request asks for the same support in the same place.
+  const prefill: MatchPrefill = {
+    service: service || undefined,
+    ...(place && !place.notFound ? {
+      location: place.label, suburb: place.suburb, state: place.state ?? '', postcode: place.postcode ?? '',
+      lat: place.lat == null ? '' : String(place.lat), lng: place.lng == null ? '' : String(place.lng),
+    } : {}),
+  };
 
   async function createAlert(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -399,7 +429,7 @@ export default function Directory() {
                 const s = placeItems.find((p) => p.id === item.key);
                 if (!s) return;
                 const label = formatPlace(s);
-                setPlace({ label, suburb: s.suburb, lat: s.lat, lng: s.lng, state: s.state });
+                setPlace({ label, suburb: s.suburb, lat: s.lat, lng: s.lng, state: s.state, postcode: s.postcode });
                 setPlaceText(label);
               }}
               // Enter on typed text (no suggestion chosen) searches that suburb by name.
@@ -491,8 +521,8 @@ export default function Directory() {
                 : error || total === 0
                   ? ''
                   : total <= PAGE_SIZE
-                    ? `${total.toLocaleString('en-AU')} ${total === 1 ? 'provider' : 'providers'}${anyFilter ? ' match your search' : ' listed'}`
-                    : `Showing ${((page - 1) * PAGE_SIZE + 1).toLocaleString('en-AU')}–${Math.min(page * PAGE_SIZE, total).toLocaleString('en-AU')} of ${total.toLocaleString('en-AU')} providers${anyFilter ? ' matching your search' : ''}`}
+                    ? `${total.toLocaleString('en-AU')} ${total === 1 ? 'provider' : 'providers'}${matchedText || ' listed'}`
+                    : `Showing ${((page - 1) * PAGE_SIZE + 1).toLocaleString('en-AU')}–${Math.min(page * PAGE_SIZE, total).toLocaleString('en-AU')} of ${total.toLocaleString('en-AU')} providers${matchedText}`}
             </div>
             <p className="dir-ranking-note">
               Members taking new people appear first, then other members, each in alphabetical order. Paying never changes the order.{' '}
@@ -538,7 +568,7 @@ export default function Directory() {
                     </p>
 
                     {p.slug && <Link className="dir-card-cta" to={`/directory/${p.slug}`}>View profile →</Link>}
-                    <button type="button" className="dir-card-cta" onClick={() => openMatchModal()}>
+                    <button type="button" className="dir-card-cta" onClick={() => openMatchModal({ prefill })}>
                       Get matched with providers like this →
                     </button>
                   </li>
@@ -559,8 +589,8 @@ export default function Directory() {
               : regError || regTotal === 0
                 ? ''
                 : regTotal <= PAGE_SIZE
-                  ? `${formatCount(regTotal)} ${regTotal === 1 ? 'listing' : 'listings'}${anyFilter ? ' match your search' : ''}`
-                  : `Showing ${formatCount((regPage - 1) * PAGE_SIZE + 1)}–${formatCount(Math.min(regPage * PAGE_SIZE, regTotal))} of ${formatCount(regTotal)} listings${anyFilter ? ' matching your search' : ''}`}
+                  ? `${formatCount(regTotal)} ${regTotal === 1 ? 'listing' : 'listings'}${matchedText}`
+                  : `Showing ${formatCount((regPage - 1) * PAGE_SIZE + 1)}–${formatCount(Math.min(regPage * PAGE_SIZE, regTotal))} of ${formatCount(regTotal)} listings${matchedText}`}
           </div>
 
           {regError && (
@@ -573,12 +603,14 @@ export default function Directory() {
           {!regError && !regLoading && regResults.length === 0 && (
             <div className="dir-empty">
               <h2>No {KIND_BY_TYPE[registerType].plain} register listings match this search</h2>
-              <p>Try removing a filter, or browse the full <Link to={registerPathFor(registerType)}>{KIND_BY_TYPE[registerType].plain} register</Link>.</p>
+              <p>{place?.notFound
+                ? `We could not find “${place.label}” on the map. Check the spelling and choose your suburb from the list. `
+                : place ? `We only show providers within ${NEARBY_LABEL} of the place you choose${service ? ' that list this support' : ''}. ` : ''}Try removing a filter, or browse the full <Link to={registerPathFor(registerType)}>{KIND_BY_TYPE[registerType].plain} register</Link>.</p>
             </div>
           )}
 
           <ul className={`dir-grid${regPageLoading ? ' dir-grid-loading' : ''}`} aria-busy={regPageLoading}>
-            {regResults.map((item) => <RegisterCard key={`${item.type}-${item.slug}`} item={item} matchedCategory={regCategory} />)}
+            {regResults.map((item) => <RegisterCard key={`${item.type}-${item.slug}`} item={item} matchedCategory={regCategory} prefill={prefill} />)}
           </ul>
 
           {!regLoading && !regError && regTotal > PAGE_SIZE && (
@@ -603,7 +635,7 @@ export default function Directory() {
             <strong>Need assistance identifying provider options?</strong> Submit your location, timeframe and funding
             information so relevant providers can assess your enquiry. There is no cost to submit a request.
           </p>
-          <button type="button" className="btn-gradient" onClick={() => openMatchModal()}>Submit an enquiry →</button>
+          <button type="button" className="btn-gradient" onClick={() => openMatchModal({ prefill })}>Submit an enquiry →</button>
         </div>
       </section>
       </main>

@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom';
 import Avatar from '../../../components/ui/Avatar';
 import type { RegisterListItem } from '../../../api/registerApi';
 import { KIND_BY_TYPE, areaLabel, registerPath, stateByCode } from '../../../lib/registerMeta';
-import { useMatchModal } from '../../../context/MatchModalContext';
+import { useMatchModal, type MatchPrefill } from '../../../context/MatchModalContext';
 import '../Directory.css';
 import './register.css';
 
 /** One listing in a results grid. Links to the listing's own page. */
-export default function RegisterCard({ item, matchedCategory }: { item: RegisterListItem; matchedCategory?: string }) {
+export default function RegisterCard({ item, matchedCategory, prefill }: { item: RegisterListItem; matchedCategory?: string; prefill?: MatchPrefill }) {
   const kind = KIND_BY_TYPE[item.type];
   const { openMatchModal } = useMatchModal();
   const [showAllSupports, setShowAllSupports] = useState(false);
@@ -69,6 +69,13 @@ export default function RegisterCard({ item, matchedCategory }: { item: Register
       })()}
 
       <div className="dir-areas reg-card-areas">
+        {item.nearestArea && (
+          <p className="reg-card-nearest">
+            {item.nearestArea.exact
+              ? <>Lists <strong>{item.nearestArea.suburb}</strong> as a service area</>
+              : <>Nearest listed area: <strong>{item.nearestArea.suburb}</strong>, {item.nearestArea.km < 1 ? 'less than 1' : `about ${item.nearestArea.km}`} km away</>}
+          </p>
+        )}
         <span className="reg-card-areas-label">Listed for</span>
         {item.areas.length > 0 ? (
           <div className="reg-card-area-links">
@@ -98,7 +105,7 @@ export default function RegisterCard({ item, matchedCategory }: { item: Register
       <p className="reg-card-contact-note">Phone and email are not displayed. Send a free request so suitable providers can respond through SolDirectory.</p>
 
       <div className="reg-card-actions">
-        <button type="button" className="btn-gradient reg-card-match" onClick={() => openMatchModal()}>Get matched, free</button>
+        <button type="button" className="btn-gradient reg-card-match" onClick={() => openMatchModal({ prefill })}>Get matched, free</button>
         <Link className="dir-card-cta reg-card-link" to={registerPath(kind, item.slug)}>View register listing →</Link>
       </div>
     </li>

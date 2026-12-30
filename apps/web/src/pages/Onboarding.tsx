@@ -425,7 +425,8 @@ export default function Onboarding() {
                   <div className="ob-field-grid">
                     <div className="ob-field">
                       <label className="ob-field-label" htmlFor="ob-radius">Travel radius (km)</label>
-                      <input id="ob-radius" type="number" className="ob-input" value={travelRadiusKm} onChange={(e) => setTravelRadiusKm(Number(e.target.value))} />
+                      <input id="ob-radius" type="number" className="ob-input" value={travelRadiusKm} onChange={(e) => setTravelRadiusKm(Number(e.target.value))} aria-describedby="ob-radius-help" />
+                      <p className="ob-field-helper" id="ob-radius-help">For suburbs you have not listed, requests reach you up to 32 km (20 miles) from your base.</p>
                     </div>
                     <div className="ob-field">
                       <label className="ob-field-label" htmlFor="ob-capacity">Weekly capacity (hours)</label>
