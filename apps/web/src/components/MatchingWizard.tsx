@@ -6,14 +6,16 @@ import { serviceContextFromPath } from '../lib/serviceContext';
 import { hasConsent, MATCH_DRAFT_KEY, openConsentSettings, removeOldMatchDrafts, useConsent } from '../lib/consent';
 import { legalDocBySlug } from '@soldirectory/topic-content';
 import { listActiveServices } from '../api/serviceCatalogue';
+import Combobox from './ui/Combobox';
+import { findSupports } from '../lib/supportWords';
 import './MatchingWizard.css';
 
 /**
  * "Get matched" wizard — one question per screen, modelled on the Carevo
- * flow: who → what support → where → how soon → funding → (plan management) →
+ * flow: who → what support and where → how soon → funding → (plan management) →
  * contact details. Design rules this component follows:
  *
- *  - Every step says where you are ("Step 3 of 9 · Support needed") and,
+ *  - Every step says where you are ("Step 2 of 11 · Support and location") and,
  *    on desktop, the sidebar lists the whole journey plus what happens next.
  *  - The Back / Continue bar is pinned to the bottom of the popup and only
  *    the question area scrolls, so Continue is never below the fold no
@@ -61,16 +63,16 @@ const EMPTY_FORM: MatchFormData = {
   hoursPerWeek: '', language: '', workerGender: '', cultural: '',
 };
 
-type StepId = 'careFor' | 'service' | 'location' | 'timeframe' | 'funding' | 'planManagement' | 'preferences' | 'notice' | 'email' | 'phone' | 'name' | 'additionalDetails';
+type StepId = 'careFor' | 'location' | 'timeframe' | 'funding' | 'planManagement' | 'preferences' | 'notice' | 'email' | 'phone' | 'name' | 'additionalDetails';
 type Phase = 'wizard' | 'review' | 'success';
 
 const STEP_LABELS: Record<StepId, string> = {
-  careFor: 'Who it’s for', service: 'Support needed', location: 'Location', timeframe: 'Timing', funding: 'Funding',
+  careFor: 'Who it’s for', location: 'Support and location', timeframe: 'Timing', funding: 'Funding',
   planManagement: 'Plan management', preferences: 'Preferences', notice: 'How we use your details', email: 'Email', phone: 'Phone', name: 'Your name', additionalDetails: 'Anything else',
 };
 
 function getSteps(funding: string): StepId[] {
-  const base: StepId[] = ['careFor', 'service', 'location', 'timeframe', 'funding'];
+  const base: StepId[] = ['careFor', 'location', 'timeframe', 'funding'];
   if (funding === 'NDIS') base.push('planManagement');
   // The collection notice comes immediately before the contact details step (APP 5).
   return [...base, 'preferences', 'notice', 'email', 'phone', 'name', 'additionalDetails'];
@@ -209,7 +211,7 @@ export default function MatchingWizard() {
     } catch { /* private browsing / storage full — resuming just won't work, not fatal */ }
   }, [isOpen, form, draftId, stepIndex, phase]);
 
-  // The supports providers list, offered on the "Support needed" step.
+  // The supports providers list, suggested as the person types what help is needed.
   const [serviceNames, setServiceNames] = useState<string[]>([]);
   useEffect(() => {
     if (!isOpen || serviceNames.length > 0) return;
@@ -331,9 +333,9 @@ export default function MatchingWizard() {
       return '';
     }
     const v = form[id as keyof MatchFormData] as string;
+    if (id === 'location' && !form.service) return 'Choose the help needed from the suggestions, or tick “I’m not sure yet”.';
     if (id === 'location' && !v.trim()) return 'Enter a suburb or postcode so we know where to look.';
     if (id === 'careFor' && !v) return 'Choose who this is for.';
-    if (id === 'service' && !v) return 'Choose the support needed. “Not sure yet” is a fine answer.';
     if (id === 'timeframe' && !v) return 'Choose a timeframe.';
     if (id === 'funding' && !v) return 'Choose a funding type. “Not Sure” is a fine answer.';
     if (id === 'planManagement' && !v) return 'Choose an option. “Not Sure” is fine.';
@@ -511,7 +513,7 @@ export default function MatchingWizard() {
 
                 <div className="mw-review-list">
                   <ReviewRow label="Who the support is for" value={labelFor(CARE_FOR_OPTIONS, form.careFor)} onEdit={() => editField('careFor')} />
-                  <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('service')} />
+                  <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('location')} />
                   <ReviewRow label="Location" value={form.location} onEdit={() => editField('location')} />
                   <ReviewRow label="Timeframe" value={labelFor(TIMEFRAME_OPTIONS, form.timeframe)} onEdit={() => editField('timeframe')} />
                   <ReviewRow label="Funding" value={labelFor(FUNDING_OPTIONS, form.funding)} onEdit={() => editField('funding')} />
@@ -703,7 +705,6 @@ function LocationInput({ value, onType, onSelect }: {
         placeholder="Search suburb or postcode"
         aria-label="Suburb or postcode"
         autoComplete="off"
-        autoFocus
         role="combobox"
         aria-expanded={showList}
         aria-autocomplete="list"
@@ -730,6 +731,42 @@ function LocationInput({ value, onType, onSelect }: {
         </ul>
       )}
       {noResults && <p className="mw-hint mw-hint-floating">No matching suburb found. Check the spelling, or try a postcode.</p>}
+    </div>
+  );
+}
+
+/**
+ * "What help is needed?": the person types it in their own words and picks a suggestion ("shower" finds Personal care),
+ * or ticks "I'm not sure yet". One of the two is required, because requests are matched on it.
+ */
+function SupportInput({ services, value, onChange }: { services: string[]; value: string; onChange: (service: string) => void }) {
+  const notSure = value === SERVICE_NOT_SURE;
+  const [text, setText] = useState(notSure ? '' : value);
+  const items = useMemo(() => findSupports(text, services), [text, services]);
+
+  function choose(name: string) { setText(name); onChange(name); }
+
+  return (
+    <div className="mw-support">
+      <Combobox
+        label="Help needed"
+        value={text}
+        placeholder="For example: cleaning, showering, transport"
+        icon={<IconSearch />}
+        items={items}
+        onInputChange={(typed) => {
+          setText(typed);
+          onChange(services.find((name) => name.toLowerCase() === typed.trim().toLowerCase()) ?? '');
+        }}
+        onSelect={(item) => choose(item.key)}
+        onEnterText={() => { if (items[0]) choose(items[0].key); }}
+        onClear={() => choose('')}
+        emptyText="We don’t have a match for that. Tick “I’m not sure yet” and describe it at the end of the form."
+      />
+      <label className="mw-not-sure">
+        <input type="checkbox" checked={notSure} onChange={(e) => { setText(''); onChange(e.target.checked ? SERVICE_NOT_SURE : ''); }} />
+        <span>I’m not sure yet</span>
+      </label>
     </div>
   );
 }
@@ -883,26 +920,13 @@ function WizardStep({
     );
   }
 
-  if (stepId === 'service') {
-    const options: Option[] = [
-      ...services.map((name) => ({ value: name, label: name, icon: <IconSupport /> })),
-      { value: SERVICE_NOT_SURE, label: 'Not Sure Yet', icon: <IconHelp /> },
-    ];
-    return (
-      <>
-        <Heading headingRef={headingRef}>What support is needed?</Heading>
-        <p className="mw-supporting">Choose the main one. If you don’t know, “Not Sure Yet” is fine.</p>
-        <OptionGrid options={options} value={form.service} onChange={(v) => set('service', v)} labelledBy="mw-heading" columns={3} />
-        {err}
-      </>
-    );
-  }
-
   if (stepId === 'location') {
     return (
       <>
-        <Heading headingRef={headingRef}>Where do you need care?</Heading>
-        <p className="mw-supporting">We’ll match you with providers in that area.</p>
+        <Heading headingRef={headingRef}>What help is needed, and where?</Heading>
+        <p className="mw-supporting">We’ll look for providers who offer it in that area.</p>
+        <SupportInput services={services} value={form.service} onChange={(v) => set('service', v)} />
+        <p className="mw-field-label">Suburb or postcode</p>
         <LocationInput
           value={form.location}
           // Typing again invalidates any earlier pick, so the structured

@@ -1,8 +1,8 @@
 import { useSyncExternalStore } from 'react';
 
 /** Where the unfinished "Get matched" form is saved. The number goes up when the steps change, because a saved step position would then be wrong. */
-export const MATCH_DRAFT_KEY = 'mw_draft_v5';
-const OLD_MATCH_DRAFT_KEYS = ['mw_draft', 'mw_draft_v2', 'mw_draft_v3', 'mw_draft_v4'];
+export const MATCH_DRAFT_KEY = 'mw_draft_v6';
+const OLD_MATCH_DRAFT_KEYS = ['mw_draft', 'mw_draft_v2', 'mw_draft_v3', 'mw_draft_v4', 'mw_draft_v5'];
 export const removeOldMatchDrafts = () => OLD_MATCH_DRAFT_KEYS.forEach((key) => localStorage.removeItem(key));
 
 /**

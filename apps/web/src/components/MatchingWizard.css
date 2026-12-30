@@ -98,6 +98,13 @@
 .mw-input-icon-wrap > svg { position: absolute; left: 16px; top: 27px; transform: translateY(-50%); pointer-events: none; }
 .mw-input-icon { padding-left: 46px; }
 
+/* "Help needed": type it, or tick "I'm not sure yet". */
+.mw-support { margin: 0 0 22px; }
+.mw-support .cbx-input { height: 54px; font-size: 16px; }
+.mw-support .cbx-option-hint { flex: 0 1 auto; font-weight: 500; text-align: right; }
+.mw-not-sure { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-top: 4px; font-size: 15px; cursor: pointer; }
+.mw-not-sure input { width: 20px; height: 20px; margin: 0; accent-color: #1769E0; }
+
 /* Suburb suggestions — "Suburb (postcode)  STATE", inline under the field. */
 .mw-suggestions {
   margin: 8px 0 0; padding: 4px; list-style: none; background: #fff; color: var(--color-text);
