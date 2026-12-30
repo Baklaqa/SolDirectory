@@ -1,5 +1,10 @@
 import { useSyncExternalStore } from 'react';
 
+/** Where the unfinished "Get matched" form is saved. The number goes up when the steps change, because a saved step position would then be wrong. */
+export const MATCH_DRAFT_KEY = 'mw_draft_v5';
+const OLD_MATCH_DRAFT_KEYS = ['mw_draft', 'mw_draft_v2', 'mw_draft_v3', 'mw_draft_v4'];
+export const removeOldMatchDrafts = () => OLD_MATCH_DRAFT_KEYS.forEach((key) => localStorage.removeItem(key));
+
 /**
  * The visitor's privacy choices, kept in this browser only.
  *
@@ -56,7 +61,7 @@ export function setConsent(choices: { saveProgress: boolean; analytics: boolean 
     localStorage.setItem(KEY, JSON.stringify(next));
     localStorage.removeItem(LEGACY_KEY);
     // Withdrawing consent also removes what was stored under it.
-    if (!next.saveProgress) localStorage.removeItem('mw_draft_v2');
+    if (!next.saveProgress) { localStorage.removeItem(MATCH_DRAFT_KEY); removeOldMatchDrafts(); }
   } catch { /* private mode etc.: the choice still applies for this visit */ }
   listeners.forEach((l) => l());
 }

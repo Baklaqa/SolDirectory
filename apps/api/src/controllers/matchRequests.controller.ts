@@ -133,7 +133,7 @@ function mapFormToLeadFields(body: Record<string, unknown>) {
   const { location, suburb, state, postcode, careFor, timeframe, funding, planManagement, service, serviceContext, email, phone, name, additionalDetails, hoursPerWeek, language, workerGender, cultural } = body as Record<string, string | undefined>;
   return {
     need: service?.trim() || SERVICE_NOT_SURE,
-    // The service page the visitor opened the form from, if any. Matching uses it when no support was chosen.
+    // The service page the visitor opened the form from, if any. Matching uses it when the answer to the support question was "Not sure yet".
     serviceContext: serviceContext?.trim().slice(0, 80) || undefined,
     fundingType: funding,
     funding: funding === 'NDIS' ? PLAN_MANAGEMENT_TO_FUNDING[planManagement ?? ''] : undefined,

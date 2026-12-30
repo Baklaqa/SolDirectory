@@ -3,14 +3,14 @@ import { useMatchModal } from '../context/MatchModalContext';
 import { ApiError } from '../api/client';
 import { searchPlaces, lookupPostcode, formatPlace, placeSearchEnabled, type PlaceSuggestion } from '../lib/places';
 import { serviceContextFromPath } from '../lib/serviceContext';
-import { hasConsent, openConsentSettings, useConsent } from '../lib/consent';
+import { hasConsent, MATCH_DRAFT_KEY, openConsentSettings, removeOldMatchDrafts, useConsent } from '../lib/consent';
 import { legalDocBySlug } from '@soldirectory/topic-content';
 import { listActiveServices } from '../api/serviceCatalogue';
 import './MatchingWizard.css';
 
 /**
  * "Get matched" wizard — one question per screen, modelled on the Carevo
- * flow: who → where → how soon → funding → (plan management) →
+ * flow: who → what support → where → how soon → funding → (plan management) →
  * contact details. Design rules this component follows:
  *
  *  - Every step says where you are ("Step 3 of 9 · Support needed") and,
@@ -56,27 +56,21 @@ const SERVICE_NOT_SURE = 'Not sure yet';
 
 const EMPTY_FORM: MatchFormData = {
   location: '', suburb: '', state: '', postcode: '', lat: '', lng: '',
-  // Not asked as its own step for now — sent as-is so matching still gets a value.
   service: '', careFor: '', timeframe: '', funding: '', planManagement: '',
   email: '', phone: '', name: '', additionalDetails: '',
   hoursPerWeek: '', language: '', workerGender: '', cultural: '',
 };
 
-// v4: the support question was removed, so an older saved draft's step index would
-// point at the wrong question. Old drafts are simply discarded.
-const DRAFT_STORAGE_KEY = 'mw_draft_v4';
-const LEGACY_DRAFT_KEY = 'mw_draft';
-
-type StepId = 'careFor' | 'location' | 'timeframe' | 'funding' | 'planManagement' | 'preferences' | 'notice' | 'email' | 'phone' | 'name' | 'additionalDetails';
+type StepId = 'careFor' | 'service' | 'location' | 'timeframe' | 'funding' | 'planManagement' | 'preferences' | 'notice' | 'email' | 'phone' | 'name' | 'additionalDetails';
 type Phase = 'wizard' | 'review' | 'success';
 
 const STEP_LABELS: Record<StepId, string> = {
-  careFor: 'Who it’s for', location: 'Location', timeframe: 'Timing', funding: 'Funding',
+  careFor: 'Who it’s for', service: 'Support needed', location: 'Location', timeframe: 'Timing', funding: 'Funding',
   planManagement: 'Plan management', preferences: 'Preferences', notice: 'How we use your details', email: 'Email', phone: 'Phone', name: 'Your name', additionalDetails: 'Anything else',
 };
 
 function getSteps(funding: string): StepId[] {
-  const base: StepId[] = ['careFor', 'location', 'timeframe', 'funding'];
+  const base: StepId[] = ['careFor', 'service', 'location', 'timeframe', 'funding'];
   if (funding === 'NDIS') base.push('planManagement');
   // The collection notice comes immediately before the contact details step (APP 5).
   return [...base, 'preferences', 'notice', 'email', 'phone', 'name', 'additionalDetails'];
@@ -183,9 +177,9 @@ export default function MatchingWizard() {
   useEffect(() => {
     if (!isOpen) return;
     try {
-      localStorage.removeItem(LEGACY_DRAFT_KEY);
+      removeOldMatchDrafts();
       if (!hasConsent('saveProgress')) return;
-      const saved = localStorage.getItem(DRAFT_STORAGE_KEY);
+      const saved = localStorage.getItem(MATCH_DRAFT_KEY);
       if (!saved) return;
       const parsed = JSON.parse(saved);
       if (parsed.form) {
@@ -211,11 +205,11 @@ export default function MatchingWizard() {
     if (!isOpen || phase === 'success') return;
     if (stepIndex === 0 && !Object.values(form).some((v) => v.trim() !== '')) return;
     try {
-      if (canSaveProgress) localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify({ form, draftId, stepIndex }));
+      if (canSaveProgress) localStorage.setItem(MATCH_DRAFT_KEY, JSON.stringify({ form, draftId, stepIndex }));
     } catch { /* private browsing / storage full — resuming just won't work, not fatal */ }
   }, [isOpen, form, draftId, stepIndex, phase]);
 
-  // The supports providers list, offered as the optional "Support needed" answer.
+  // The supports providers list, offered on the "Support needed" step.
   const [serviceNames, setServiceNames] = useState<string[]>([]);
   useEffect(() => {
     if (!isOpen || serviceNames.length > 0) return;
@@ -233,8 +227,8 @@ export default function MatchingWizard() {
         body: JSON.stringify({
           draftId,
           ...currentForm,
-          service: (currentForm.funding !== 'Aged Care' && currentForm.service.trim()) || SERVICE_NOT_SURE,
-          serviceContext: serviceContextFromPath(window.location.pathname) ?? (currentForm.service.trim() || undefined),
+          service: currentForm.service.trim() || SERVICE_NOT_SURE,
+          serviceContext: serviceContextFromPath(window.location.pathname),
           preferredProvider,
         }),
       });
@@ -325,7 +319,7 @@ export default function MatchingWizard() {
   // this point the draft is a finished Lead, not something to resume.
   function clearPersistedDraft() {
     setDraftId(null);
-    try { localStorage.removeItem(DRAFT_STORAGE_KEY); } catch { /* ignore */ }
+    try { localStorage.removeItem(MATCH_DRAFT_KEY); } catch { /* ignore */ }
   }
 
   function validateStep(id: StepId): string {
@@ -339,6 +333,7 @@ export default function MatchingWizard() {
     const v = form[id as keyof MatchFormData] as string;
     if (id === 'location' && !v.trim()) return 'Enter a suburb or postcode so we know where to look.';
     if (id === 'careFor' && !v) return 'Choose who this is for.';
+    if (id === 'service' && !v) return 'Choose the support needed. “Not sure yet” is a fine answer.';
     if (id === 'timeframe' && !v) return 'Choose a timeframe.';
     if (id === 'funding' && !v) return 'Choose a funding type. “Not Sure” is a fine answer.';
     if (id === 'planManagement' && !v) return 'Choose an option. “Not Sure” is fine.';
@@ -398,9 +393,8 @@ export default function MatchingWizard() {
         body: JSON.stringify({
           draftId,
           ...form,
-          service: (form.funding !== 'Aged Care' && form.service.trim()) || SERVICE_NOT_SURE,
-          // Aged care requests have no list of supports to choose from, so a support they were searching for is sent this way.
-          serviceContext: serviceContextFromPath(window.location.pathname) ?? (form.service.trim() || undefined),
+          service: form.service.trim() || SERVICE_NOT_SURE,
+          serviceContext: serviceContextFromPath(window.location.pathname),
           preferredProvider,
           consent: {
             collection: consent.collection,
@@ -483,7 +477,7 @@ export default function MatchingWizard() {
                 <div key={currentStepId} className={`mw-step-body mw-anim-${direction}`}>
                   <WizardStep
                     stepId={currentStepId}
-                    services={form.funding === 'Aged Care' && !form.service ? [] : form.service && !serviceNames.includes(form.service) ? [form.service, ...serviceNames] : serviceNames}
+                    services={form.service && form.service !== SERVICE_NOT_SURE && !serviceNames.includes(form.service) ? [form.service, ...serviceNames] : serviceNames}
                     form={form}
                     set={set}
                     patch={patch}
@@ -517,14 +511,12 @@ export default function MatchingWizard() {
 
                 <div className="mw-review-list">
                   <ReviewRow label="Who the support is for" value={labelFor(CARE_FOR_OPTIONS, form.careFor)} onEdit={() => editField('careFor')} />
+                  <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('service')} />
                   <ReviewRow label="Location" value={form.location} onEdit={() => editField('location')} />
                   <ReviewRow label="Timeframe" value={labelFor(TIMEFRAME_OPTIONS, form.timeframe)} onEdit={() => editField('timeframe')} />
                   <ReviewRow label="Funding" value={labelFor(FUNDING_OPTIONS, form.funding)} onEdit={() => editField('funding')} />
                   {form.funding === 'NDIS' && (
                     <ReviewRow label="Plan management" value={labelFor(PLAN_OPTIONS, form.planManagement)} onEdit={() => editField('planManagement')} />
-                  )}
-                  {form.service && (
-                    <ReviewRow label="Support needed" value={form.service} onEdit={() => editField('preferences')} />
                   )}
                   <ReviewRow
                     label="Preferences"
@@ -847,16 +839,7 @@ function WizardStep({
     return (
       <>
         <Heading headingRef={headingRef}>Any preferences?</Heading>
-        <p className="mw-supporting">Optional. Choose a support and only providers who offer it are asked.</p>
-        {services.length > 0 && (
-          <>
-            <label htmlFor="mw-service" className="mw-field-label">Support needed</label>
-            <select id="mw-service" className="mw-input" value={form.service} onChange={(e) => set('service', e.target.value)}>
-              <option value="">Not sure yet</option>
-              {services.map((s) => <option key={s} value={s}>{s}</option>)}
-            </select>
-          </>
-        )}
+        <p className="mw-supporting">Optional. These help providers see whether they can be a good fit.</p>
         <label htmlFor="mw-hours" className="mw-field-label">Hours of support a week</label>
         <select id="mw-hours" className="mw-input" value={form.hoursPerWeek} onChange={(e) => set('hoursPerWeek', e.target.value)}>
           <option value="">Not sure</option>
@@ -895,6 +878,21 @@ function WizardStep({
         <Heading headingRef={headingRef}>Who is the care for?</Heading>
         <p className="mw-supporting">Tell us who you are arranging support for.</p>
         <OptionGrid options={CARE_FOR_OPTIONS} value={form.careFor} onChange={(v) => set('careFor', v)} labelledBy="mw-heading" columns={2} />
+        {err}
+      </>
+    );
+  }
+
+  if (stepId === 'service') {
+    const options: Option[] = [
+      ...services.map((name) => ({ value: name, label: name, icon: <IconSupport /> })),
+      { value: SERVICE_NOT_SURE, label: 'Not Sure Yet', icon: <IconHelp /> },
+    ];
+    return (
+      <>
+        <Heading headingRef={headingRef}>What support is needed?</Heading>
+        <p className="mw-supporting">Choose the main one. If you don’t know, “Not Sure Yet” is fine.</p>
+        <OptionGrid options={options} value={form.service} onChange={(v) => set('service', v)} labelledBy="mw-heading" columns={3} />
         {err}
       </>
     );
