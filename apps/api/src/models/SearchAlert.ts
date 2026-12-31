@@ -5,6 +5,10 @@ export interface SearchAlertDoc extends Document {
   alertKey: string;
   service?: string;
   suburb?: string;
+  state?: string;
+  /** The map point of the suburb, so the alert covers the same 20 miles as the search it was made from. */
+  lat?: number;
+  lng?: number;
   query?: string;
   status: 'pending' | 'active' | 'unsubscribed';
   verificationTokenHash?: string;
@@ -21,6 +25,9 @@ const schema = new Schema<SearchAlertDoc>(
     alertKey: { type: String, required: true, unique: true, index: true },
     service: String,
     suburb: String,
+    state: String,
+    lat: Number,
+    lng: Number,
     query: String,
     status: { type: String, enum: ['pending', 'active', 'unsubscribed'], default: 'pending', index: true },
     verificationTokenHash: { type: String, index: true, sparse: true },

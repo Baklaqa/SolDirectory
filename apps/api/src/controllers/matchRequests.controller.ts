@@ -396,7 +396,7 @@ export async function submitMatchRequest(req: Request, res: Response) {
       funding: [lead.fundingType, lead.planManagement].filter(Boolean).join(' · ') || undefined,
       provider: preferred?.name,
     },
-    browseUrl: `${siteUrl}/find-a-provider${lead.suburb ? `?suburb=${encodeURIComponent(lead.suburb)}` : ''}`,
+    browseUrl: `${siteUrl}/find-a-provider${lead.suburb ? `?suburb=${encodeURIComponent(lead.suburb)}${lead.state ? `&state=${encodeURIComponent(lead.state)}` : ''}` : ''}`,
   }).catch(() => {});
   // Tell whoever runs the site about every new enquiry, and loudly when nobody could be matched.
   if (preferred) {

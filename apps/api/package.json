@@ -37,6 +37,8 @@
     "test:request-summaries": "tsx src/scripts/testRequestSummaries.ts",
     "test:coordinator-page": "tsx src/scripts/testCoordinatorPage.ts",
     "test:lead-unlock": "tsx src/scripts/testLeadUnlockFlow.ts",
+    "remove:demo-workers": "tsx src/scripts/removeDemoWorkers.ts",
+    "check:request-emails": "tsx src/scripts/checkRequestEmails.ts",
     "test:matching": "tsx src/scripts/testMatching.ts",
     "test:nearby": "tsx src/scripts/testNearbySearch.ts",
     "test:provider-onboarding": "tsx src/scripts/testProviderOnboarding.ts",

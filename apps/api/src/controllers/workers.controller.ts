@@ -3,6 +3,7 @@ import type { AuthedRequest } from '../middleware/auth.middleware.js';
 import Worker, { MASKED_PROJECTION, UNLOCKED_PROJECTION, toMaskedShape, toUnlockedShape } from '../models/Worker.js';
 import ContactRequest from '../models/ContactRequest.js';
 import { logActivity } from '../models/AdminActivity.js';
+import { workerPlaceFilter } from '../services/nearby.js';
 import { EmailService } from '../services/email.service.js';
 import type { PaginatedResult, WorkerMasked, WorkerSearchQuery } from '@soldirectory/shared-types';
 
@@ -15,7 +16,6 @@ export async function listWorkers(req: AuthedRequest, res: Response) {
 
   const filter: Record<string, unknown> = { published: true };
   if (q.service) filter.services = q.service;
-  if (q.suburb) filter.suburb = q.suburb;
   if (q.language) filter.languages = q.language;
   if (q.gender) filter.gender = q.gender;
   if (q.condition) filter.conditionExperience = q.condition;
@@ -24,12 +24,8 @@ export async function listWorkers(req: AuthedRequest, res: Response) {
     filter.$or = [{ firstName: new RegExp(String(q.q), 'i') }, { services: new RegExp(String(q.q), 'i') }];
   }
 
-  if (q.lat && q.lng && q.radiusKm) {
-    const radiusRadians = Number(q.radiusKm) / 6378.1;
-    filter.location = {
-      $geoWithin: { $centerSphere: [[Number(q.lng), Number(q.lat)], radiusRadians] },
-    };
-  }
+  const byPlace = await workerPlaceFilter(req.query);
+  if (byPlace) filter.$and = [byPlace];
 
   // Real sort support — was entirely missing before. 'relevance' (the
   // default/unset case) intentionally does not set an explicit sort;

@@ -137,18 +137,18 @@ export function registerRequestedNoticeTemplate(input: { listingName: string; su
   return { subject: 'A person has asked SolDirectory to send you their request', html };
 }
 
-export function registerLeadNoticeTemplate(input: { listingName: string; category?: string; suburb: string; radiusKm?: number; listingUrl: string; joinUrl?: string; unsubscribeUrl: string }): Email {
+export function registerLeadNoticeTemplate(input: { listingName: string; category?: string; suburb: string; listingUrl: string; joinUrl?: string; unsubscribeUrl: string }): Email {
   const support = input.category ? input.category.toLowerCase() : 'disability or aged care support';
   const html = renderEmailLayout({
     preheader: `Someone near ${input.suburb} is looking for ${support}`,
     heading: `A request for support near ${escapeHtml(input.suburb)}`,
     bodyHtml: `
       <p>Hello ${escapeHtml(input.listingName)},</p>
-      <p>A person in <strong>${escapeHtml(input.suburb)}</strong>${input.radiusKm ? ` (within about ${input.radiusKm} km of your listed area)` : ''} has just asked SolDirectory for <strong>${escapeHtml(support)}</strong>, and no provider who has joined SolDirectory has space for them yet. Your organisation is on the public register in the area${input.category ? ' for this support' : ''}.</p>
-      <p>We have not shared the person's details. Providers who join SolDirectory get their own dashboard, are matched to new requests in the areas they serve, and can unlock a person's contact details (up to 3 providers per request). It is free to create an account.</p>
-      <p>Prefer to keep your register details up to date first? You can also <a href="${escapeHtml(input.listingUrl)}" style="color:#1769E0; font-weight:700;">claim your listing</a>. We check it against your website or ABN, so it can take a few days.</p>`,
-    ctaLabel: 'Create your free provider account',
-    ctaUrl: input.joinUrl ?? input.listingUrl,
+      <p>A person in <strong>${escapeHtml(input.suburb)}</strong> has just asked SolDirectory for <strong>${escapeHtml(support)}</strong>. That is within 20 miles (32 km) of an area you serve. Your organisation is on the public register in the area${input.category ? ' for this support' : ''}.</p>
+      <p><strong>Please claim your profile</strong> so we know who to contact. It is free. We check each claim against your website or ABN, so it can take a few days.</p>
+      <p>To be matched to requests like this one, you also need a provider account: <a href="${escapeHtml(input.joinUrl ?? input.listingUrl)}" style="color:#1769E0; font-weight:700;">create a free account</a> and add the supports and suburbs you cover. Up to 3 providers can unlock each person's contact details. We have not shared this person's details.</p>`,
+    ctaLabel: 'Claim your profile',
+    ctaUrl: input.listingUrl,
     footerHtml: footer(input.unsubscribeUrl, 'We sent this to the business email address published for your register listing.'),
   });
   return { subject: `A request for ${support} near ${input.suburb}`, html };

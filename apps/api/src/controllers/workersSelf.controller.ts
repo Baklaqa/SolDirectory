@@ -5,6 +5,7 @@ import Worker from '../models/Worker.js';
 import WorkerPhoto, { photoBytes } from '../models/WorkerPhoto.js';
 import Service from '../models/Service.js';
 import { geocodeAddress } from '../services/geocoding.service.js';
+import { placePoint } from '../services/nearby.js';
 import { STATE_CODES } from '../services/registerNormalise.js';
 import { slugify } from '../utils/slugify.js';
 
@@ -134,10 +135,13 @@ export async function updateMyWorker(req: AuthedRequest, res: Response) {
   }
   w.publicProfile = wantsPublic;
 
-  // Coordinates power distance search; best effort (needs a Mapbox token).
-  if (locationChanged && suburb && state) {
-    const geo = await geocodeAddress(`${suburb} ${state} Australia`);
-    if (geo) w.location = { type: 'Point', coordinates: [geo.lng, geo.lat] };
+  // Coordinates power the 20-mile search. When the suburb cannot be placed, the old point is dropped too, so nobody is found near
+  // where they used to be.
+  const unplaced = !w.location?.coordinates?.some((n) => n !== 0);
+  if (locationChanged || unplaced) {
+    const known = suburb && state ? await placePoint({ suburb, state }) : null;
+    const geo = known || !suburb || !state ? null : await geocodeAddress(`${suburb} ${state} Australia`);
+    w.location = { type: 'Point', coordinates: known?.point ?? (geo ? [geo.lng, geo.lat] : [0, 0]) };
   }
 
   await w.save();

@@ -3,6 +3,8 @@ import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { listActiveServices, type ActiveService } from '../../api/serviceCatalogue';
 import { listActiveConditions, type ActiveCondition } from '../../api/conditionCatalogue';
+import SuburbSearch from '../../components/SuburbSearch';
+import { nearbyParams, NEARBY_LABEL } from '../../lib/places';
 import Pagination from '../../components/ui/Pagination';
 import './WorkerDirectory.css';
 
@@ -49,7 +51,6 @@ async function searchWorkers(params: URLSearchParams): Promise<SearchResult> {
 // not fabricated from nothing.
 // Support type options now come from the real service catalogue
 // (fetched on mount below) rather than this hardcoded list.
-const SUBURBS = ['Bankstown', 'Parramatta', 'Liverpool', 'Blacktown', 'Auburn', 'Lidcombe', 'Canterbury', 'Marrickville'];
 const LANGUAGES = ['Arabic', 'Vietnamese', 'Mandarin', 'Cantonese', 'Greek', 'Auslan', 'Hindi', 'Spanish'];
 // Condition options now come from the real condition catalogue
 // (fetched below) rather than this hardcoded list.
@@ -115,6 +116,7 @@ export default function WorkerDirectory() {
   const [error, setError] = useState('');
   const [mobileFiltersOpen, setMobileFiltersOpen] = useState(false);
   const skipNextUrlSync = useRef(false);
+  const latestSearch = useRef(0);
   const resultsTopRef = useRef<HTMLDivElement>(null);
 
   const hasActiveFilters = !!(query || service || suburb || language || gender || condition || minRating > 0 || sort);
@@ -138,10 +140,18 @@ export default function WorkerDirectory() {
     if (!skipNextUrlSync.current) setSearchParams(params, { replace: true });
     skipNextUrlSync.current = false;
 
-    searchWorkers(params)
-      .then((res) => { setItems(res.items); setTotal(res.total); setLimit(res.limit); })
-      .catch((err) => setError(err instanceof ApiError ? err.message : 'Unable to load workers.'))
-      .finally(() => setLoading(false));
+    // A suburb means "within 20 miles of it". An older search that answers late is ignored.
+    const mine = ++latestSearch.current;
+    const current = () => mine === latestSearch.current;
+    nearbyParams(suburb)
+      .then((place) => {
+        const query = new URLSearchParams(params);
+        for (const [k, v] of Object.entries(place)) if (v !== undefined) query.set(k, String(v));
+        return searchWorkers(query);
+      })
+      .then((res) => { if (current()) { setItems(res.items); setTotal(res.total); setLimit(res.limit); } })
+      .catch((err) => { if (current()) setError(err instanceof ApiError ? err.message : 'Unable to load workers.'); })
+      .finally(() => { if (current()) setLoading(false); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [service, suburb, language, gender, condition, minRating, sort, page]);
 
@@ -177,11 +187,7 @@ export default function WorkerDirectory() {
       </div>
 
       <div className="wd-filter-block">
-        <label className="wd-filter-label" htmlFor="wd-suburb">Suburb</label>
-        <select id="wd-suburb" className="wd-select" value={suburb} onChange={(e) => { setPage(1); setSuburb(e.target.value); }}>
-          <option value="">All suburbs</option>
-          {SUBURBS.map((s) => <option key={s} value={s}>{s}</option>)}
-        </select>
+        <SuburbSearch value={suburb} onChange={(place) => { setPage(1); setSuburb(place); }} />
       </div>
 
       <div className="wd-filter-block">
@@ -266,7 +272,7 @@ export default function WorkerDirectory() {
           ) : (
             <>
               <div className="wd-results-toolbar" ref={resultsTopRef}>
-                <span className="wd-results-count">{loading ? 'Searching…' : `${total} worker${total === 1 ? '' : 's'} found`}</span>
+                <span className="wd-results-count">{loading ? 'Searching…' : `${total} worker${total === 1 ? '' : 's'} found${suburb ? ` within ${NEARBY_LABEL} of ${suburb.split(',')[0]}` : ''}`}</span>
                 <label className="wd-sort-control">
                   <span>Sort by</span>
                   <select value={sort} onChange={(e) => { setPage(1); setSort(e.target.value); }}>
@@ -296,11 +302,11 @@ export default function WorkerDirectory() {
                           </div>
                         </div>
 
-                        <div className="wd-rating-row">
+                        {w.reviewCount > 0 && <div className="wd-rating-row">
                           <Stars value={w.rating} />
                           <span className="wd-rating-value">{w.rating.toFixed(1)}</span>
                           <span className="wd-review-count">({w.reviewCount} reviews)</span>
-                        </div>
+                        </div>}
 
                         <div className="wd-chip-row">
                           {w.services.slice(0, 3).map((s) => <span key={s} className="wd-chip">{s}</span>)}
@@ -308,7 +314,7 @@ export default function WorkerDirectory() {
                         </div>
 
                         <div className="wd-card-footer">
-                          <span className="wd-rate"><strong>${w.hourlyRate}</strong>/hr</span>
+                          {w.hourlyRate > 0 ? <span className="wd-rate"><strong>${w.hourlyRate}</strong>/hr</span> : <span className="wd-rate">Rate not listed</span>}
                           <span className="wd-view-link">View profile →</span>
                         </div>
                       </article>

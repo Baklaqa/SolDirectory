@@ -22,11 +22,13 @@ export async function createSearchAlert(req: Request, res: Response) {
   const service = clean(req.body?.service, 120);
   const suburb = clean(req.body?.suburb, 120);
   const query = clean(req.body?.query, 120);
+  const state = suburb ? clean(req.body?.state, 3).toUpperCase() : '';
+  const [lat, lng] = [req.body?.lat, req.body?.lng].map((v) => (suburb && typeof v === 'number' && Number.isFinite(v) ? v : undefined));
   if (!EMAIL_RE.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
   if (req.body?.consent !== true) return res.status(400).json({ error: 'Please confirm that you want to receive provider alerts.' });
   if (!service && !suburb && !query) return res.status(400).json({ error: 'Choose at least one search filter before creating an alert.' });
 
-  const alertKey = hash(JSON.stringify({ email, service: service.toLowerCase(), suburb: suburb.toLowerCase(), query: query.toLowerCase() }));
+  const alertKey = hash(JSON.stringify({ email, service: service.toLowerCase(), suburb: suburb.toLowerCase(), query: query.toLowerCase(), ...(state ? { state } : {}) }));
   const existing = await SearchAlert.findOne({ alertKey });
   if (existing?.status === 'active') return res.status(200).json({ message: 'This search alert is already active.' });
   if (existing && Date.now() - existing.updatedAt.getTime() < RESEND_WINDOW_MS) {
@@ -39,7 +41,7 @@ export async function createSearchAlert(req: Request, res: Response) {
     { alertKey },
     {
       $set: {
-        email, service: service || undefined, suburb: suburb || undefined, query: query || undefined,
+        email, service: service || undefined, suburb: suburb || undefined, query: query || undefined, state: state || undefined, lat, lng,
         status: 'pending', verificationTokenHash: hash(verificationToken), unsubscribeTokenHash: hash(unsubscribeToken),
       },
       $unset: { verifiedAt: 1, lastCheckedAt: 1 },

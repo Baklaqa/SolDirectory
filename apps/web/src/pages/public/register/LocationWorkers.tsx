@@ -27,7 +27,7 @@ export default function LocationWorkers({ stateCode, stateName, suburbName, serv
   }, [stateCode, suburbName, serviceName]);
 
   if (failed || !data) return null;
-  const find = `/independent-workers/find?${new URLSearchParams({ ...(suburbName ? { suburb: suburbName } : {}), ...(serviceName ? { service: serviceName } : {}) }).toString()}`;
+  const find = `/independent-workers/find?${new URLSearchParams({ ...(suburbName ? { suburb: `${suburbName}, ${stateCode}` } : {}), ...(serviceName ? { service: serviceName } : {}) }).toString()}`;
   const support = serviceName ? ` offering ${serviceName.toLowerCase()}` : '';
 
   return (
@@ -65,7 +65,7 @@ export default function LocationWorkers({ stateCode, stateName, suburbName, serv
               );
             })}
           </ul>
-          {data.total > data.items.length && <p><Link to={find}>See all {data.total.toLocaleString('en-AU')} workers →</Link></p>}
+          {data.total > data.items.length && <p><Link to={find}>{suburbName ? `See workers near ${suburbName}` : `See all ${data.total.toLocaleString('en-AU')} workers`} →</Link></p>}
         </>
       )}
     </section>

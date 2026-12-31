@@ -16,6 +16,40 @@ export function distanceKm(a: [number, number], b: [number, number]): number {
   return 2 * 6371 * Math.asin(Math.sqrt(h));
 }
 
+/**
+ * The point and state meant by a search: the coordinates sent with it, or else the centre of the named suburb when there is only one
+ * it can mean ("Richmond" on its own is in several states). Null when the place is not known.
+ */
+export async function placePoint(place: { suburb?: string; state?: string; lat?: unknown; lng?: unknown }): Promise<{ point: [number, number]; state?: string } | null> {
+  const lat = place.lat == null || place.lat === '' ? NaN : Number(place.lat);
+  const lng = place.lng == null || place.lng === '' ? NaN : Number(place.lng);
+  const state = place.state?.trim().toUpperCase() || undefined;
+  if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180) return { point: [lng, lat], state };
+  const suburbSlug = (place.suburb ?? '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+  if (!suburbSlug) return null;
+  const known = await SuburbGeo.find({ suburbSlug, failed: { $ne: true }, ...(state ? { state } : {}) }).select('state location').limit(2).lean();
+  return known.length === 1 ? { point: known[0].location.coordinates, state: known[0].state } : null;
+}
+
+const escapeRegex = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Workers for a place. With radiusKm: those within that distance (never more than 20 miles), or living in the suburb itself.
+ * Without it: only those in exactly that suburb, as the "in Parramatta" pages say. A place that is not known never matches everyone.
+ */
+export async function workerPlaceFilter(query: Record<string, unknown>): Promise<Record<string, unknown> | null> {
+  const text = (v: unknown) => (typeof v === 'string' ? v.trim().slice(0, 60) : '');
+  const suburb = text(query.suburb);
+  const radiusKm = Math.min(Number(query.radiusKm) || 0, MATCH_RADIUS_KM);
+  const inSuburb = suburb ? { suburb: new RegExp(`^\\s*${escapeRegex(suburb)}\\s*$`, 'i') } : null;
+  if (!(radiusKm > 0)) return inSuburb;
+  const place = await placePoint({ suburb, state: text(query.state), lat: query.lat, lng: query.lng });
+  if (!place) return inSuburb;
+  const within = { location: { $geoWithin: { $centerSphere: [place.point, radiusKm / 6371] } } };
+  if (!inSuburb) return within;
+  return { $or: [within, place.state ? { ...inSuburb, state: { $in: [place.state, null, ''] } } : inSuburb] };
+}
+
 export interface NearArea { state: string; suburbSlug: string; km: number }
 
 /** Every suburb whose centre is within the radius of a point, nearest first. */

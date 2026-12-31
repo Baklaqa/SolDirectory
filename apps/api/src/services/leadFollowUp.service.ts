@@ -1,10 +1,11 @@
 import Lead, { type LeadDoc } from '../models/Lead.js';
 import LeadMatch from '../models/LeadMatch.js';
 import Provider from '../models/Provider.js';
-import RegisterListing from '../models/RegisterListing.js';
+import type { FilterQuery } from 'mongoose';
+import RegisterListing, { type RegisterListingDoc } from '../models/RegisterListing.js';
 import RegisterLeadNotice from '../models/RegisterLeadNotice.js';
-import SuburbGeo from '../models/SuburbGeo.js';
 import { EmailService } from './email.service.js';
+import { MATCH_RADIUS_KM, suburbsNear } from './nearby.js';
 import { categoryForNeed } from './needCategory.js';
 import { siteOrigin, unsubscribeUrl } from './emailTokens.js';
 import { trackUrl } from './requestTracking.js';
@@ -30,9 +31,10 @@ const AGED_CARE_CATEGORIES = new Set(['Dementia care', 'Palliative care', 'Resid
 const slugify = (value: string) => value.trim().toLowerCase().replace(/&/g, ' and ').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const hasEmail = (lead: Pick<LeadDoc, 'requesterEmail'>) => /.+@.+\..+/.test(lead.requesterEmail ?? '');
 
-function searchUrl(lead: Pick<LeadDoc, 'suburb'>): string {
+function searchUrl(lead: Pick<LeadDoc, 'suburb' | 'state'>): string {
   const params = new URLSearchParams();
   if (lead.suburb) params.set('suburb', lead.suburb);
+  if (lead.suburb && lead.state) params.set('state', lead.state);
   return `${siteOrigin()}/find-a-provider${params.toString() ? `?${params}` : ''}`;
 }
 
@@ -188,14 +190,34 @@ export async function sendProviderReminders(now = new Date()): Promise<{ provide
 // --- To register listings --------------------------------------------------------------------------------------------
 
 const REGISTER_NOTICES_PER_LEAD = () => Math.max(1, Number(process.env.REGISTER_NOTICES_PER_LEAD) || 10);
-const REGISTER_RADIUS_KM = () => Math.max(1, Number(process.env.REGISTER_NOTICE_RADIUS_KM) || 20);
 const MIN_DAYS_BETWEEN_NOTICES = 3;
 const MAX_NOTICES_PER_30_DAYS = 4;
+
+/** The register listings a request may be told to, before the caps: near it, on the right register, offering the support. Null when the area is not known. */
+export async function registerAudience(lead: Pick<LeadDoc, 'need' | 'serviceContext' | 'fundingType' | 'location' | 'suburb' | 'state'>): Promise<{ category?: string; nearby: FilterQuery<RegisterListingDoc>; reachable: FilterQuery<RegisterListingDoc> } | null> {
+  // "Not sure yet" leaves the support unknown unless the form was opened from a service page. Then nearby businesses on the right
+  // register are told there is a request in their area, whatever they offer.
+  const category = categoryForNeed(lead.need, lead.serviceContext);
+  const types = category && AGED_CARE_CATEGORIES.has(category) ? ['aged_care'] : lead.fundingType === 'Aged Care' ? (category ? ['aged_care', 'ndis'] : ['aged_care']) : ['ndis'];
+  const point = lead.location?.coordinates;
+  const near: { state: string; suburbSlug: string }[] = point?.length === 2 ? await suburbsNear(point, MATCH_RADIUS_KM) : [];
+  if (lead.suburb && lead.state) near.push({ state: lead.state.toUpperCase(), suburbSlug: slugify(lead.suburb) });
+  if (!near.length) return null;
+  const slugsByState = new Map<string, Set<string>>();
+  for (const n of near) (slugsByState.get(n.state) ?? slugsByState.set(n.state, new Set()).get(n.state)!).add(n.suburbSlug);
+  const nearby = {
+    type: { $in: types },
+    ...(category ? { supportCategories: category } : {}),
+    $or: [...slugsByState].map(([state, slugs]) => ({ areas: { $elemMatch: { state, suburbSlug: { $in: [...slugs] } } } })),
+  } as FilterQuery<RegisterListingDoc>;
+  const reachable = { ...nearby, claimStatus: 'unclaimed', emailOptOut: { $ne: true }, contactVerified: true, email: { $exists: true, $ne: '' } } as FilterQuery<RegisterListingDoc>;
+  return { category, nearby, reachable };
+}
 
 /**
  * Tells register listings near a new enquiry about it. Deliberately narrow:
  *  - OFF unless REGISTER_LEAD_EMAILS=1, so nothing is sent to businesses until you switch it on;
- *  - near the enquiry (REGISTER_NOTICE_RADIUS_KM, default 20 km), on the register that fits the funding type; when the service is
+ *  - within 20 miles of the enquiry (the same rule as for members), on the register that fits the funding type; when the service is
  *    known (from the page the visitor opened the form on) only listings that offer it;
  *  - only listings whose published email was verified against their own website, that have not opted out, and have
  *    not joined (joined providers get their normal lead emails instead);
@@ -205,36 +227,10 @@ const MAX_NOTICES_PER_30_DAYS = 4;
 export async function notifyRegisterListings(lead: LeadDoc): Promise<{ sent: number; reason?: string }> {
   if (process.env.REGISTER_LEAD_EMAILS !== '1') return { sent: 0, reason: 'disabled' };
   try {
-    // The form no longer asks for the support, so it is often unknown (only a visitor who opened the form from a service page has one).
-    // Without it, nearby businesses on the right register are told there is a request in their area, whatever they offer.
-    const category = categoryForNeed(lead.need, lead.serviceContext);
-    const types = category && AGED_CARE_CATEGORIES.has(category) ? ['aged_care'] : lead.fundingType === 'Aged Care' ? (category ? ['aged_care', 'ndis'] : ['aged_care']) : ['ndis'];
-
-    // Which suburbs count as "near": everything within the radius of where the enquiry is, or at least the suburb itself.
-    const nearby: { state: string; suburbSlug: string }[] = [];
-    const point = lead.location?.coordinates;
-    if (point?.length === 2) {
-      const geos = await SuburbGeo.find({
-        failed: { $ne: true },
-        location: { $near: { $geometry: { type: 'Point', coordinates: point }, $maxDistance: REGISTER_RADIUS_KM() * 1000 } },
-      }).select('state suburbSlug').limit(120).lean();
-      nearby.push(...geos.map((g) => ({ state: g.state, suburbSlug: g.suburbSlug })));
-    }
-    if (lead.suburb && lead.state) nearby.push({ state: lead.state.toUpperCase(), suburbSlug: slugify(lead.suburb) });
-    if (!nearby.length) return { sent: 0, reason: 'no known area' };
-
-    const slugsByState = new Map<string, Set<string>>();
-    for (const n of nearby) (slugsByState.get(n.state) ?? slugsByState.set(n.state, new Set()).get(n.state)!).add(n.suburbSlug);
-
-    const candidates = await RegisterListing.find({
-      type: { $in: types },
-      claimStatus: 'unclaimed',
-      emailOptOut: { $ne: true },
-      contactVerified: true,
-      email: { $exists: true, $ne: '' },
-      ...(category ? { supportCategories: category } : {}),
-      $or: [...slugsByState].map(([state, slugs]) => ({ areas: { $elemMatch: { state, suburbSlug: { $in: [...slugs] } } } })),
-    }).select('_id type slug name email').limit(300).lean();
+    const audience = await registerAudience(lead);
+    if (!audience) return { sent: 0, reason: 'no known area' };
+    const { category } = audience;
+    const candidates = await RegisterListing.find(audience.reachable).select('_id type slug name email').limit(3000).lean();
     if (!candidates.length) return { sent: 0, reason: 'no listings nearby' };
 
     // Fairness and caps: skip anyone told too recently or too often, then spread the notices around.
@@ -259,7 +255,7 @@ export async function notifyRegisterListings(lead: LeadDoc): Promise<{ sent: num
       const unsub = unsubscribeUrl('listing', String(listing._id));
       const ok = await EmailService.sendTemplate(
         listing.email as string,
-        registerLeadNoticeTemplate({ listingName: listing.name, category, suburb: lead.suburb, radiusKm: REGISTER_RADIUS_KM(), listingUrl: `${siteOrigin()}/${path}/${listing.slug}#claim-heading`, joinUrl: `${siteOrigin()}/signup?role=provider`, unsubscribeUrl: unsub }),
+        registerLeadNoticeTemplate({ listingName: listing.name, category, suburb: lead.suburb, listingUrl: `${siteOrigin()}/${path}/${listing.slug}#claim-heading`, joinUrl: `${siteOrigin()}/signup?role=provider`, unsubscribeUrl: unsub }),
         { unsubscribeUrl: unsub },
       );
       if (ok) { sent++; await RegisterLeadNotice.updateOne({ leadId: lead._id, listingId: listing._id }, { $set: { delivered: true } }); }
@@ -280,9 +276,10 @@ export async function notifyRegisterListings(lead: LeadDoc): Promise<{ sent: num
 export async function notifyPreferredListing(lead: LeadDoc, listingId: unknown): Promise<{ sent: boolean; reason?: string }> {
   if (process.env.REGISTER_LEAD_EMAILS !== '1') return { sent: false, reason: 'disabled' };
   try {
-    const listing = await RegisterListing.findById(listingId).select('type slug name email contactVerified emailOptOut claimStatus').lean();
+    const listing = await RegisterListing.findById(listingId).select('type slug name email contactVerified emailOptOut claimStatus providerId').lean();
     if (!listing) return { sent: false, reason: 'listing not found' };
-    if (listing.claimStatus === 'claimed') return { sent: false, reason: 'member' };
+    // Claimed but with no provider account linked: nobody else would tell them, so they still get the notice.
+    if (listing.claimStatus === 'claimed' && listing.providerId) return { sent: false, reason: 'member' };
     if (listing.emailOptOut) return { sent: false, reason: 'opted out' };
     if (!listing.contactVerified || !listing.email) return { sent: false, reason: 'no verified email' };
     try {

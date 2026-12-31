@@ -3,6 +3,9 @@ import RegisterListing from '../models/RegisterListing.js';
 import SuburbGeo from '../models/SuburbGeo.js';
 import Provider from '../models/Provider.js';
 import { searchRegister } from '../controllers/register.controller.js';
+import Worker from '../models/Worker.js';
+import { workerPlaceFilter } from '../services/nearby.js';
+import { listWorkers } from '../controllers/workers.controller.js';
 import { buildProviderFilter } from '../controllers/providers.controller.js';
 
 /**
@@ -77,6 +80,29 @@ await Provider.collection.insertMany([
 ] as any[]);
 const found = await Provider.find(buildProviderFilter({ ...here, suburb: 'Parramatta', service: 'Personal care' } as any)).sort({ slug: 1 }).lean();
 check(found.map((p: any) => p.slug).join() === 'lists,near,unplaced', 'members: within 20 miles or listing the suburb in this state, and only that support', found.map((p: any) => p.slug));
+
+// Workers follow the same 20 miles.
+const worker = (firstName: string, suburb: string, state: string | undefined, at: [number, number] = [0, 0], services = ['Personal care']) => ({
+  userId: new mongoose.Types.ObjectId(), firstName, lastName: 'T', suburb, state, services, published: true, accountStatus: 'active', location: { type: 'Point', coordinates: at },
+});
+await Worker.init();
+await Worker.insertMany([
+  worker('Ann', 'Westmead', 'NSW', north(3)), worker('Bob', 'Edge', 'NSW', north(31.5)), worker('Cat', 'Beyond', 'NSW', north(33)),
+  worker('Dan', ' parramatta ', 'NSW'), worker('Eve', 'Parramatta', 'VIC'), worker('Fay', 'Westmead', 'NSW', north(3), ['Transport']),
+]);
+const workers = async (query: Record<string, unknown>) => {
+  const place = await workerPlaceFilter(query);
+  return (await Worker.find(place ?? {}).sort({ firstName: 1 }).lean()).map((w) => w.firstName).join();
+};
+const nearParra = { suburb: 'Parramatta', state: 'NSW', lat: String(PARRA[1]), lng: String(PARRA[0]), radiusKm: '32.18688' };
+check(await workers(nearParra) === 'Ann,Bob,Dan,Fay', 'workers: within 20 miles, or living in the suburb in this state', await workers(nearParra));
+check(await workers({ ...nearParra, radiusKm: '5000' }) === 'Ann,Bob,Dan,Fay', 'workers: nobody can ask for more than 20 miles');
+check(await workers({ suburb: 'Westmead', radiusKm: '32' }) === 'Ann,Bob,Cat,Fay', 'workers: a suburb name alone is placed on the map', await workers({ suburb: 'Westmead', radiusKm: '32' }));
+check(await workers({ suburb: 'Nowhere', radiusKm: '32' }) === '', 'workers: an unknown place finds nobody, never everyone');
+check(await workers({ suburb: 'Westmead' }) === 'Ann,Fay', 'workers: suburb pages (no radius) list that suburb only');
+let signedIn: any;
+await listWorkers({ query: { ...nearParra, service: 'Personal care' } } as any, { json: (b: unknown) => { signedIn = b; } } as any);
+check(signedIn.items.map((w: any) => w.firstName).sort().join() === 'Ann,Bob,Dan', 'workers: the signed-in search applies the place and the support together', signedIn.items.map((w: any) => w.firstName));
 
 await mongoose.connection.dropDatabase();
 await mongoose.disconnect();

@@ -93,8 +93,8 @@ async function main() {
   const sink = await startSink(2525);
   try {
     await RegisterListing.deleteMany({ slug: /^ntest-/ });
-    await SuburbGeo.deleteMany({ suburbSlug: { $in: ['testville', 'nearton', 'farville'] } });
-    for (const [suburb, lat, lng] of [['Testville', -37.8, 144.95], ['Nearton', -37.85, 144.95], ['Farville', -36.2, 143.0]] as const) {
+    await SuburbGeo.deleteMany({ suburbSlug: { $in: ['testville', 'nearton', 'farville', 'midton', 'outerton'] } });
+    for (const [suburb, lat, lng] of [['Testville', -37.8, 144.95], ['Nearton', -37.85, 144.95], ['Farville', -36.2, 143.0], ['Midton', -37.53, 144.95], ['Outerton', -37.5, 144.95]] as const) {
       await SuburbGeo.create({ state: 'VIC', suburbSlug: suburb.toLowerCase(), suburb, location: { type: 'Point', coordinates: [lng, lat] } });
     }
     const listing = (slug: string, suburbSlug: string, suburb: string, extra: Record<string, unknown> = {}) => ({
@@ -106,6 +106,8 @@ async function main() {
       listing('near', 'nearton', 'Nearton'),
       listing('same', 'testville', 'Testville'),
       listing('far', 'farville', 'Farville'),
+      listing('mid', 'midton', 'Midton'), // 30 km: inside 20 miles
+      listing('outer', 'outerton', 'Outerton'), // 33 km: outside
       listing('member', 'testville', 'Testville', { claimStatus: 'claimed' }),
       listing('optout', 'testville', 'Testville', { emailOptOut: true }),
       listing('unverified', 'testville', 'Testville', { contactVerified: false }),
@@ -120,24 +122,24 @@ async function main() {
     const res = await fetch(`${base}/api/match-requests`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(form) });
     const body: any = await res.json();
     check(res.status === 201 && body.matchedProviderCount === 0, 'a request in a suburb with no member provider is accepted and matched to nobody', `status ${res.status} ${JSON.stringify(body)}`);
-    for (let i = 0; i < 40 && inbox.length < 4; i += 1) await sleep(250);
+    for (let i = 0; i < 40 && inbox.length < 5; i += 1) await sleep(250);
     await sleep(1500);
 
     const toPerson = inbox.filter((m) => m.to === form.email);
     const open = toPerson.find((m) => /still open|what happens next/i.test(m.subject));
     check(toPerson.length === 2 && !!open, 'the person gets the thank-you email and then the "still open" email', toPerson.map((m) => m.subject).join(' | '));
     check(!!open && toPerson.indexOf(open) === 1, 'the "still open" email comes after the thank-you');
-    check(!!open && /let 2 registered providers near Testville know/.test(open.text), 'it says exactly how many nearby businesses were told (2)', open?.text.slice(0, 200));
+    check(!!open && /let 3 registered providers near Testville know/.test(open.text), 'it says exactly how many nearby businesses were told (3)', open?.text.slice(0, 200));
     check(!!open && /\/ndis-providers\/vic\/testville/.test(open.text) && /Hi Pat,/.test(open.text) && /Email directory@/.test(open.text), 'it links to the register page for their suburb, greets them by name and gives a real contact');
     check(!!open && !/couldn.t find a match|confirmed capacity/i.test(open.text), 'it does not use the old wording');
 
     const told = inbox.filter((m) => /@biz\.example\.com$/.test(m.to)).map((m) => m.to.split('@')[0]).sort();
-    check(JSON.stringify(told) === JSON.stringify(['near', 'same']), 'only the businesses near the request on the NDIS register that have not joined are emailed', told.join(', '));
+    check(JSON.stringify(told) === JSON.stringify(['mid', 'near', 'same']), 'only the businesses near the request on the NDIS register that have not joined are emailed', told.join(', '));
     const notice = inbox.find((m) => m.to === 'near@biz.example.com');
     check(!!notice && /A request for disability or aged care support near Testville/.test(notice.subject), 'a business gets a clear subject even when the support is not known', notice?.subject);
-    check(!!notice && /within about 20 km/.test(notice.text) && /signup\?role=provider/.test(notice.text) && /#claim-heading/.test(notice.text) && /up to 3 providers/.test(notice.text), 'it says how near, invites them to create a free provider account, offers claiming the listing, and says how many providers can respond');
+    check(!!notice && /within 20 miles \(32 km\)/.test(notice.text) && /Claim your profile/.test(notice.text) && !/has space for them/.test(notice.text) && /signup\?role=provider/.test(notice.text) && /#claim-heading/.test(notice.text) && /up to 3 providers/i.test(notice.text), 'it says how near, asks them to claim their profile, explains the free account, and says how many providers can respond');
     check(!inbox.filter((m) => /@biz\.example\.com$/.test(m.to)).some((m) => /Pat|pat\.smith|person\.example/.test(m.text)), 'nothing about the person is in what the businesses receive');
-    check((await RegisterLeadNotice.countDocuments({ listingId: { $in: (await RegisterListing.find({ slug: /^ntest-/ }).select('_id').lean()).map((l) => l._id) } })) === 2, 'each notice is recorded once, so the caps can be enforced');
+    check((await RegisterLeadNotice.countDocuments({ listingId: { $in: (await RegisterListing.find({ slug: /^ntest-/ }).select('_id').lean()).map((l) => l._id) } })) === 3, 'each notice is recorded once, so the caps can be enforced');
   } finally {
     sink.close();
     await RegisterListing.deleteMany({ slug: /^ntest-/ });

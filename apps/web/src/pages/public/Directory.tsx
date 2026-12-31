@@ -382,6 +382,9 @@ export default function Directory() {
         email: alertEmail,
         service: service || undefined,
         suburb: place?.suburb || undefined,
+        state: place?.state || undefined,
+        lat: place?.lat ?? undefined,
+        lng: place?.lng ?? undefined,
         query: nameQuery || undefined,
         consent: alertConsent,
       });

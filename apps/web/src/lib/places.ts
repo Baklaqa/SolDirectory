@@ -89,6 +89,19 @@ export async function resolvePlace(text: string, state?: string): Promise<PlaceS
     && (p.suburb.toLowerCase() === name || p.postcode === name) && (!wanted || p.state === wanted)) ?? null;
 }
 
+/** Search parameters for "within 20 miles of this place". With no map match, the server looks the suburb up itself. */
+export async function nearbyParams(text: string): Promise<{ suburb?: string; state?: string; lat?: number; lng?: number; radiusKm?: number }> {
+  if (!text.trim()) return {};
+  const found = await resolvePlace(text);
+  const state = found?.state || text.match(/\b(NSW|VIC|QLD|SA|WA|TAS|ACT|NT)\b/i)?.[1]?.toUpperCase();
+  return {
+    suburb: found?.suburb ?? text.split(',')[0].trim(),
+    ...(state ? { state } : {}),
+    ...(found?.lat != null && found.lng != null ? { lat: found.lat, lng: found.lng } : {}),
+    radiusKm: NEARBY_RADIUS_KM,
+  };
+}
+
 /**
  * Postcode for a point — looked up once for the suburb actually picked,
  * rather than for every row on every keystroke.

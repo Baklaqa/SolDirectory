@@ -72,7 +72,7 @@ export interface PublicWorker {
 }
 export interface PublicWorkerList { items: PublicWorker[]; page: number; limit: number; total: number; hasMore: boolean }
 
-export const listPublicWorkers = (p: { service?: string; suburb?: string; state?: string; q?: string; page?: number; limit?: number }) =>
+export const listPublicWorkers = (p: { service?: string; suburb?: string; state?: string; lat?: number; lng?: number; radiusKm?: number; q?: string; page?: number; limit?: number }) =>
   publicGet<PublicWorkerList>(`/workers/public${qs(p)}`);
 export interface ServiceWorkers {
   /** 'service' = workers who list this very service; 'category' = the wider category it falls under; null = nobody. */

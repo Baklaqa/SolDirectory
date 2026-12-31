@@ -8,6 +8,8 @@ import Combobox, { type ComboItem } from '../../components/ui/Combobox';
 import { listPublicWorkers, workerPhotoUrl, type PublicWorkerList } from '../../api/profilesApi';
 import { listActiveServices } from '../../api/serviceCatalogue';
 import { Stars } from '../../components/reviews/WorkerReviews';
+import SuburbSearch from '../../components/SuburbSearch';
+import { nearbyParams, NEARBY_LABEL } from '../../lib/places';
 import { applySeoTags, setJsonLd } from '../../lib/seo';
 import './Home.css';
 import './Directory.css';
@@ -27,7 +29,6 @@ export default function WorkerFinder() {
   const page = Math.max(1, Number(params.get('page')) || 1);
 
   const [serviceText, setServiceText] = useState(service);
-  const [suburbText, setSuburbText] = useState(suburb);
   const [qText, setQText] = useState(q);
   const [services, setServices] = useState<string[]>([]);
   const [data, setData] = useState<PublicWorkerList | null>(null);
@@ -44,7 +45,9 @@ export default function WorkerFinder() {
     let alive = true;
     setLoading(true);
     setError(false);
-    listPublicWorkers({ service, suburb, q, page, limit: PAGE_SIZE })
+    // A suburb means "within 20 miles of it", the same as the provider directory.
+    nearbyParams(suburb)
+      .then((place) => listPublicWorkers({ service, ...place, q, page, limit: PAGE_SIZE }))
       .then((r) => { if (alive) setData(r); })
       .catch(() => { if (alive) setError(true); })
       .finally(() => { if (alive) setLoading(false); });
@@ -76,7 +79,9 @@ export default function WorkerFinder() {
   }, [page, filtered, data, total]);
 
   function update(next: { service?: string; suburb?: string; q?: string; page?: number }) {
-    const merged = { service, suburb, q, page: 1, ...next };
+    // From the address itself, not this render: choosing a suburb and pressing Search can happen before the page has redrawn.
+    const now = new URLSearchParams(window.location.search);
+    const merged = { service: now.get('service') ?? '', suburb: now.get('suburb') ?? '', q: now.get('q') ?? '', page: 1, ...next };
     const p = new URLSearchParams();
     if (merged.service) p.set('service', merged.service);
     if (merged.suburb) p.set('suburb', merged.suburb);
@@ -121,7 +126,7 @@ export default function WorkerFinder() {
           className="dir-search pp-filters"
           role="search"
           aria-label="Search independent workers"
-          onSubmit={(e) => { e.preventDefault(); update({ suburb: suburbText.trim(), q: qText.trim() }); }}
+          onSubmit={(e) => { e.preventDefault(); update({ q: qText.trim() }); }}
         >
           <Combobox
             label="Support"
@@ -134,10 +139,7 @@ export default function WorkerFinder() {
             onClose={() => setServiceText(service)}
             onClear={() => { setServiceText(''); update({ service: '' }); }}
           />
-          <div className="cbx">
-            <label className="cbx-label" htmlFor="wf-suburb">Suburb</label>
-            <input id="wf-suburb" className="cbx-input" placeholder="e.g. Parramatta" value={suburbText} autoComplete="off" onChange={(e) => setSuburbText(e.target.value)} />
-          </div>
+          <SuburbSearch value={suburb} onChange={(place) => update({ suburb: place })} />
           <div className="cbx">
             <label className="cbx-label" htmlFor="wf-q">Name or role</label>
             <input id="wf-q" type="search" className="cbx-input" placeholder="e.g. Sam, nurse" value={qText} autoComplete="off" onChange={(e) => setQText(e.target.value)} />
@@ -151,9 +153,9 @@ export default function WorkerFinder() {
           <div className="dir-active">
             <span className="dir-active-label">Showing:</span>
             {service && <button type="button" className="dir-chip" onClick={() => { setServiceText(''); update({ service: '' }); }}>{service} <span aria-hidden="true">×</span><span className="sr-only">Remove filter</span></button>}
-            {suburb && <button type="button" className="dir-chip" onClick={() => { setSuburbText(''); update({ suburb: '' }); }}>{suburb} <span aria-hidden="true">×</span><span className="sr-only">Remove filter</span></button>}
+            {suburb && <button type="button" className="dir-chip" onClick={() => update({ suburb: '' })}>Within {NEARBY_LABEL} of {suburb} <span aria-hidden="true">×</span><span className="sr-only">Remove filter</span></button>}
             {q && <button type="button" className="dir-chip" onClick={() => { setQText(''); update({ q: '' }); }}>“{q}” <span aria-hidden="true">×</span><span className="sr-only">Remove filter</span></button>}
-            <button type="button" className="dir-clear" onClick={() => { setServiceText(''); setSuburbText(''); setQText(''); setParams(new URLSearchParams()); }}>Clear all</button>
+            <button type="button" className="dir-clear" onClick={() => { setServiceText(''); setQText(''); setParams(new URLSearchParams()); }}>Clear all</button>
           </div>
         )}
 

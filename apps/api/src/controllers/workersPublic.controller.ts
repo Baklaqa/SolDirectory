@@ -5,6 +5,7 @@ import { STATE_CODES } from '../services/registerNormalise.js';
 import { ratingsFor } from './workersReviews.controller.js';
 import { workerServiceCandidates } from '../services/workerServiceMatch.js';
 import SuburbGeo from '../models/SuburbGeo.js';
+import { workerPlaceFilter } from '../services/nearby.js';
 
 /**
  * PUBLIC independent-worker listings — no login.
@@ -104,7 +105,7 @@ function toPublic(w: any, rating?: { rating: number; count: number }, location: 
   };
 }
 
-// GET /api/workers/public?service=&suburb=&state=&q=&page=&limit=
+// GET /api/workers/public?service=&suburb=&state=&lat=&lng=&radiusKm=&q=&page=&limit=
 export async function listPublicWorkers(req: Request, res: Response) {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(PUBLIC_MAX_LIMIT, Math.max(1, Number(req.query.limit) || 12));
@@ -112,12 +113,13 @@ export async function listPublicWorkers(req: Request, res: Response) {
   const filter: Record<string, unknown> = { ...visible(), state: { $in: await eligibleStates() } };
   const service = str(req.query.service).slice(0, 80);
   if (service) filter.services = service;
-  const suburb = str(req.query.suburb).slice(0, 60);
-  if (suburb) filter.suburb = new RegExp(`^${escapeRegex(suburb)}$`, 'i');
+  const byPlace = await workerPlaceFilter(req.query);
+  if (byPlace) filter.$and = [byPlace];
+  const nearby = Number(req.query.radiusKm) > 0; // then the state only says which suburb is meant: 20 miles can cross a border
   const state = str(req.query.state).toUpperCase();
   if (state) {
     if (!STATE_CODES.includes(state as never)) return res.status(400).json({ error: 'Unknown state.' });
-    filter.state = (await eligibleStates()).includes(state) ? state : '__hidden__';
+    if (!nearby) filter.state = (await eligibleStates()).includes(state) ? state : '__hidden__';
   }
   const q = str(req.query.q).slice(0, 60);
   if (q) {
