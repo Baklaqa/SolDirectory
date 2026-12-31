@@ -2,7 +2,9 @@
  * Removes the made-up workers created by the two demo scripts (src/seed/seed.ts and src/seed/seedAdminDemo.ts), and nobody else.
  *
  * A worker is a demo one only when its account email (or, if the account is already gone, the email on the profile) is exactly one those
- * scripts generate: worker<N>.demo.<timestamp>@example.com.au, or a name from the seed lists at example.com.au. A demo worker that has
+ * scripts generate: worker<N>.demo.<timestamp>@example.com.au, or a name from the seed lists at example.com.au. The seed saved no email on
+ * the profiles in its verification queue, so one whose account is gone is recognised by the queue's exact name, role and suburb together,
+ * and only when there is no account and no email at all. A demo worker that has
  * uploaded documents is kept and listed, because the demo scripts never upload any. Every worker that would stay is listed too, so
  * anything odd can be looked at by a person. The verification audit trail is permanent and is left alone.
  *
@@ -31,6 +33,7 @@ const SEEDED = new Set<string>([
   ...(WORKERS as any[]).map((w) => `${w.first}.${w.last}@example.com.au`),
   ...(VERIFY_QUEUE as any[]).map((v) => `${v.name.replace(/\s+/g, '.')}@example.com.au`),
 ].map((e) => e.toLowerCase()));
+const QUEUE = new Set<string>((VERIFY_QUEUE as any[]).map((v) => `${v.name}|${v.role}|${v.suburb}`.toLowerCase()));
 const isDemo = (email?: string | null) => !!email && (GENERATED.test(email) || SEEDED.has(email.toLowerCase()));
 
 await connectDB();
@@ -39,7 +42,8 @@ const users = new Map((await User.find({ _id: { $in: workers.map((w) => w.userId
 const emailOf = (w: any): string => users.get(String(w.userId))?.email ?? w.email ?? '';
 const withDocuments = new Set((await DocumentAsset.find({ ownerType: 'Worker', ownerId: { $in: workers.map((w) => w._id) } }).select('ownerId').lean()).map((d: any) => String(d.ownerId)));
 
-const demo = workers.filter((w) => isDemo(emailOf(w)) && !withDocuments.has(String(w._id)));
+const isQueueLeftover = (w: any) => !users.has(String(w.userId)) && !w.email && QUEUE.has(`${w.firstName} ${w.lastName}|${w.role}|${w.suburb}`.toLowerCase());
+const demo = workers.filter((w) => (isDemo(emailOf(w)) || isQueueLeftover(w)) && !withDocuments.has(String(w._id)));
 const kept = workers.filter((w) => !demo.includes(w));
 const line = (w: any) => `  ${w.firstName} ${w.lastName} | ${w.role || '-'} | ${w.suburb || '-'} | ${emailOf(w) || 'no email'}${users.has(String(w.userId)) ? '' : ' | account already gone'}${withDocuments.has(String(w._id)) ? ' | has uploaded documents' : ''}`;
 console.log(`DUMMY workers (${demo.length}):`);
