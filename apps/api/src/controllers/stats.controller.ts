@@ -63,10 +63,9 @@ function median(sorted: number[]): number {
 }
 
 export async function computePublicStats(now = new Date()): Promise<PublicStats> {
-  // A provider counts as "listed" only if they'd actually appear in
-  // search and matching — active and not paused for unconfirmed capacity.
-  // Same predicate listProviders / submitMatchRequest use.
-  const listedFilter = { accountStatus: 'active', listingPaused: { $ne: true } };
+  // Exactly the profiles the public search shows (listPublicProviders): active and with a name. An account that was opened but never
+  // filled in has no name and is not shown anywhere, so it must not be counted. A paused listing is still shown, so it is.
+  const listedFilter = { accountStatus: 'active', $or: [{ tradingName: { $regex: /\S/ } }, { legalEntityName: { $regex: /\S/ } }] };
 
   const since30 = new Date(now.getTime() - 30 * 86400000);
   const replySince = new Date(now.getTime() - REPLY_WINDOW_DAYS * 86400000);

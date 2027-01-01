@@ -5,9 +5,8 @@ import Counter from '../Counter';
 import { listActiveServices } from '../../api/serviceCatalogue';
 import { useMatchModal } from '../../context/MatchModalContext';
 import { motionAllowed } from '../../lib/motion3d';
-import { providerCountLabel, serviceCount } from '../../lib/statsCounts';
+import { registerDate } from '../../lib/statsCounts';
 import { categoryForService } from '../../lib/registerMeta';
-import type { PublicStats } from '../../api/resources';
 import './SupportFinder.css';
 
 type GroupId = 'everyday' | 'health' | 'planning' | 'housing';
@@ -159,19 +158,20 @@ function matches(text: string, hay: string): boolean {
 }
 
 interface Props {
-  stats: PublicStats | null;
-  /** Combined NDIS + Aged Care register counts per category — shown on a card only when there's no real Provider count yet, and always labelled distinctly ("listed", never "providers") so it's never read as accepting-enquiries capacity. */
+  /** NDIS register listings per support category. */
   registerCounts?: Record<string, number>;
+  /** When the register was last imported (ISO), shown under the cards. */
+  asOf?: string | null;
 }
 
 /**
  * Home-page "find a support" section. A search box plus the eight most
  * common supports grouped by what they help with. Search also covers any
  * extra supports in the service catalogue, so nothing is hidden just
- * because it doesn't have a tile. Provider counts only appear when the
- * stats endpoint has a real number.
+ * because it doesn't have a tile. A count only appears when the register
+ * has a real number.
  */
-export default function SupportFinder({ stats, registerCounts }: Props) {
+export default function SupportFinder({ registerCounts, asOf }: Props) {
   const navigate = useNavigate();
   const { openMatchModal } = useMatchModal();
   const [group, setGroup] = useState<GroupId | 'all'>('all');
@@ -303,13 +303,10 @@ export default function SupportFinder({ stats, registerCounts }: Props) {
         {/* Re-keyed on the chosen group so the cards rise again each time the filter changes. */}
         <div className="sf-grid" key={group}>
           {visible.map((s, i) => {
-            const providerCount = providerCountLabel(serviceCount(stats, s.name));
-            // Falls back to the public-register count for this category
-            // while there's no real Provider count yet — labelled
-            // "listed", never "providers", so it can't read as capacity
-            // to accept enquiries (see registerMeta's categoryForService).
+            // Every card counts the same thing: NDIS register listings for the support, which is the total on the page it opens.
+            // Labelled "listings", never "providers", so it can't read as capacity to accept enquiries.
             const regCategory = categoryForService(s.name);
-            const regCount = !providerCount && regCategory ? registerCounts?.[regCategory] : undefined;
+            const regCount = regCategory ? registerCounts?.[regCategory] : undefined;
             return (
               <div key={s.name} className="sf-tile" style={{ '--i': i } as CSSProperties}>
                 <Link to={`/find-a-provider?service=${encodeURIComponent(s.name)}`} className="sf-card" data-pointer>
@@ -339,7 +336,7 @@ export default function SupportFinder({ stats, registerCounts }: Props) {
                     <span className="sf-card-title">{displayName(s)}</span>
                     <span className="sf-card-body">{s.body}</span>
                     <span className="sf-card-foot">
-                      <span>{providerCount ?? (regCount ? <><Counter value={regCount} /> listed</> : 'Browse providers')}</span>
+                      <span>{regCount ? <><Counter value={regCount} /> NDIS listings</> : 'Browse providers'}</span>
                       <span className="sf-arrow" aria-hidden="true">→</span>
                     </span>
                   </span>
@@ -348,6 +345,11 @@ export default function SupportFinder({ stats, registerCounts }: Props) {
             );
           })}
         </div>
+        {asOf && (
+          <p className="sf-hint">
+            Counts are listings on the public NDIS register, last imported on {registerDate(asOf)}. One provider can list several supports, and a listing does not show whether it has space.
+          </p>
+        )}
 
         <div className="sf-help">
           <div>

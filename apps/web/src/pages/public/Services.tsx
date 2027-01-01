@@ -1,9 +1,10 @@
 import { hubHeaderStyle } from '../../data/bannerImages';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { PublicHeader, PublicFooter } from './PublicLayout';
-import { useSiteStats } from '../../hooks/useSiteStats';
-import { providerCountLabel, serviceCount } from '../../lib/statsCounts';
+import { getRegisterHub, type RegisterHub } from '../../api/registerApi';
+import { categoryForService } from '../../lib/registerMeta';
+import { registerDate } from '../../lib/statsCounts';
 import { applySeoTags } from '../../lib/seo';
 import { useMatchModal } from '../../context/MatchModalContext';
 import './Directory.css';
@@ -26,9 +27,18 @@ const ALL_SERVICES = [
 export default function Services() {
   const navigate = useNavigate();
   const { openMatchModal } = useMatchModal();
-  // Real provider counts from the database. A support with no listed
-  // providers yet simply shows no count.
-  const stats = useSiteStats();
+  // NDIS register listings for each support: the same total as the page the card opens. Until it loads, no count is shown.
+  const [hub, setHub] = useState<RegisterHub | null>(null);
+  useEffect(() => {
+    let alive = true;
+    getRegisterHub('ndis').then((r) => { if (alive) setHub(r); }).catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const countLabel = (service: string) => {
+    const category = categoryForService(service);
+    const count = hub?.categories.find((c) => c.category === category)?.count;
+    return count ? `${count.toLocaleString('en-AU')} NDIS ${count === 1 ? 'listing' : 'listings'}` : 'View providers';
+  };
 
   useEffect(() => {
     applySeoTags({
@@ -76,10 +86,11 @@ export default function Services() {
             >
               <h3 className="service-title">{s.name}</h3>
               <p className="service-body">{s.body}</p>
-              <span className="service-count">{providerCountLabel(serviceCount(stats, s.name)) ?? 'View providers'} →</span>
+              <span className="service-count">{countLabel(s.name)} →</span>
             </button>
           ))}
         </div>
+        {hub?.asOf && <p className="reg-note">Counts are listings on the public NDIS register, last imported on {registerDate(hub.asOf)}. A listing does not show whether a provider has space.</p>}
 
         <section className="directory-guidance" aria-labelledby="services-compare-heading">
           <div className="directory-section-heading">

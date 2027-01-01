@@ -15,6 +15,10 @@ export function serviceCount(stats: PublicStats | null, service: string): number
   return n && n > 0 ? n : null;
 }
 
+/** "26 September 2026": the day the register data was last imported, in Sydney time. */
+export const registerDate = (iso: string) =>
+  new Date(iso).toLocaleDateString('en-AU', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Australia/Sydney' });
+
 /** Sum of listed providers across the given state abbreviations. */
 export function stateGroupCount(stats: PublicStats | null, states: string[]): number | null {
   if (!stats) return null;

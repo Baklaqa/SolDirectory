@@ -39,8 +39,9 @@ export default function LocationsExtras({ ndis, aged }: { ndis: RegisterHub | nu
     ndis: ndis?.states[info.code] ?? 0,
     aged: aged?.states[info.code] ?? 0,
   }));
-  const ndisTotal = rows.reduce((n, r) => n + r.ndis, 0);
-  const agedTotal = rows.reduce((n, r) => n + r.aged, 0);
+  // The register's own total. Adding the states together would count an organisation once for every state it works in.
+  const ndisTotal = ndis?.total ?? 0;
+  const agedTotal = aged?.total ?? 0;
   const maxNdis = Math.max(1, ...rows.map((r) => r.ndis));
   const sorted = [...rows].sort((a, b) => b.ndis - a.ndis);
 
@@ -56,7 +57,7 @@ export default function LocationsExtras({ ndis, aged }: { ndis: RegisterHub | nu
           <h2 className="reg-h2" id="lx-spread">How the NDIS register is spread across Australia</h2>
           <p className="reg-lede">
             Each bar shows the number of organisations listed on the public NDIS register in that state or territory, and its share of the
-            national total of {fmt(ndisTotal)}.
+            national total of {fmt(ndisTotal)}. An organisation listed in more than one state is counted in each, so the states add up to more than the total.
           </p>
           <ul className="lx-bars">
             {sorted.map((r) => {

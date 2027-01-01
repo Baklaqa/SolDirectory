@@ -79,7 +79,7 @@ export default function ForProviders() {
     if (ndis && ndis.total > 0) rows.push({ value: ndis.total, label: 'organisations on the public NDIS register' });
     if (aged && aged.total > 0) rows.push({ value: aged.total, label: 'organisations on the My Aged Care register' });
     const suburbs = new Set([...(ndis?.suburbs ?? []), ...(aged?.suburbs ?? [])].map((s) => `${s.state}|${s.slug}`)).size;
-    if (suburbs > 0) rows.push({ value: suburbs, label: 'suburbs with register listings' });
+    if (suburbs > 0) rows.push({ value: suburbs, label: 'suburbs with 3 or more register listings' });
     if (stats && stats.providersListed >= 25) rows.push({ value: stats.providersListed, label: 'provider profiles on SolDirectory' });
     return rows;
   }, [ndis, aged, stats]);

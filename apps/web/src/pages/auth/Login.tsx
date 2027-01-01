@@ -107,7 +107,7 @@ export default function Login() {
                 {stats.providersListed > 0 && (
                   <div className="login-stat">
                     <span className="login-stat-value"><Counter value={stats.providersListed} /></span>
-                    <span className="login-stat-label">providers listed</span>
+                    <span className="login-stat-label">provider profiles</span>
                   </div>
                 )}
                 {stats.suburbsCovered > 0 && (

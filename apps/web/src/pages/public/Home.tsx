@@ -9,7 +9,7 @@ import PhotoSlot from '../../components/PhotoSlot';
 import { useSiteStats } from '../../hooks/useSiteStats';
 import { getRegisterHub, getServiceSuburbs } from '../../api/registerApi';
 import { siteConfig, phoneHref } from '../../config/siteConfig';
-import { providerCountLabel } from '../../lib/statsCounts';
+import { providerCountLabel, registerDate } from '../../lib/statsCounts';
 import SupportFinder from '../../components/home/SupportFinder';
 import LocationCarousel from '../../components/home/LocationCarousel';
 import { useMatchModal } from '../../context/MatchModalContext';
@@ -39,23 +39,20 @@ export default function Home() {
   // so it can never read as a claim that these orgs are accepting
   // enquiries or verified — see RegisterCard for the same rule on cards.
   const [ndisRegisterTotal, setNdisRegisterTotal] = useState<number | null>(null);
+  const [registerAsOf, setRegisterAsOf] = useState<string | null>(null);
   const [ndisByState, setNdisByState] = useState<Record<string, number>>({});
-  // Per-category counts across both registers, combined — lets
-  // SupportFinder show a real number on each support card even while
-  // there are no real Providers yet (see registerCounts prop below).
+  // NDIS register listings per support, for the support cards. Not added to the aged care register: a card opens the NDIS results,
+  // and its number has to be the number that page shows.
   const [registerCategoryCounts, setRegisterCategoryCounts] = useState<Record<string, number>>({});
   useEffect(() => {
     let alive = true;
-    Promise.all([getRegisterHub('ndis').catch(() => null), getRegisterHub('aged_care').catch(() => null)])
-      .then(([ndis, agedCare]) => {
+    getRegisterHub('ndis').catch(() => null)
+      .then((ndis) => {
         if (!alive) return;
         setNdisRegisterTotal(ndis?.total ?? 0);
         setNdisByState(ndis?.states ?? {});
-        const counts: Record<string, number> = {};
-        for (const hub of [ndis, agedCare]) {
-          for (const c of hub?.categories ?? []) counts[c.category] = (counts[c.category] ?? 0) + c.count;
-        }
-        setRegisterCategoryCounts(counts);
+        setRegisterAsOf(ndis?.asOf ?? null);
+        setRegisterCategoryCounts(Object.fromEntries((ndis?.categories ?? []).map((c) => [c.category, c.count])));
       });
     return () => { alive = false; };
   }, []);
@@ -168,14 +165,14 @@ export default function Home() {
               <span className="about-stat-value">
                 <Counter value={ndisRegisterTotal} />
               </span>
-              <span className="about-stat-label">organisations listed from the public NDIS provider register</span>
+              <span className="about-stat-label">organisations listed from the public NDIS provider register{registerAsOf && `, as imported on ${registerDate(registerAsOf)}`}</span>
             </div>
           ) : stats && stats.providersListed > 0 ? (
             <div className="about-stat-badge">
               <span className="about-stat-value">
                 <Counter value={stats.providersListed} />
               </span>
-              <span className="about-stat-label">providers currently listed and accepting enquiries</span>
+              <span className="about-stat-label">provider profiles on SolDirectory</span>
             </div>
           ) : null}
         </div>
@@ -215,7 +212,7 @@ export default function Home() {
         </div>
       </section>
 
-      <SupportFinder stats={stats} registerCounts={registerCategoryCounts} />
+      <SupportFinder registerCounts={registerCategoryCounts} asOf={registerAsOf} />
 
       <section className="checks-section">
         <div className="checks-photo-bg">

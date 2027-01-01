@@ -81,7 +81,7 @@ export default function Locations() {
   const headline: { value: number; label: string }[] = [];
   if (ndisTotal > 0) headline.push({ value: ndisTotal, label: 'NDIS register listings' });
   if (agedTotal > 0) headline.push({ value: agedTotal, label: 'Aged care register listings' });
-  if (suburbsWithListings > 0) headline.push({ value: suburbsWithListings, label: 'Suburbs with listings' });
+  if (suburbsWithListings > 0) headline.push({ value: suburbsWithListings, label: 'Suburbs with 3 or more listings' });
   if (stats && stats.providersListed > 0) headline.push({ value: stats.providersListed, label: 'Provider profiles on SolDirectory' });
 
   return (

@@ -1800,8 +1800,8 @@ async function serviceLocationPage(site: string, serviceSlug: string, stateSlug:
     : '';
 
   const description = providerTotal > 0
-    ? `${fmt(providerTotal)} SolDirectory ${providerTotal === 1 ? 'provider offers' : 'providers offer'} ${serviceLower} in ${suburbName}${registerTotal > 0 ? `, plus ${fmt(registerTotal)} organisations listed on the public register` : ''}. Compare options and get matched for free.`
-    : `${fmt(registerTotal)} organisations on the public NDIS and My Aged Care registers list ${serviceLower} for ${suburbName}, ${code}. Browse supports, compare options and get matched for free.`;
+    ? `${fmt(providerTotal)} SolDirectory ${providerTotal === 1 ? 'provider offers' : 'providers offer'} ${serviceLower} in ${suburbName}${registerTotal > 0 ? `, plus ${fmt(registerTotal)} listings on the public registers` : ''}. Compare options and get matched for free.`
+    : `${fmt(registerTotal)} listings on the public NDIS and My Aged Care registers include ${serviceLower} for ${suburbName}, ${code}. Browse supports, compare options and get matched for free.`;
   // The full guide lives on the service's own page (/services/<service>). Here: the short answer, what it may include, and
   // the link, so a suburb page is mostly about the suburb.
   const editorialHtml = editorial

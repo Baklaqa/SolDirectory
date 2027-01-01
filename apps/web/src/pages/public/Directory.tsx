@@ -492,7 +492,7 @@ export default function Directory() {
           </div>
           <p className="reg-note" style={{ marginTop: 10, marginBottom: 0 }}>
             {registerGrandTotal
-              ? <>Searching {formatCount(registerGrandTotal.ndis + registerGrandTotal.aged_care)} organisations listed on the NDIS and My Aged Care registers, sourced directly from each register.</>
+              ? <>Searching {formatCount(registerGrandTotal.ndis + registerGrandTotal.aged_care)} listings on the NDIS and My Aged Care registers. An organisation on both has a listing in each.</>
               : 'Searching organisations listed on the NDIS and My Aged Care registers, sourced directly from each register.'}{' '}
             A business can <Link to="/providers">set up its own SolDirectory listing</Link>.
           </p>
