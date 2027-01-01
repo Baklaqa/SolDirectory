@@ -13,6 +13,7 @@ const WORDS: Record<string, { hint: string; words: string }> = {
   'Overnight support': { hint: 'Help during the night', words: 'night nights sleepover sleep' },
   'Personal care': { hint: 'Showering, dressing', words: 'showering shower bathing bath dressing dress toileting toilet hygiene grooming washing medication' },
   'Social support': { hint: 'Company, meeting people', words: 'company companion companionship friend friends friendship lonely visiting visits' },
+  'Support coordination': { hint: 'Help using your NDIS plan', words: 'coordinator coordinators coordinate coordinating co-ordinator co-ordination recovery coach coaching' },
   'Therapy assistant': { hint: 'Helps with therapy exercises', words: 'therapist exercises exercise allied health' },
   'Transport': { hint: 'Lifts to appointments', words: 'lift lifts driver driving drive car taxi travel appointments appointment' },
 };
