@@ -146,6 +146,10 @@ const LISTED_SERVICES: [string, string, SupportCategory | null][] = [
 
 const SERVICE_LOOKUP = new Map(LISTED_SERVICES.map(([raw, label, cat]) => [raw.toLowerCase(), { label, cat }]));
 
+/** The support category a displayed label belongs to, if any. */
+const LABEL_CATEGORY = new Map(LISTED_SERVICES.map(([, label, cat]) => [label.toLowerCase(), cat]));
+export const categoryOfLabel = (label: string): SupportCategory | null => LABEL_CATEGORY.get(label.trim().toLowerCase()) ?? null;
+
 export interface NormalisedServices {
   /** Display labels, deduplicated, in first-seen order. */
   labels: string[];

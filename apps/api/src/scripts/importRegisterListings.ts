@@ -8,6 +8,9 @@
  *   npx tsx src/scripts/importRegisterListings.ts path/to/providers.jsonl --limit 2000
  *   npx tsx src/scripts/importRegisterListings.ts path/to/providers.jsonl --prune   (a full export only: also removes unclaimed listings that are no longer on the register)
  *
+ * NDIS rows are ignored unless --include-ndis is given: NDIS listings now come from the NDIS Commission's own file
+ * (importOfficialNdisRegister.ts), and this source holds businesses that are not on that register.
+ *
  * Input: JSON Lines, one row per provider x service-area suburb. The
  * file is streamed, so a 1 GB export is fine. Rows for the same provider
  * are merged into ONE listing whose `areas` is the union of every
@@ -54,13 +57,14 @@ function parseArgs() {
     file,
     dryRun: args.includes('--dry-run'),
     prune: args.includes('--prune'),
+    includeNdis: args.includes('--include-ndis'),
     limit: limitIdx >= 0 ? Number(args[limitIdx + 1]) || undefined : undefined,
   };
 }
 
-async function readListings(file: string, limit?: number) {
+async function readListings(file: string, limit?: number, includeNdis = false) {
   const byKey = new Map<string, Acc>();
-  const stats = { rows: 0, badRows: 0, skippedRows: 0, droppedValues: 0, keptValues: 0 };
+  const stats = { rows: 0, badRows: 0, skippedRows: 0, ndisRows: 0, droppedValues: 0, keptValues: 0 };
 
   const rl = readline.createInterface({ input: fs.createReadStream(file), crlfDelay: Infinity });
   for await (const line of rl) {
@@ -72,6 +76,7 @@ async function readListings(file: string, limit?: number) {
     try { row = JSON.parse(line); } catch { stats.badRows++; continue; }
 
     const type = row.provider_type as RegisterType;
+    if (type === 'ndis' && !includeNdis) { stats.ndisRows++; continue; }
     const slug = typeof row.slug === 'string' ? row.slug.trim().toLowerCase() : '';
     const name = safeRegisterName(row.name, slug);
     if (!REGISTER_TYPES.includes(type) || !name || !/^[a-z0-9][a-z0-9-]*$/.test(slug)) { stats.skippedRows++; continue; }
@@ -124,7 +129,7 @@ function toDoc(a: Acc) {
 }
 
 async function main() {
-  const { file, dryRun, limit, prune } = parseArgs();
+  const { file, dryRun, limit, prune, includeNdis } = parseArgs();
   const runStart = new Date();
   if (!file) {
     console.error('Usage: npx tsx src/scripts/importRegisterListings.ts <providers.jsonl> [--dry-run] [--limit N]');
@@ -132,7 +137,7 @@ async function main() {
   }
 
   console.log(`[register-import] Reading ${file}${limit ? ` (first ${limit} rows)` : ''}…`);
-  const { byKey, stats } = await readListings(file, limit);
+  const { byKey, stats } = await readListings(file, limit, includeNdis);
   const docs = [...byKey.values()].map(toDoc);
 
   const byType: Record<string, number> = {};
@@ -149,6 +154,7 @@ async function main() {
   }
 
   console.log(`\n[register-import] ${stats.rows} rows read (${stats.badRows} unparseable, ${stats.skippedRows} skipped as incomplete).`);
+  if (stats.ndisRows) console.log(`[register-import] ${stats.ndisRows} NDIS rows ignored: use import:ndis with the NDIS Commission's own file (or --include-ndis to read them anyway).`);
   console.log(`[register-import] ${docs.length} unique providers:`, byType);
   console.log(`[register-import] service values: ${stats.keptValues} kept, ${stats.droppedValues} dropped as not-a-service (page copy, headings, conditions, languages).`);
   console.log(`[register-import] ${withSite} with a website, ${withPhone} with a phone number, ${noServices} with no recognised services, ${noAreas} with no area, ${multiState} in more than one state.`);

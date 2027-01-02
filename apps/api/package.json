@@ -11,6 +11,8 @@
     "db:seed:admin": "tsx src/seed/seedAdminDemo.ts",
     "import:providers": "tsx src/scripts/importScrapedProviders.ts",
     "import:register": "tsx src/scripts/importRegisterListings.ts",
+    "import:ndis": "tsx src/scripts/importOfficialNdisRegister.ts",
+    "test:official-register": "tsx src/scripts/testOfficialRegister.ts",
     "recompute:worker-ratings": "tsx src/scripts/recomputeWorkerRatings.ts",
     "geocode:suburbs": "tsx src/scripts/geocodeSuburbs.ts",
     "fetch:register-logos": "tsx src/scripts/fetchRegisterLogos.ts",

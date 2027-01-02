@@ -5,7 +5,37 @@ The `/ndis-providers` and `/aged-care-providers` pages come from the
 contact details, never counted as "accepting enquiries", never used for
 matching. See `src/models/RegisterListing.ts`.
 
-## 1. Import
+## 1. NDIS listings: the NDIS Commission's own file
+
+1. In a browser, open
+   https://www.ndiscommission.gov.au/provider-registration/find-registered-provider
+   and choose **Download all provider register data (CSV)**. It is about 58 MB
+   and takes around 3 minutes. The site does not answer the server, so it has
+   to be downloaded on a computer and copied over.
+2. Run the report. It changes nothing:
+
+```bash
+npm run import:ndis -w apps/api -- "<path>/registered-providers.csv"
+```
+
+3. Read the totals and the lists it saves (revoked, not in the file, check by
+   hand, same registration, new, updated).
+4. Only when the report is approved, run it again with `--confirm` and
+   `--extra-supports=keep` or `drop` (and `--remove-missing` to also take off
+   the listings that are not in the file). A copy of every NDIS listing is saved
+   first, and the command to undo the run is printed at the end.
+5. Run `npx tsx src/scripts/geocodeSuburbs.ts` in `apps/api` for new suburbs.
+
+The file lists **revoked** providers too: only "Approved" ones are used. Claimed
+listings, waiting claims, page addresses and removal requests are kept.
+The data is CC BY 4.0: the public pages must credit the NDIS Commission
+("© Commonwealth of Australia") once listings come from it. Checks:
+`npm run test:official-register -w apps/api`.
+
+## 1b. Aged care listings: the older export
+
+NDIS rows in this export are ignored unless `--include-ndis` is given.
+
 
 ```bash
 cd apps/api
@@ -47,7 +77,7 @@ normal provider. An email goes to `ADMIN_NOTIFY_EMAIL` (or
 
 The register data should be refreshed **every week**. The `register-freshness` job runs every Monday and emails the admin when either register
 was last imported more than `REGISTER_MAX_AGE_DAYS` (default 8) days ago. The import itself is still run by hand from a downloaded export:
-nothing fetches the registers automatically, and the NDIS Commission does not publish a download. The public register pages promise only
+nothing fetches the registers automatically. The public register pages promise only
 "at least every month", so that sentence stays true if a week is missed.
 
 ## Telling n8n when an import finishes

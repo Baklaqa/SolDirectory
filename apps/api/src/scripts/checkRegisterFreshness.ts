@@ -31,7 +31,7 @@ async function main(): Promise<string> {
     await EmailService.notifyAdmin(
       'Register data is out of date',
       `<p>The register data should be refreshed every week (the pages promise at least every month), and it is now older than ${MAX_AGE_DAYS} days:</p><ul>${stale.map((s) => `<li>${s}</li>`).join('')}</ul>` +
-        '<p>Download the latest export, run importRegisterListings.ts with --prune, then run applyRegisterActions.ts with the latest NDIS Commission compliance actions list. When the import finishes, n8n is told so the stale-content check runs.</p>',
+        '<p>NDIS: download the register file from the NDIS Commission website and run import:ndis. Aged care: run import:register with the latest export and --prune. Then run applyRegisterActions.ts with the latest NDIS Commission compliance actions list. When the import finishes, n8n is told so the stale-content check runs.</p>',
     );
   }
   return `${lines.join('; ')}${stale.length ? ' (admin emailed)' : ''}`;
